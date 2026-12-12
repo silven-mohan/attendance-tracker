@@ -411,7 +411,7 @@ h1, h2, h3, .big-n, .num, .facts dd {
 }
 
 .page-enter {
-  animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .sparkle-dot {
@@ -2419,7 +2419,7 @@ i {
   position: fixed;
   right: 16px;
   bottom: var(--toast-bottom);
-  z-index: 12;
+  z-index: 25;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2487,6 +2487,9 @@ i {
   .site-footer,
   .top-controls,
   .tabs,
+  .tab-pills,
+  .sheet-backdrop,
+  .day.is-sheet-open,
   .toasts,
   .rep-head .acts,
   .wizard-bar {
@@ -2605,9 +2608,10 @@ i {
     margin: 0;
     max-height: 82dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 24px 24px 0 0;
     padding-bottom: calc(22px + env(safe-area-inset-bottom));
-    animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .sheet-handle {
@@ -2665,12 +2669,12 @@ i {
   }
 
   .shell {
-    padding-bottom: 24px;
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
   }
 
   .site-footer {
-    min-height: calc(74px + env(safe-area-inset-bottom));
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    min-height: calc(92px + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 
   .grid .card {
@@ -2738,6 +2742,7 @@ i {
     bottom: max(10px, env(safe-area-inset-bottom));
     z-index: 15;
     width: auto;
+    margin: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     box-shadow: var(--shadow);

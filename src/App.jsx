@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth, google, load, save, subscribeUser } from './firebase'
 import {
@@ -59,6 +59,21 @@ const TONE_LABEL = { auto: 'Theme', dark: 'Dark', light: 'Light' }
 const DURATIONS = [1, 2, 3, 4, 5, 6]
 const pct = (v) => (v == null ? '–' : v.toFixed(1) + '%')
 const monthName = (ym) => parse(ym + '-01').toLocaleString('en', { month: 'long', year: 'numeric' })
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== 'undefined' ? Boolean(window.matchMedia?.(query).matches) : false
+  )
+  useEffect(() => {
+    const mq = window.matchMedia?.(query)
+    if (!mq) return undefined
+    const onChange = (e) => setMatches(e.matches)
+    setMatches(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [query])
+  return matches
+}
 
 function useCountUp(target, ms = 650) {
   const [v, setV] = useState(target ?? 0)
@@ -142,6 +157,8 @@ export default function App() {
   const [date, setDate] = useState(iso(new Date()))
   const [setup, setSetup] = useState(null) // null | 'new' | 'edit'
   const [toasts, setToasts] = useState([])
+  const [appEl, setAppEl] = useState(null)
+  const isMobileNav = useMediaQuery('(max-width: 640px)')
   const ref = useRef()
   ref.current = data
   const userRef = useRef()
@@ -490,8 +507,15 @@ export default function App() {
     Promise.resolve(Notification.requestPermission()).then(() => setToasts((t) => [...t])).catch(() => {})
   }
 
+  const tabButtons = [['overview', 'Overview', '◎'], ['log', 'Log', '◫'], ['reports', 'Reports', '▤']].map(([k, l, ico]) => (
+    <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+      <span className="tab-ico" aria-hidden="true">{ico}</span>
+      <span>{l}</span>
+    </button>
+  ))
+
   return (
-    <div className="app" data-season={season} data-tone={effectiveTone} data-tod={tod}>
+    <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
       <Season name={season} tod={tod} todayMd={todayMd} />
       <div className="shell">
         <header className="top card-bar">
@@ -573,14 +597,7 @@ export default function App() {
           ) : (
             <>
               <nav className="tabs" aria-label="Workspace sections">
-                <div className="tab-pills">
-                  {[['overview', 'Overview', '◎'], ['log', 'Log', '◫'], ['reports', 'Reports', '▤']].map(([k, l, ico]) => (
-                    <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
-                      <span className="tab-ico" aria-hidden="true">{ico}</span>
-                      <span>{l}</span>
-                    </button>
-                  ))}
-                </div>
+                {!isMobileNav && <div className="tab-pills">{tabButtons}</div>}
                 <div className="tab-actions">
                   <button type="button" className="ghost" onClick={() => setSetup('edit')}>Edit year</button>
                   <button type="button" className="ghost" onClick={() => setSetup('new')}>+ New year</button>
@@ -605,6 +622,7 @@ export default function App() {
                   tone={effectiveTone}
                   date={date}
                   setDate={setDate}
+                  appEl={appEl}
                   onSave={(d, r, btnEl) => {
                     navigator.vibrate?.(12)
                     const today = iso(new Date())
@@ -635,6 +653,13 @@ export default function App() {
       </div>
 
       <WeatherFooter season={season} todayMd={todayMd} />
+
+      {!showSetup && isMobileNav && appEl && createPortal(
+        <nav className="tab-pills tab-pills-mobile" aria-label="Workspace sections">
+          {tabButtons}
+        </nav>,
+        appEl
+      )}
 
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => (
@@ -1203,10 +1228,11 @@ function Overview({ y, season, tone, goLog }) {
   )
 }
 
-function Log({ y, season, tone, date, setDate, onSave }) {
+function Log({ y, season, tone, date, setDate, appEl, onSave }) {
   const [ym, setYm] = useState(date.slice(0, 7))
   const [calDir, setCalDir] = useState(1)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const isSheetMode = useMediaQuery('(max-width: 820px)')
   useEffect(() => {
     const nextYm = date.slice(0, 7)
     if (nextYm !== ym) {
@@ -1214,6 +1240,23 @@ function Log({ y, season, tone, date, setDate, onSave }) {
       setYm(nextYm)
     }
   }, [date])
+
+  useEffect(() => {
+    if (!sheetOpen || !isSheetMode) return undefined
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSheetOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [sheetOpen, isSheetMode])
   const first = parse(ym + '-01'), n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
   const cells = [...Array(first.getDay()).fill(null), ...Array.from({ length: n }, (_, i) => iso(new Date(first.getFullYear(), first.getMonth(), i + 1)))]
   const today = iso(new Date())
@@ -1238,6 +1281,22 @@ function Log({ y, season, tone, date, setDate, onSave }) {
     if (logged(r)) return 'done'
     return held > 0 && d <= today ? 'due' : ''
   }
+
+  const sheetNodes = (
+    <>
+      {sheetOpen && <div className="sheet-backdrop" onClick={() => setSheetOpen(false)} aria-hidden="true" />}
+      <DayEditor
+        key={date + JSON.stringify(y.records[date] || 0)}
+        y={y}
+        season={season}
+        tone={tone}
+        date={date}
+        onSave={onSave}
+        sheetOpen={sheetOpen}
+        onCloseSheet={() => setSheetOpen(false)}
+      />
+    </>
+  )
 
   return (
     <section className="log">
@@ -1289,17 +1348,7 @@ function Log({ y, season, tone, date, setDate, onSave }) {
         </div>
       </div>
 
-      {sheetOpen && <div className="sheet-backdrop" onClick={() => setSheetOpen(false)} aria-hidden="true" />}
-      <DayEditor
-        key={date + JSON.stringify(y.records[date] || 0)}
-        y={y}
-        season={season}
-        tone={tone}
-        date={date}
-        onSave={onSave}
-        sheetOpen={sheetOpen}
-        onCloseSheet={() => setSheetOpen(false)}
-      />
+      {isSheetMode && appEl ? createPortal(sheetNodes, appEl) : sheetNodes}
     </section>
   )
 }
