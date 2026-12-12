@@ -12,6 +12,12 @@ import {
   conducted,
   tally,
   stats,
+  unmarkedDays,
+  snapshotRecord,
+  migrateRecordsBeforeScheduleEdit,
+  overallSummary,
+  simulateSubject,
+  csvCell,
   seasonFor,
   timeOfDay,
   SEASONS,
@@ -304,11 +310,15 @@ export default function App() {
               season={season}
               tone={effectiveTone}
               onCancel={year ? () => setSetup(null) : null}
-              onSave={(y) => {
+              onSave={(savedYear) => {
                 navigator.vibrate?.(12)
+                const baseYear = setup === 'edit' && year ? migrateRecordsBeforeScheduleEdit(year) : null
+                const finalYear = baseYear
+                  ? { ...savedYear, records: { ...baseYear.records, ...(savedYear.records || {}) } }
+                  : savedYear
                 patch((d) => {
-                  d.years = [...d.years.filter((x) => x.id !== y.id), y]
-                  d.activeId = y.id
+                  d.years = [...d.years.filter((x) => x.id !== finalYear.id), finalYear]
+                  d.activeId = finalYear.id
                   return d
                 })
                 setSetup(null)
@@ -341,17 +351,24 @@ export default function App() {
                   setDate={setDate}
                   onSave={(d, r, btnEl) => {
                     navigator.vibrate?.(12)
-                    const prevPct = stats(year).all.pct
+                    const today = iso(new Date())
+                    const clean = r ? snapshotRecord(year, d, r, today) : null
+                    const prevPct = stats(year, today).all.pct
+                    const previewYear = structuredClone(year)
+                    if (clean) previewYear.records[d] = clean
+                    else delete previewYear.records[d]
+                    const nextPct = stats(previewYear, today).all.pct
                     patch((n) => {
                       const yObj = n.years.find((q) => q.id === year.id)
-                      if (r) yObj.records[d] = r
+                      if (!yObj) return n
+                      const nextClean = r ? snapshotRecord(yObj, d, r, today) : null
+                      if (nextClean) yObj.records[d] = nextClean
                       else delete yObj.records[d]
-                      const nextPct = stats(yObj).all.pct
-                      if (prevPct != null && prevPct < (yObj.target || 75) && nextPct != null && nextPct >= (yObj.target || 75)) {
-                        spawnSparkles(btnEl)
-                      }
                       return n
                     })
+                    if (prevPct != null && prevPct < (year.target || 75) && nextPct != null && nextPct >= (year.target || 75)) {
+                      spawnSparkles(btnEl)
+                    }
                   }}
                 />
               )}
@@ -1025,20 +1042,41 @@ function Step({ v, set, min, max, label }) {
 }
 
 function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
+  const today = iso(new Date())
+  const isFuture = date > today
   const r0 = y.records[date] || {}
   const [status, setStatus] = useState(r0.status || 'normal')
   const [cond, setCond] = useState(r0.cond || {})
-  const [att, setAtt] = useState(r0.att || {})
-  const eff = { ...y, records: { ...y.records, [date]: { status, cond } } }
+  const [att, setAtt] = useState(isFuture ? {} : (r0.att || {}))
+  const hasSnapshot = Boolean(r0.condSnapshot && Object.keys(cond).length > 0 && status !== 'holiday')
+  const eff = { ...y, records: { ...y.records, [date]: { status, cond, ...(hasSnapshot ? { condSnapshot: true } : {}) } } }
   const rows = y.subjects.map((s, idx) => ({ s, idx, c: conducted(eff, date, s.id) })).filter((x) => x.c > 0 || cond[x.s.id] != null)
   const hol = holidayOn(y, date)
   const noScheduledSubjects = isUnscheduledHoliday(y, date)
   const weekdayLong = parse(date).toLocaleDateString('en', { weekday: 'long' })
   const a = (s, c) => Math.min(att[s.id] ?? c, c)
   const commit = (e) => {
+    if (isFuture) {
+      if (status === 'holiday') {
+        onSave(date, { status: 'holiday' }, e?.currentTarget)
+      } else if (status === 'working' || Object.keys(cond).length > 0) {
+        onSave(date, { status, ...(Object.keys(cond).length > 0 ? { cond } : {}) }, e?.currentTarget)
+      } else {
+        onSave(date, null, e?.currentTarget)
+      }
+      return
+    }
+    if (status === 'holiday') {
+      onSave(date, { status: 'holiday' }, e?.currentTarget)
+      return
+    }
     const o = {}
-    rows.forEach(({ s, c }) => (o[s.id] = a(s, c)))
-    onSave(date, { status, cond, att: o }, e?.currentTarget)
+    const nextCond = { ...cond }
+    rows.forEach(({ s, c }) => {
+      nextCond[s.id] = c
+      o[s.id] = a(s, c)
+    })
+    onSave(date, { status, cond: nextCond, att: o }, e?.currentTarget)
   }
 
   return (
@@ -1059,6 +1097,9 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
         ))}
       </div>
 
+      {isFuture && (
+        <p className="mut">Future date — you can mark it as a holiday or working day, and log attendance once the day arrives.</p>
+      )}
       {status === 'holiday' && <p className="mut">Marked as a holiday — 0 classes counted for this date.</p>}
       {status !== 'holiday' && rows.length === 0 && noScheduledSubjects && (
         <p className="mut">No subjects are scheduled on {weekdayLong}s, so this day is treated as a holiday (like weekends). Add an extra session below if a makeup class took place.</p>
@@ -1072,7 +1113,9 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
           <span className="sub-label"><i style={{ background: subjectColor(s, idx, season, tone) }} />{s.name}</span>
           <div className="steppers">
             <label>Held<Step v={c} min={0} max={12} label="held" set={(v) => { setCond({ ...cond, [s.id]: v }); setAtt({ ...att, [s.id]: Math.min(a(s, c), v) }) }} /></label>
-            <label>Attended<Step v={a(s, c)} min={0} max={c} label="attended" set={(v) => setAtt({ ...att, [s.id]: v })} /></label>
+            {!isFuture && (
+              <label>Attended<Step v={a(s, c)} min={0} max={c} label="attended" set={(v) => setAtt({ ...att, [s.id]: v })} /></label>
+            )}
           </div>
         </div>
       ))}
@@ -1087,8 +1130,8 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
       )}
 
       <div className="acts">
-        <button type="button" className="big" onClick={commit}>Save day</button>
-        {rows.length > 0 && (
+        <button type="button" className="big" onClick={commit}>{isFuture ? 'Save day mark' : 'Save day'}</button>
+        {!isFuture && rows.length > 0 && (
           <button
             type="button"
             className="ghost"
@@ -1176,7 +1219,11 @@ function Reports({ y, season, tone, notify }) {
 }
 
 function Setup({ y, season, tone, onSave, onCancel }) {
-  const [f, setF] = useState(y || { id: uid(), name: '', start: '', end: '', target: 75, subjects: [], schedule: {}, holidays: [], records: {} })
+  const [f, setF] = useState(() => (
+    y
+      ? structuredClone(migrateRecordsBeforeScheduleEdit(y))
+      : { id: uid(), name: '', start: '', end: '', target: 75, subjects: [], schedule: {}, holidays: [], records: {} }
+  ))
   const [sub, setSub] = useState('')
   const [subMin, setSubMin] = useState('')
   const [hd, setHd] = useState('')
