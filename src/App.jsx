@@ -195,11 +195,31 @@ export default function App() {
     else document.title = `${year?.name ? `${year.name} · ` : ''}${base}`
   }, [user, showSetup, tab, year?.name])
 
+  const showSystemNotification = async (title, body) => {
+    if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration()
+        if (reg?.showNotification) {
+          await reg.showNotification(title, { body })
+          return
+        }
+      }
+    } catch {
+      // Fall back to Notification constructor when ServiceWorkerRegistration.showNotification is unavailable
+    }
+    try {
+      new Notification(title, { body })
+    } catch {
+      // Android Chrome throws Illegal constructor on direct new Notification(); toast fallback remains active
+    }
+  }
+
   const notify = (title, body, go) => {
     const id = uid()
     setToasts((t) => [...t, { id, title, body, go }])
-    if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body })
     setTimeout(() => setToasts((t) => t.filter((q) => q.id !== id)), 6200)
+    void showSystemNotification(title, body)
   }
 
   // 6 PM prompt + monthly report. Runs while the app is open.
@@ -258,7 +278,10 @@ export default function App() {
     const next = TONE_CYCLE[(TONE_CYCLE.indexOf(prefTone) + 1) % TONE_CYCLE.length]
     runTransition(() => patch((d) => { d.prefs.tone = next; return d }))
   }
-  const askPerm = () => 'Notification' in window && Notification.requestPermission().then(() => setToasts((t) => [...t]))
+  const askPerm = () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return
+    Promise.resolve(Notification.requestPermission()).then(() => setToasts((t) => [...t])).catch(() => {})
+  }
 
   return (
     <div className="app" data-season={season} data-tone={effectiveTone} data-tod={tod}>
@@ -341,7 +364,17 @@ export default function App() {
                 </div>
               </nav>
 
-              {tab === 'overview' && <Overview y={year} season={season} tone={effectiveTone} goLog={() => setTab('log')} />}
+              {tab === 'overview' && (
+                <Overview
+                  y={year}
+                  season={season}
+                  tone={effectiveTone}
+                  goLog={(targetDate) => {
+                    if (targetDate) setDate(targetDate)
+                    setTab('log')
+                  }}
+                />
+              )}
               {tab === 'log' && (
                 <Log
                   y={year}
@@ -593,7 +626,7 @@ function Sparkline({ pts, target, color }) {
   )
 }
 
-function LightDial({ p, t, R, C, isSim, realP, displayPct, animRing, statusTone, all }) {
+function LightDial({ p, t, R, C, isSim, realP, displayPct, animRing, statusTone, summary }) {
   const dialRef = useInViewPause()
   const [phase, setPhase] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'settled' : 'init'
@@ -623,7 +656,7 @@ function LightDial({ p, t, R, C, isSim, realP, displayPct, animRing, statusTone,
   const clampedT = Math.max(1, Math.min(100, t))
   const angleDeg = phase === 'init' ? 0 : clampedP * 3.6
   const targetDeg = clampedT * 3.6
-  const dialState = statusTone === 'bad' ? 'unreachable' : clampedP >= clampedT ? 'safe' : 'low'
+  const dialState = statusTone === 'bad' ? 'unreachable' : (statusTone === 'warn' || clampedP < clampedT) ? 'low' : 'safe'
 
   const safeStartLen = (C * (100 - clampedT)) / 100
   const simMin = Math.min(clampedReal, clampedP)
@@ -632,15 +665,17 @@ function LightDial({ p, t, R, C, isSim, realP, displayPct, animRing, statusTone,
   const simExtend = clampedP >= clampedReal
 
   const centerSub =
-    all.cond === 0 && !isSim
+    summary.cond === 0 && !isSim
       ? 'no logs yet'
-      : all.need > all.remaining && !isSim
+      : summary.need > summary.remaining || (!isSim && summary.unreachable.length > 0)
         ? 'unreachable'
-        : all.spare > 0
-          ? `can miss ${all.spare}`
-          : all.need === 0
-            ? 'on target'
-            : `attend ${all.need} more`
+        : !isSim && summary.below.length > 0
+          ? `${summary.below.length} subject${summary.below.length > 1 ? 's' : ''} low`
+          : summary.safeSpare > 0
+            ? `can miss ${summary.safeSpare}`
+            : summary.need === 0
+              ? 'on target'
+              : `attend ${summary.need} more`
 
   return (
     <div
@@ -768,21 +803,26 @@ function BunkPips({ spare, need }) {
 
 function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange, goLog }) {
   const hasSim = sim.a > 0 || sim.m > 0
-  const sCond = s.cond + sim.a + sim.m
-  const sAtt = s.att + sim.a
-  const sPct = sCond > 0 ? (sAtt / sCond) * 100 : null
-  const activePct = hasSim ? sPct : s.pct
+  const simStats = hasSim ? simulateSubject(s, sim) : s
+  const sCond = simStats.cond
+  const sAtt = simStats.att
+  const sRemaining = simStats.remaining
+  const sNeed = simStats.need
+  const sSpare = simStats.spare
+  const activePct = simStats.pct
   const animPct = useCountUp(activePct)
   const isLow = activePct != null && activePct < s.target
-  const adviceIcon = s.need > s.remaining ? '✕' : s.spare > 0 ? '✓' : '!'
+  const adviceIcon = sNeed > sRemaining ? '✕' : sSpare > 0 ? '✓' : '!'
 
-  const advice = s.need > s.remaining
+  const advice = sNeed > sRemaining
     ? `Can't reach ${s.target}% anymore`
-    : s.spare > 0
-      ? `Can miss ${s.spare} more`
-      : s.need === 0
-        ? `Right on ${s.target}% target`
-        : `Attend next ${s.need}`
+    : sSpare > 0
+      ? `Can miss ${sSpare} more`
+      : sRemaining === 0 && sNeed === 0
+        ? `Finished at ${activePct != null ? activePct.toFixed(1) : s.target}%`
+        : sNeed === 0
+          ? `Right on ${s.target}% target`
+          : `Attend next ${sNeed}`
 
   return (
     <article
@@ -799,12 +839,15 @@ function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange,
         <AttBar pct={activePct ?? 0} target={s.target} color={color} size="md" delay={idx * 45} />
         <Sparkline pts={spark} target={s.target} color={color} />
         <div className="sub-meta">
-          <span className="mut">{sAtt}/{sCond} · min <b className="mono">{s.target}%</b> · {s.remaining} left</span>
-          <span className={`advice ${s.need > s.remaining ? 'bad' : s.spare > 0 ? 'good' : s.need > 0 ? 'warn' : ''}`}>
+          <span className="mut">
+            {sAtt}/{sCond} · min <b className="mono">{s.target}%</b> · {sRemaining} left
+            {!hasSim && s.unmarked > 0 ? ` · ${s.unmarked} unmarked` : ''}
+          </span>
+          <span className={`advice ${sNeed > sRemaining ? 'bad' : sSpare > 0 ? 'good' : sNeed > 0 ? 'warn' : ''}`}>
             <span aria-hidden="true">{adviceIcon}</span> {advice}
           </span>
         </div>
-        <BunkPips spare={s.spare} need={s.need} />
+        <BunkPips spare={sSpare} need={sNeed} />
       </button>
 
       {isOpen && (
@@ -817,7 +860,7 @@ function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange,
               {hasSim && <button type="button" className="ghost" onClick={() => onSimChange({ a: 0, m: 0 })}>Reset</button>}
             </div>
           </div>
-          <button type="button" className="ghost drawer-go" onClick={goLog}>Log in calendar →</button>
+          <button type="button" className="ghost drawer-go" onClick={() => goLog()}>Log in calendar →</button>
         </div>
       )}
     </article>
@@ -825,40 +868,28 @@ function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange,
 }
 
 function Overview({ y, season, tone, goLog }) {
-  const { rows, all } = stats(y), t = y.target || 75
-  const sparks = subjectSparklines(y)
-  const streak = attendanceStreak(y)
+  const today = iso(new Date())
+  const st = stats(y, today)
+  const { rows, all } = st
+  const t = all.target
+  const sparks = subjectSparklines(y, today)
+  const streak = attendanceStreak(y, today)
+  const unmarkedList = unmarkedDays(y, today)
   const [simAtt, setSimAtt] = useState(0)
   const [simMiss, setSimMiss] = useState(0)
   const [openSub, setOpenSub] = useState(null)
   const [subSims, setSubSims] = useState({})
 
-  const today = iso(new Date())
   const todayClasses = y.subjects.reduce((a, s) => a + conducted(y, today, s.id), 0)
   const hr = new Date().getHours()
   const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'
 
-  const isSim = simAtt + simMiss > 0
-  const simCond = all.cond + simAtt + simMiss
-  const simAttTotal = all.att + simAtt
-  const simPct = simCond > 0 ? (simAttTotal / simCond) * 100 : null
-  const displayPct = isSim ? simPct : all.pct
+  const summary = overallSummary(st, { a: simAtt, m: simMiss })
+  const { isSim, pct: displayPct, tone: statusTone, statusText, msg } = summary
   const animRing = useCountUp(displayPct ?? 0)
 
   const R = 78, C = 2 * Math.PI * R, p = displayPct ?? 0, realP = all.pct ?? 0
-  const statusTone = all.cond === 0 && simCond === 0 ? 'neutral' : all.need > all.remaining ? 'bad' : p >= t ? 'good' : 'warn'
   const statusIcon = statusTone === 'good' ? '✓' : statusTone === 'bad' ? '✕' : statusTone === 'warn' ? '!' : '•'
-  const statusText = isSim
-    ? `Simulated ${p >= t ? 'Safe' : 'Below Target'}`
-    : all.cond === 0 ? 'Awaiting First Log' : all.need > all.remaining ? 'Target Unreachable' : p >= t ? 'On Track' : 'Needs Focus'
-
-  const msg = all.cond === 0
-    ? 'Log your first day to see your live percentage and missable class buffer.'
-    : all.need > all.remaining
-      ? `Even attending every remaining class leaves you ${all.need - all.remaining} short of ${t}%.`
-      : all.spare > 0
-        ? `You can miss ${all.spare} more of ${all.remaining} remaining classes and still hit ${t}%.`
-        : `Attend the next ${all.need} classes to reach ${t}%.`
 
   const gridRef = useInViewPause()
   return (
@@ -874,7 +905,7 @@ function Overview({ y, season, tone, goLog }) {
           displayPct={displayPct}
           animRing={animRing}
           statusTone={statusTone}
-          all={all}
+          summary={summary}
         />
 
         <div className="hero-body">
@@ -891,6 +922,18 @@ function Overview({ y, season, tone, goLog }) {
             <div><dt>Left in year</dt><dd className="mono">{all.remaining}</dd></div>
             <div><dt>Year total</dt><dd className="mono">{all.total}</dd></div>
           </dl>
+
+          {all.unmarked > 0 && (
+            <div className="unmarked-warn" role="status">
+              <span className="status-pill warn">! {all.unmarked} unmarked {all.unmarked === 1 ? 'class' : 'classes'}</span>
+              <span className="mut">
+                {unmarkedList.length} past {unmarkedList.length === 1 ? 'day has' : 'days have'} no log and {unmarkedList.length === 1 ? 'is' : 'are'} excluded from percentages.
+              </span>
+              <button type="button" className="ghost" onClick={() => goLog(unmarkedList[0])}>
+                Fill {unmarkedList[0]} →
+              </button>
+            </div>
+          )}
 
           <div className="sim-bar">
             <span className="sim-title">What-if simulator:</span>

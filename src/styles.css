@@ -1272,6 +1272,25 @@ i {
   font-weight: 700;
 }
 
+.unmarked-warn {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: var(--input-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.unmarked-warn button {
+  margin-left: auto;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
 .sim-bar {
   margin-top: 14px;
   padding: 10px 14px;
