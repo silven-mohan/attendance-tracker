@@ -107,9 +107,16 @@ describe('Phase 1 calculation and data invariants', () => {
     expect(conducted(edited, '2026-07-06', 's1')).toBe(1)
     expect(conducted(edited, '2026-07-06', 's2')).toBe(0)
 
-    const savedRec = snapshotRecord(edited, '2026-07-06', { status: 'normal', cond: { s1: 1 }, att: { s1: 1 } })
+    const savedRec = snapshotRecord(y, '2026-07-06', { status: 'normal', cond: { s1: 1 }, att: { s1: 1 } }, '2026-07-07')
     expect(savedRec.condSnapshot).toBe(true)
     expect(savedRec.cond).toEqual({ s1: 1 })
+    const afterDirectSaveEdit = {
+      ...y,
+      records: { '2026-07-06': savedRec },
+      schedule: { 1: [{ id: 's2', hours: 2 }] },
+    }
+    expect(conducted(afterDirectSaveEdit, '2026-07-06', 's1')).toBe(1)
+    expect(conducted(afterDirectSaveEdit, '2026-07-06', 's2')).toBe(0)
   })
 
   it('reflects at-risk per-subject minimums in overall status, message, and spare count', () => {
