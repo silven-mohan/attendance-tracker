@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth'
-import { auth, google, load, save } from './firebase'
+import { auth, google, load, save, subscribeUser } from './firebase'
 import {
   iso,
   parse,
@@ -18,6 +18,7 @@ import {
   overallSummary,
   simulateSubject,
   csvCell,
+  mergeUserData,
   seasonFor,
   timeOfDay,
   SEASONS,
@@ -133,23 +134,195 @@ function SkeletonLoader() {
 export default function App() {
   const [user, setUser] = useState(undefined)
   const [data, setData] = useState(null)
+  const [loadState, setLoadState] = useState('loading') // 'loading' | 'ready' | 'error'
+  const [loadError, setLoadError] = useState('')
+  const [syncState, setSyncState] = useState(() => (typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'saved'))
+  const [syncError, setSyncError] = useState('')
   const [tab, setTab] = useState('overview')
   const [date, setDate] = useState(iso(new Date()))
   const [setup, setSetup] = useState(null) // null | 'new' | 'edit'
   const [toasts, setToasts] = useState([])
   const ref = useRef()
   ref.current = data
+  const userRef = useRef()
+  userRef.current = user
+  const baseRef = useRef(null)
+  const dirtyRef = useRef(false)
+  const saveGenRef = useRef(0)
+  const timerRef = useRef(null)
+  const inFlightRef = useRef(null)
+
+  const EMPTY_DOC = { years: [], activeId: null, prefs: { season: 'auto', tone: 'auto' }, rev: 0 }
+
+  const loadUserDoc = async (uidToLoad) => {
+    setLoadState('loading')
+    setLoadError('')
+    try {
+      const docData = await load(uidToLoad)
+      if (userRef.current?.uid !== uidToLoad) return
+      const initial = docData || structuredClone(EMPTY_DOC)
+      baseRef.current = structuredClone(initial)
+      dirtyRef.current = false
+      setData(initial)
+      setLoadState('ready')
+      setSyncState(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'saved')
+      setSyncError('')
+    } catch (err) {
+      if (userRef.current?.uid !== uidToLoad) return
+      setLoadError(err?.message || 'Could not load your attendance data.')
+      setLoadState('error')
+    }
+  }
+
+  const commitSave = async () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    const activeUser = userRef.current
+    const localSnap = ref.current ? structuredClone(ref.current) : null
+    if (!activeUser || !localSnap || !dirtyRef.current) return
+    if (inFlightRef.current) {
+      await inFlightRef.current
+      if (!dirtyRef.current) return
+    }
+    const genAtStart = saveGenRef.current
+    const baseSnap = baseRef.current ? structuredClone(baseRef.current) : null
+    setSyncState(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'saving')
+    setSyncError('')
+
+    const p = (async () => {
+      try {
+        const res = await save(activeUser.uid, localSnap, baseSnap)
+        if (userRef.current?.uid !== activeUser.uid) return
+        if (res.queuedOffline) {
+          if (saveGenRef.current === genAtStart) {
+            dirtyRef.current = false
+            setSyncState('offline')
+          }
+          res.pending?.then(() => {
+            if (userRef.current?.uid !== activeUser.uid) return
+            baseRef.current = structuredClone(res.data)
+            if (!dirtyRef.current) setSyncState(navigator.onLine === false ? 'offline' : 'saved')
+          }).catch((err) => {
+            if (userRef.current?.uid !== activeUser.uid) return
+            setSyncState('error')
+            setSyncError(err?.message || 'Could not sync offline changes.')
+          })
+          return
+        }
+        baseRef.current = structuredClone(res.data)
+        if (saveGenRef.current === genAtStart) {
+          dirtyRef.current = false
+          if (JSON.stringify(res.data) !== JSON.stringify(localSnap)) {
+            setData(res.data)
+          }
+          setSyncState(navigator.onLine === false ? 'offline' : 'saved')
+        } else {
+          setData((cur) => (cur ? mergeUserData(localSnap, cur, res.data) : cur))
+        }
+      } catch (err) {
+        if (userRef.current?.uid !== activeUser.uid) return
+        setSyncState('error')
+        setSyncError(err?.message || 'Could not save changes.')
+      }
+    })()
+    inFlightRef.current = p
+    try {
+      await p
+    } finally {
+      if (inFlightRef.current === p) inFlightRef.current = null
+    }
+  }
+
+  const flushSave = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    if (dirtyRef.current) return commitSave()
+    return inFlightRef.current || Promise.resolve()
+  }
 
   useEffect(() => onAuthStateChanged(auth, async (u) => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    dirtyRef.current = false
     setUser(u)
-    setData(u ? (await load(u.uid)) || { years: [], activeId: null, prefs: { season: 'auto', tone: 'auto' } } : null)
+    if (!u) {
+      baseRef.current = null
+      setData(null)
+      setLoadState('ready')
+      setLoadError('')
+      setSyncError('')
+      return
+    }
+    await loadUserDoc(u.uid)
   }), [])
 
   useEffect(() => {
-    if (!user || !data) return
-    const t = setTimeout(() => save(user.uid, data), 600)
-    return () => clearTimeout(t)
+    if (!user || loadState !== 'ready') return undefined
+    return subscribeUser(
+      user.uid,
+      ({ data: remote, hasPendingWrites }) => {
+        if (!remote) return
+        const remoteStr = JSON.stringify(remote)
+        const baseStr = JSON.stringify(baseRef.current)
+        if (remoteStr !== baseStr) {
+          if (!dirtyRef.current) {
+            baseRef.current = structuredClone(remote)
+            setData(remote)
+          } else if (ref.current) {
+            const merged = mergeUserData(baseRef.current, ref.current, remote)
+            baseRef.current = structuredClone(remote)
+            setData(merged)
+          }
+        }
+        if (!dirtyRef.current) {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) setSyncState('offline')
+          else if (hasPendingWrites) setSyncState('saving')
+          else setSyncState('saved')
+        }
+      },
+      () => {
+        // Ignore transient listener errors while offline; explicit load/save handles user feedback
+      }
+    )
+  }, [user?.uid, loadState])
+
+  useEffect(() => {
+    if (!user || !data || !dirtyRef.current) return undefined
+    timerRef.current = setTimeout(() => {
+      void commitSave()
+    }, 600)
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+    }
   }, [data, user])
+
+  useEffect(() => {
+    const onOffline = () => setSyncState('offline')
+    const onOnline = () => {
+      if (dirtyRef.current) void commitSave()
+      else setSyncState((s) => (s === 'offline' ? 'saved' : s))
+    }
+    const onPageHide = () => {
+      void flushSave()
+    }
+    window.addEventListener('offline', onOffline)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('pagehide', onPageHide)
+    return () => {
+      window.removeEventListener('offline', onOffline)
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('pagehide', onPageHide)
+    }
+  }, [])
 
   // Cursor spotlight + normalized card tilt tracking across all .card elements
   useEffect(() => {
@@ -168,7 +341,13 @@ export default function App() {
     return () => window.removeEventListener('pointermove', move)
   }, [])
 
-  const patch = (f) => setData((d) => f(structuredClone(d)))
+  const patch = (f) => {
+    dirtyRef.current = true
+    saveGenRef.current += 1
+    setSyncState(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'saving')
+    setSyncError('')
+    setData((d) => f(structuredClone(d)))
+  }
   const runTransition = (fn) => {
     if (document.startViewTransition && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       document.startViewTransition(() => flushSync(fn))
@@ -264,6 +443,24 @@ export default function App() {
     )
   }
 
+  if (user && loadState === 'error') {
+    return (
+      <div className="app" data-season={season} data-tone={effectiveTone} data-tod={tod}>
+        <Season name={season} tod={tod} todayMd={todayMd} />
+        <div className="shell">
+          <div className="card load-error" role="alert">
+            <h2>Couldn’t load your workspace</h2>
+            <p className="mut">{loadError}</p>
+            <div className="acts">
+              <button type="button" className="big" onClick={() => loadUserDoc(user.uid)}>Retry</button>
+              <button type="button" className="ghost" onClick={() => signOut(auth)}>Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!data) {
     return (
       <div className="app" data-season={season} data-tone={effectiveTone} data-tod={tod}>
@@ -271,6 +468,15 @@ export default function App() {
         <SkeletonLoader />
       </div>
     )
+  }
+
+  const handleSignOut = async () => {
+    try {
+      await Promise.race([flushSave(), new Promise((r) => setTimeout(r, 1500))])
+    } catch {
+      // Proceed with sign-out even if remote flush fails offline
+    }
+    await signOut(auth)
   }
 
   const setSeason = (s) => runTransition(() => patch((d) => { d.prefs.season = s; return d }))
@@ -322,7 +528,23 @@ export default function App() {
             {'Notification' in window && Notification.permission !== 'granted' && (
               <button type="button" className="ghost" onClick={askPerm}>Reminders</button>
             )}
-            <button type="button" className="ghost" onClick={() => signOut(auth)}>Sign out</button>
+            <span
+              className={`sync-pill sync-${syncState}`}
+              role={syncState === 'error' ? 'alert' : 'status'}
+              title={syncError || undefined}
+            >
+              {syncState === 'saving'
+                ? 'Saving…'
+                : syncState === 'offline'
+                  ? 'Offline · local'
+                  : syncState === 'error'
+                    ? 'Save failed'
+                    : '✓ Saved'}
+              {syncState === 'error' && (
+                <button type="button" className="ghost sync-retry" onClick={() => void commitSave()}>Retry</button>
+              )}
+            </span>
+            <button type="button" className="ghost" onClick={handleSignOut}>Sign out</button>
           </div>
         </header>
 
