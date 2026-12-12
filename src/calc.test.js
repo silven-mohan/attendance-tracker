@@ -215,6 +215,21 @@ describe('Phase 1 calculation and data invariants', () => {
     expect(csvCell('@HYPERLINK("x")')).toBe('"\'@HYPERLINK(""x"")"')
   })
 
+  it('never says "Attend the next 0 classes" when the term is over', () => {
+    const y = makeYear({
+      start: '2026-07-06',
+      end: '2026-07-07',
+      records: {
+        '2026-07-06': { status: 'normal', cond: { s1: 1 }, att: { s1: 1 }, condSnapshot: true },
+        '2026-07-07': { status: 'normal', cond: { s1: 1 }, att: { s1: 1 }, condSnapshot: true },
+      },
+    })
+    const summary = overallSummary(stats(y, '2026-07-10'))
+    expect(summary.tone).toBe('good')
+    expect(summary.msg).not.toMatch(/Attend the next 0/i)
+    expect(summary.msg).toMatch(/No remaining classes/i)
+  })
+
   it('merges concurrent edits across two devices without dropping records', () => {
     const base = {
       rev: 1,

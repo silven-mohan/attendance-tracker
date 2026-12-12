@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth, google, load, save, subscribeUser } from './firebase'
@@ -403,6 +403,7 @@ export default function App() {
 
   // 6 PM prompt + monthly report. Runs while the app is open.
   useEffect(() => {
+    if (!user || loadState !== 'ready') return undefined
     const tick = () => {
       const d = ref.current, y = d?.years.find((q) => q.id === d.activeId) || d?.years[0]
       if (!y) return
@@ -414,7 +415,7 @@ export default function App() {
       }
       const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1), ym = iso(prev).slice(0, 7), key = y.id + ym
       if (iso(new Date(now.getFullYear(), now.getMonth(), 0)) >= y.start && ym <= y.end.slice(0, 7) && !d.prefs.reported?.[key]) {
-        const rows = tally(y, (x) => x.startsWith(ym)), c = rows.reduce((a, r) => a + r.cond, 0), a = rows.reduce((q, r) => q + r.att, 0)
+        const rows = tally(y, (x) => x.startsWith(ym), today), c = rows.reduce((a, r) => a + r.cond, 0), a = rows.reduce((q, r) => q + r.att, 0)
         patch((n) => { (n.prefs.reported ||= {})[key] = true; return n })
         notify(`${monthName(ym)} report is ready`, c ? `You attended ${a} of ${c} classes (${((a / c) * 100).toFixed(1)}%).` : 'No classes were logged.', () => setTab('reports'))
       }
@@ -422,7 +423,7 @@ export default function App() {
     tick()
     const id = setInterval(tick, 60000)
     return () => clearInterval(id)
-  }, [user])
+  }, [user, loadState])
 
   if (user === undefined) {
     return (
@@ -820,6 +821,7 @@ function AttBar({ pct = 0, target = 75, color = 'var(--acc)', size = 'md', delay
 }
 
 function Sparkline({ pts, target, color }) {
+  const gradId = useId()
   if (!pts || pts.length < 2) return null
   const w = 120, h = 30
   const points = pts.map((v, i) => ({
@@ -830,7 +832,6 @@ function Sparkline({ pts, target, color }) {
   const areaCoords = `0,${h} ${coords} ${w},${h}`
   const last = points[points.length - 1]
   const ty = h - (Math.max(0, Math.min(100, target)) / 100) * (h - 6) - 3
-  const gradId = `sp-${Math.abs(pts.reduce((a, b) => a * 31 + Math.round(b), 7))}`
   return (
     <svg className="spark" viewBox={`0 0 ${w} ${h}`} width="100%" height="30" aria-hidden="true">
       <defs>
@@ -1206,6 +1207,13 @@ function Log({ y, season, tone, date, setDate, onSave }) {
   const [ym, setYm] = useState(date.slice(0, 7))
   const [calDir, setCalDir] = useState(1)
   const [sheetOpen, setSheetOpen] = useState(false)
+  useEffect(() => {
+    const nextYm = date.slice(0, 7)
+    if (nextYm !== ym) {
+      setCalDir(nextYm >= ym ? 1 : -1)
+      setYm(nextYm)
+    }
+  }, [date])
   const first = parse(ym + '-01'), n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
   const cells = [...Array(first.getDay()).fill(null), ...Array.from({ length: n }, (_, i) => iso(new Date(first.getFullYear(), first.getMonth(), i + 1)))]
   const today = iso(new Date())
@@ -1423,8 +1431,31 @@ function Reports({ y, season, tone, notify }) {
 
   const repRef = useInViewPause()
   const csv = () => {
-    const body = ['Subject,Min %,Held,Attended,Percent', ...rows.map((r) => `"${r.name}",${subjectTarget(y, r)}%,${r.cond},${r.att},${r.cond ? ((r.att / r.cond) * 100).toFixed(1) : ''}`), `Overall,${y.target || 75}%,${c},${a},${c ? ((a / c) * 100).toFixed(1) : ''}`].join('\n')
-    const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([body], { type: 'text/csv' })); l.download = `${y.name}-${ym}.csv`; l.click()
+    const body = [
+      ['Subject', 'Min %', 'Held', 'Attended', 'Percent'].map(csvCell).join(','),
+      ...rows.map((r) =>
+        [
+          csvCell(r.name),
+          csvCell(`${subjectTarget(y, r)}%`),
+          r.cond,
+          r.att,
+          r.cond ? ((r.att / r.cond) * 100).toFixed(1) : '',
+        ].join(',')
+      ),
+      [
+        csvCell('Overall'),
+        csvCell(`${y.target || 75}%`),
+        c,
+        a,
+        c ? ((a / c) * 100).toFixed(1) : '',
+      ].join(','),
+    ].join('\n')
+    const url = URL.createObjectURL(new Blob([body], { type: 'text/csv;charset=utf-8' }))
+    const l = document.createElement('a')
+    l.href = url
+    l.download = `${y.name}-${ym}.csv`
+    l.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   return (
@@ -1497,7 +1528,9 @@ function Setup({ y, season, tone, onSave, onCancel }) {
   const [step, setStep] = useState(0)
 
   const set = (k, v) => setF((o) => ({ ...o, [k]: v }))
-  const valid = f.name.trim() && f.start && f.end && f.start < f.end && f.subjects.length > 0
+  const targetNum = Number(f.target)
+  const validTarget = f.target !== '' && Number.isFinite(targetNum) && targetNum >= 1 && targetNum <= 100
+  const valid = Boolean(f.name.trim() && f.start && f.end && f.start < f.end && f.subjects.length > 0 && validTarget)
   const total = f.start && f.end && f.start < f.end
     ? days(f).reduce((a, d) => a + f.subjects.reduce((q, s) => q + conducted(f, d, s.id), 0), 0)
     : 0
@@ -1605,10 +1638,11 @@ function Setup({ y, season, tone, onSave, onCancel }) {
           </div>
           <div className="f2">
             <label>Name<input value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="2026–27, Semester 3" /></label>
-            <label>Default target %<input type="number" min="1" max="100" value={f.target} onChange={(e) => set('target', +e.target.value)} /></label>
+            <label>Default target %<input type="number" min="1" max="100" value={f.target} onChange={(e) => set('target', e.target.value === '' ? '' : Number(e.target.value))} /></label>
             <label>Starts<input type="date" value={f.start} onChange={(e) => set('start', e.target.value)} /></label>
             <label>Ends<input type="date" value={f.end} onChange={(e) => set('end', e.target.value)} /></label>
           </div>
+          {!validTarget && <p className="err" role="alert">Default target % must be between 1 and 100.</p>}
         </div>
       )}
 
@@ -1758,10 +1792,10 @@ function Setup({ y, season, tone, onSave, onCancel }) {
             <button type="button" className="ghost" disabled={!f.start || !f.end} onClick={addNational}>Add national holidays</button>
           </div>
           <div className="chips">
-            {f.holidays.map((h) => (
-              <span key={h.date} className="chip">
+            {f.holidays.map((h, i) => (
+              <span key={`${h.date}-${i}`} className="chip">
                 <span className="mono">{h.date.slice(5)}</span> {h.name}
-                <button type="button" className="rm-btn" aria-label={`Remove ${h.name}`} onClick={() => set('holidays', f.holidays.filter((x) => x.date !== h.date))}>×</button>
+                <button type="button" className="rm-btn" aria-label={`Remove ${h.name}`} onClick={() => set('holidays', f.holidays.filter((_, idx) => idx !== i))}>×</button>
               </span>
             ))}
           </div>
@@ -1779,7 +1813,7 @@ function Setup({ y, season, tone, onSave, onCancel }) {
         {step < WIZARD_STEPS.length - 1 ? (
           <button type="button" className="big" onClick={() => setStep(step + 1)}>Next →</button>
         ) : (
-          <button type="button" className="big" disabled={!valid} onClick={() => onSave({ ...f, name: f.name.trim() })}>Save academic year</button>
+          <button type="button" className="big" disabled={!valid} onClick={() => onSave({ ...f, name: f.name.trim(), target: Math.max(1, Math.min(100, Math.round(targetNum))) })}>Save academic year</button>
         )}
       </div>
     </section>
