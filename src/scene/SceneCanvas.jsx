@@ -40,22 +40,24 @@ import {
   drawWinterFog,
   drawWinterGrassAndDew,
   drawWinterSun,
+  markCardRectsDirty,
   updateAndDrawCardFrost,
 } from './winter'
+import { detectDeviceLowPower, isTouchDevice } from './effects'
 const GRASS_PALETTE = ['#7a6139', '#947849', '#b08f57', '#5c4828', '#c4a46a']
 
 const SEASON_COUNTS = {
   winter: 118,
   monsoon: 165,
-  autumn: 44, // 25-45 range for amaltas/gulmohar petals & peepal leaves (halved on <= 4 cores)
+  autumn: 44, // 25-45 range for amaltas/gulmohar petals & peepal leaves
   summer: 46,
 }
 
-const isLowCore = () => typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4
-
-function targetCountFor(season, lowPower) {
+function targetCountFor(season, lite, mobile) {
   const base = SEASON_COUNTS[season] || 60
-  return lowPower ? Math.max(12, Math.floor(base * 0.5)) : base
+  if (lite) return Math.max(10, Math.floor(base * 0.35))
+  if (mobile) return Math.max(14, Math.floor(base * 0.55))
+  return base
 }
 
 function createPool() {
@@ -227,11 +229,12 @@ function drawBird(ctx, x, y, scale, wingAngle) {
   ctx.stroke()
 }
 
-export default function SceneCanvas({ skyRef, season, skyClock, palette, frost = true }) {
+export default function SceneCanvas({ skyRef, season, skyClock, palette, frost = true, effectsMode = 'full', onMeasuredLowPower }) {
   const canvasRef = useRef(null)
   const stateRef = useRef({
     season,
     frost,
+    effectsMode,
     isNight: skyClock.isNight,
     starAlpha: skyClock.starAlpha,
     sunPos: skyClock.sunPos,
@@ -244,6 +247,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
 
   const prevSeasonRef = useRef(season)
   const prevFrostRef = useRef(frost)
+  const prevEffectsRef = useRef(effectsMode)
   useEffect(() => {
     const s = stateRef.current
     s.isNight = skyClock.isNight
@@ -255,6 +259,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
     s.lightX = skyClock.lightPos.x
     s.lightY = skyClock.lightPos.y
     s.frost = frost
+    s.effectsMode = effectsMode
 
     if (prevSeasonRef.current !== season) {
       prevSeasonRef.current = season
@@ -264,9 +269,14 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
       prevFrostRef.current = frost
       s.onFrostChange?.(frost)
     }
+    if (prevEffectsRef.current !== effectsMode) {
+      prevEffectsRef.current = effectsMode
+      s.onEffectsChange?.(effectsMode)
+    }
   }, [
     season,
     frost,
+    effectsMode,
     skyClock.isNight,
     skyClock.starAlpha,
     skyClock.sunPos,
@@ -284,31 +294,33 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const lowPower = isLowCore()
+    const touch = isTouchDevice()
+    const mobile = touch || window.innerWidth <= 768
+    let lowPower = stateRef.current.effectsMode === 'lite' || detectDeviceLowPower()
     const pool = createPool()
     const grass = createGrassPool()
-    const grassCount = lowPower ? 45 : 90
+    let grassCount = lowPower ? 32 : mobile ? 52 : 90
     seedGrassPool(grass, grassCount)
     const birds = createBirdPool()
     const birdCount = lowPower ? 5 : 9
 
-    // Monsoon offscreen thunderheads (generated once), bolt buffer, and glass droplets
-    const thunderheads = createThunderheadLayers()
+    // Lazy-allocated seasonal buffers so inactive seasons incur zero FBM startup cost
+    const noiseScale = lowPower || mobile ? 0.5 : 1
+    let thunderheads = null
     const bolt = createBoltBuffer(48)
     const droplets = createDropletPool(MAX_DROPLETS)
-    const dropletCount = lowPower ? 5 : 8
+    let dropletCount = lowPower ? 3 : mobile ? 5 : 8
     seedDroplets(droplets, dropletCount, window.innerWidth, window.innerHeight)
 
     const paddy = createPaddyPool()
-    const paddyCount = lowPower ? 80 : 160
+    let paddyCount = lowPower ? 56 : mobile ? 90 : 160
     seedPaddyPool(paddy, paddyCount)
-    const diyas = createDiyaRow(lowPower ? 10 : 16)
+    const diyas = createDiyaRow(lowPower ? 8 : 16)
 
-    // Winter offscreen fog, Milky Way band, foreground dew, shooting star, and card frost
-    const winterFogs = createWinterFogLayers()
-    const fogScratch = createFogScratch()
-    const milkyWayCanvas = createMilkyWayCanvas()
-    const dewPts = createDewPoints(lowPower ? 18 : 34)
+    let winterFogs = null
+    let fogScratch = null
+    let milkyWayCanvas = null
+    const dewPts = createDewPoints(lowPower ? 12 : mobile ? 20 : 34)
     const shootingStar = { active: false, timer: 10 + Math.random() * 14, life: 0, dur: 0.75, x: 0, y: 0, vx: 0, vy: 0 }
     const cardFrost = createCardFrostState()
     let fogPartX = -999
@@ -326,6 +338,11 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
     let running = false
     let lastTime = performance.now()
     let elapsedTime = 0
+    let isScrolling = false
+    let scrollIdleTimer = 0
+    let slowFrameCount = 0
+    let sampledFrames = 0
+    let measuredDowngraded = false
 
     let tabHidden = typeof document !== 'undefined' && document.hidden
     let inView = true
@@ -389,7 +406,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
 
     const seedInitial = (activeSeason) => {
       for (let i = 0; i < MAX_POOL; i++) pool[i].active = false
-      const count = activeSeason === 'winter' && !stateRef.current.frost ? 0 : targetCountFor(activeSeason, lowPower)
+      const count = activeSeason === 'winter' && !stateRef.current.frost ? 0 : targetCountFor(activeSeason, lowPower, mobile)
       for (let i = 0; i < count; i++) {
         seedParticle(
           pool[i],
@@ -419,7 +436,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
         }
       }
       let spawned = 0
-      const target = nextSeason === 'winter' && !stateRef.current.frost ? 0 : targetCountFor(nextSeason, lowPower)
+      const target = nextSeason === 'winter' && !stateRef.current.frost ? 0 : targetCountFor(nextSeason, lowPower, mobile)
       for (let i = 0; i < MAX_POOL && spawned < target; i++) {
         if (!pool[i].active) {
           seedParticle(pool[i], nextSeason, width, height, true, true, stateRef.current.lightX)
@@ -436,7 +453,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
         }
       } else {
         let spawned = 0
-        const target = targetCountFor('winter', lowPower)
+        const target = targetCountFor('winter', lowPower, mobile)
         for (let i = 0; i < MAX_POOL && spawned < target; i++) {
           if (!pool[i].active) {
             seedParticle(pool[i], 'winter', width, height, true, true, stateRef.current.lightX)
@@ -448,14 +465,26 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
 
     const resize = () => {
       const rect = skyEl.getBoundingClientRect()
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const maxDpr = mobile || lowPower ? 1.5 : 2
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       width = Math.max(300, Math.round(rect.width || window.innerWidth))
       height = Math.max(300, Math.round(rect.height || window.innerHeight))
       canvas.width = Math.floor(width * dpr)
       canvas.height = Math.floor(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      markCardRectsDirty(cardFrost)
       seedDroplets(droplets, dropletCount, width, height)
       if (reducedMotion) renderFrame(0.016, true)
+    }
+
+    stateRef.current.onEffectsChange = (mode) => {
+      lowPower = mode === 'lite' || (mode !== 'full' && (detectDeviceLowPower() || measuredDowngraded))
+      grassCount = lowPower ? 32 : mobile ? 52 : 90
+      dropletCount = lowPower ? 3 : mobile ? 5 : 8
+      paddyCount = lowPower ? 56 : mobile ? 90 : 160
+      resize()
+      seedInitial(stateRef.current.season)
+      syncRunState()
     }
 
     const drawSummerSunBloom = (st, fade) => {
@@ -610,32 +639,42 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
 
       // Winter Milky Way band (night), rare shooting star, low pale-gold sun, & scrolling valley fog
       if (winterLayerFade > 0.01) {
+        if (!winterFogs) {
+          winterFogs = lowPower ? [] : createWinterFogLayers(noiseScale)
+          fogScratch = lowPower ? null : createFogScratch()
+          milkyWayCanvas = createMilkyWayCanvas(noiseScale)
+        }
         if (!isStatic && fogPartAlpha > 0) {
           fogPartAlpha = Math.max(0, fogPartAlpha - dt * 0.45)
         }
         drawMilkyWay(ctx, milkyWayCanvas, width, height, st.starAlpha, curPx, curPy, winterLayerFade)
         drawRareShootingStar(ctx, width, height, shootingStar, dt, isStatic, st.starAlpha, winterLayerFade)
         drawWinterSun(ctx, width, height, st.sunPos, curPx, curPy, winterLayerFade)
-        const fogDayFade = st.isNight ? 0.12 : Math.max(0.18, 1 - st.starAlpha * 0.85)
-        drawWinterFog(
-          ctx,
-          winterFogs,
-          fogScratch,
-          width,
-          height,
-          elapsedTime,
-          curPx,
-          curPy,
-          fogPartX,
-          fogPartY,
-          fogPartAlpha,
-          winterLayerFade * fogDayFade
-        )
+        if (!lowPower && winterFogs.length) {
+          const fogDayFade = st.isNight ? 0.12 : Math.max(0.18, 1 - st.starAlpha * 0.85)
+          drawWinterFog(
+            ctx,
+            winterFogs,
+            fogScratch,
+            width,
+            height,
+            elapsedTime,
+            curPx,
+            curPy,
+            fogPartX,
+            fogPartY,
+            fogPartAlpha,
+            winterLayerFade * fogDayFade
+          )
+        }
       }
 
       // Monsoon: 3-min rain cycle, smooth wind gusts, lightning (10-25s), 3 offscreen thunderhead layers
       let sunbreak = 0
       if (monsoonLayerFade > 0.01) {
+        if (!thunderheads) {
+          thunderheads = createThunderheadLayers(noiseScale)
+        }
         if (!isStatic) {
           rainCycleTime = (rainCycleTime + dt) % 180
           const ambientGust =
@@ -897,7 +936,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
           st.isNight,
           winterLayerFade
         )
-        if (st.frost) {
+        if (st.frost && !touch && !lowPower) {
           updateAndDrawCardFrost(ctx, cardFrost, pool, MAX_POOL, dt, elapsedTime, width, height, isStatic, winterLayerFade)
         }
       }
@@ -934,14 +973,32 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
 
     const tick = (now) => {
       if (!running) return
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
+      const deltaMs = now - lastTime
+      const minFrameMs = mobile || lowPower ? 33 : 0
+      if (deltaMs < minFrameMs) {
+        raf = window.requestAnimationFrame(tick)
+        return
+      }
       lastTime = now
+      const dt = Math.min(0.06, Math.max(0.001, deltaMs / 1000))
+      if (!measuredDowngraded && !lowPower && stateRef.current.effectsMode !== 'full' && sampledFrames < 24) {
+        sampledFrames++
+        if (deltaMs > 55) slowFrameCount++
+        if (sampledFrames >= 12 && slowFrameCount >= 5) {
+          measuredDowngraded = true
+          lowPower = true
+          onMeasuredLowPower?.()
+          stateRef.current.onEffectsChange?.('lite')
+        }
+      }
       renderFrame(dt, false)
       raf = window.requestAnimationFrame(tick)
     }
 
     const syncRunState = () => {
-      const shouldRun = !tabHidden && inView && !reducedMotion
+      const appEl = skyEl.closest('.app')
+      if (appEl) appEl.setAttribute('data-paused', tabHidden || isScrolling ? 'true' : 'false')
+      const shouldRun = !tabHidden && inView && !reducedMotion && !isScrolling && stateRef.current.effectsMode !== 'off'
       if (shouldRun && !running) {
         running = true
         lastTime = performance.now()
@@ -985,7 +1042,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
     motionQuery?.addEventListener?.('change', onMotionChange)
 
     const onPointerMove = (e) => {
-      if (reducedMotion) return
+      if (reducedMotion || touch || e.pointerType === 'touch') return
       const w = Math.max(1, window.innerWidth)
       const h = Math.max(1, window.innerHeight)
       const nx = (e.clientX / w - 0.5) * 2
@@ -1121,13 +1178,26 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
 
     const onScroll = () => {
       if (reducedMotion) return
+      markCardRectsDirty(cardFrost)
+      if (!isScrolling && (mobile || lowPower)) {
+        isScrolling = true
+        syncRunState()
+      }
+      if (scrollIdleTimer) clearTimeout(scrollIdleTimer)
+      scrollIdleTimer = setTimeout(() => {
+        scrollIdleTimer = 0
+        if (isScrolling) {
+          isScrolling = false
+          syncRunState()
+        }
+      }, 150)
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
       const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll))
       scrollYOffset = (ratio - 0.5) * -8
     }
 
     const onTilt = (e) => {
-      if (reducedMotion || e.gamma == null || e.beta == null) return
+      if (reducedMotion || touch || e.gamma == null || e.beta == null) return
       if (baseGamma === null) baseGamma = e.gamma
       if (baseBeta === null) baseBeta = e.beta
       const dg = Math.max(-30, Math.min(30, e.gamma - baseGamma))
@@ -1136,14 +1206,17 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
       tiltY = (db / 30) * 6
     }
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    if (!touch) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true })
+      window.addEventListener('deviceorientation', onTilt, { passive: true })
+    }
     window.addEventListener('pointerdown', onPointerDown, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('deviceorientation', onTilt, { passive: true })
 
     return () => {
       running = false
       if (raf) window.cancelAnimationFrame(raf)
+      if (scrollIdleTimer) clearTimeout(scrollIdleTimer)
       ro.disconnect()
       io.disconnect()
       document.removeEventListener('visibilitychange', onVis)

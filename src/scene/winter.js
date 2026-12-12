@@ -55,12 +55,13 @@ function fbm2D(noise, x, y, octaves = 4) {
 }
 
 // 3 scrolling soft-noise fog layers pre-rendered ONCE
-export function createWinterFogLayers() {
+export function createWinterFogLayers(scale = 1) {
   if (typeof document === 'undefined') return []
+  const s = Math.max(0.4, Math.min(1, scale))
   const specs = [
-    { w: 640, h: 130, seed: 4111, rgb: [216, 224, 244], opacity: 0.36, speed: 9, yRatio: 0.58 },
-    { w: 720, h: 150, seed: 5231, rgb: [204, 216, 240], opacity: 0.48, speed: 16, yRatio: 0.64 },
-    { w: 800, h: 170, seed: 6353, rgb: [194, 208, 236], opacity: 0.58, speed: 24, yRatio: 0.70 },
+    { w: Math.round(640 * s), h: Math.round(130 * s), seed: 4111, rgb: [216, 224, 244], opacity: 0.36, speed: 9, yRatio: 0.58 },
+    { w: Math.round(720 * s), h: Math.round(150 * s), seed: 5231, rgb: [204, 216, 240], opacity: 0.48, speed: 16, yRatio: 0.64 },
+    { w: Math.round(800 * s), h: Math.round(170 * s), seed: 6353, rgb: [194, 208, 236], opacity: 0.58, speed: 24, yRatio: 0.70 },
   ]
 
   return specs.map((spec) => {
@@ -158,10 +159,11 @@ export function drawWinterFog(ctx, layers, scratch, width, height, elapsed, curP
 }
 
 // Pre-rendered Milky Way band (layered soft FBM dust + dense tiny stars)
-export function createMilkyWayCanvas() {
+export function createMilkyWayCanvas(scale = 1) {
   if (typeof document === 'undefined') return null
-  const w = 960
-  const h = 340
+  const s = Math.max(0.4, Math.min(1, scale))
+  const w = Math.round(960 * s)
+  const h = Math.round(340 * s)
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
@@ -392,13 +394,21 @@ export function createCardFrostState() {
   return {
     cards: new Map(), // Element -> { rect, bins: Float32Array(24) }
     puffs: [],
+    dirty: true,
     lastScan: -1,
   }
 }
 
+export function markCardRectsDirty(frostState) {
+  if (frostState) frostState.dirty = true
+}
+
 export function syncCardRects(frostState, nowSec) {
   if (typeof document === 'undefined') return
-  if (nowSec - frostState.lastScan > 0.45) {
+  const needRescan = nowSec - frostState.lastScan > 1.5
+  if (!frostState.dirty && !needRescan) return
+  frostState.dirty = false
+  if (needRescan) {
     frostState.lastScan = nowSec
     const els = document.querySelectorAll('.card')
     const seen = new Set(els)

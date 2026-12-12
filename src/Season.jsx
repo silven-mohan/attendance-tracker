@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { computePalette } from './scene/palettes'
+import { applySceneVars, detectDeviceLowPower } from './scene/effects'
 import useSkyClock from './scene/useSkyClock'
 import SkyGradient from './scene/SkyGradient'
 import Celestials from './scene/Celestials'
@@ -23,39 +24,7 @@ function FestivalOverlay({ md }) {
   return null
 }
 
-function applySceneVars(el, palette, skyClock) {
-  if (!el) return
-  const { style } = el
-  style.setProperty('--sky-top', palette.skyTop)
-  style.setProperty('--sky-mid', palette.skyMid)
-  style.setProperty('--sky-bot', palette.skyBot)
-  style.setProperty('--glow', palette.glow)
-  style.setProperty('--ridge-1', palette.ridge1)
-  style.setProperty('--ridge-2', palette.ridge2)
-  style.setProperty('--ridge-3', palette.ridge3)
-  style.setProperty('--ground', palette.ground)
-  style.setProperty('--light-color', palette.lightColor)
-  style.setProperty('--light-x', `${(skyClock.lightPos.x * 100).toFixed(2)}%`)
-  style.setProperty('--light-y', `${(skyClock.lightPos.y * 100).toFixed(2)}%`)
-  style.setProperty('--scene-lum', palette.sceneLum.toFixed(3))
-
-  const { ui } = palette
-  style.setProperty('--ink', ui.ink)
-  style.setProperty('--mut', ui.mut)
-  style.setProperty('--card', ui.card)
-  style.setProperty('--card-2', ui.card2)
-  style.setProperty('--line', ui.line)
-  style.setProperty('--line-strong', ui.lineStrong)
-  style.setProperty('--input-bg', ui.inputBg)
-  style.setProperty('--acc', ui.acc)
-  style.setProperty('--on', ui.on)
-  style.setProperty('--good', ui.good)
-  style.setProperty('--bad', ui.bad)
-  style.setProperty('--warn', ui.warn)
-  style.setProperty('--shadow', `0 20px 48px ${ui.shadow}`)
-}
-
-export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes = null, frost = true }) {
+export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes = null, frost = true, effectsMode = 'auto', onMeasuredLowPower }) {
   const skyRef = useRef(null)
   const skyClock = useSkyClock(fixedMinutes)
 
@@ -137,7 +106,7 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
   useEffect(() => {
     const appEl = skyRef.current?.closest('.app')
     if (!appEl) return undefined
-    const lowPower = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4
+    const lowPower = effectsMode === 'lite' || (effectsMode !== 'full' && detectDeviceLowPower())
     appEl.setAttribute('data-low-power', lowPower ? 'true' : 'false')
     const syncHidden = () => {
       appEl.setAttribute('data-paused', document.hidden ? 'true' : 'false')
@@ -145,7 +114,7 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
     syncHidden()
     document.addEventListener('visibilitychange', syncHidden)
     return () => document.removeEventListener('visibilitychange', syncHidden)
-  }, [])
+  }, [effectsMode])
 
   // Write scene & UI variables on .sky (and mirror onto .app so --bg and UI tokens adapt)
   useLayoutEffect(() => {
@@ -207,7 +176,15 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
         />
       </div>
 
-      <Particles skyRef={skyRef} season={name} skyClock={skyClock} palette={palette} frost={effectiveFrost} />
+      <Particles
+        skyRef={skyRef}
+        season={name}
+        skyClock={skyClock}
+        palette={palette}
+        frost={effectiveFrost}
+        effectsMode={effectsMode}
+        onMeasuredLowPower={onMeasuredLowPower}
+      />
 
       <FestivalOverlay md={todayMd} />
     </div>

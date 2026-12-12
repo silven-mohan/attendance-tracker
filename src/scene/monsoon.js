@@ -52,12 +52,13 @@ function fbm2D(noise, x, y, octaves = 4) {
 
 // Pre-render 3 parallax thunderhead layers ONCE from soft 2D FBM noise.
 // Returns array of 3 offscreen <canvas> elements (seamless horizontal wrap).
-export function createThunderheadLayers() {
+export function createThunderheadLayers(scale = 1) {
   if (typeof document === 'undefined') return []
+  const s = Math.max(0.4, Math.min(1, scale))
   const specs = [
-    { w: 720, h: 190, seed: 1103, baseSlate: [86, 108, 130], underViolet: [54, 42, 72], rim: [220, 234, 248], density: 0.44 },
-    { w: 800, h: 220, seed: 2207, baseSlate: [64, 84, 106], underViolet: [46, 33, 66], rim: [228, 240, 252], density: 0.48 },
-    { w: 880, h: 245, seed: 3313, baseSlate: [46, 62, 82], underViolet: [36, 24, 54], rim: [236, 246, 255], density: 0.52 },
+    { w: Math.round(720 * s), h: Math.round(190 * s), seed: 1103, baseSlate: [86, 108, 130], underViolet: [54, 42, 72], rim: [220, 234, 248], density: 0.44 },
+    { w: Math.round(800 * s), h: Math.round(220 * s), seed: 2207, baseSlate: [64, 84, 106], underViolet: [46, 33, 66], rim: [228, 240, 252], density: 0.48 },
+    { w: Math.round(880 * s), h: Math.round(245 * s), seed: 3313, baseSlate: [46, 62, 82], underViolet: [36, 24, 54], rim: [236, 246, 255], density: 0.52 },
   ]
 
   return specs.map((spec) => {

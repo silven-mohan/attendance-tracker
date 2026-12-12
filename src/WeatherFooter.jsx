@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { AMALTAS_COLORS, drawAutumnParticle, GULMOHAR_COLORS, PEEPAL_COLORS } from './scene/autumn'
 import { formatRgb, lerpOklch, parseColor } from './scene/palettes'
 import { generateSeasonRidges } from './scene/ridges'
+import { detectDeviceLowPower, isTouchDevice } from './scene/effects'
 
 const BOTANICAL_COLORS = [...AMALTAS_COLORS, ...GULMOHAR_COLORS, ...PEEPAL_COLORS]
 
@@ -49,7 +50,7 @@ function sampleContourY(normPts, xNorm) {
   return normPts[i0].yNorm + (normPts[i1].yNorm - normPts[i0].yNorm) * f
 }
 
-export default function WeatherFooter({ season, todayMd = '' }) {
+export default function WeatherFooter({ season, todayMd = '', effectsMode = 'auto' }) {
   const footerRef = useRef(null)
   const canvasRef = useRef(null)
 
@@ -62,7 +63,9 @@ export default function WeatherFooter({ season, todayMd = '' }) {
 
     const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     let reduced = Boolean(motionQuery?.matches)
-    const lowPower = (navigator.hardwareConcurrency || 8) <= 4
+    const touch = isTouchDevice()
+    const mobile = touch || window.innerWidth <= 768
+    const lowPower = effectsMode === 'lite' || (effectsMode !== 'full' && detectDeviceLowPower())
     const OVERHANG = 56
     const geo = generateSeasonRidges(season)
 
@@ -170,7 +173,8 @@ export default function WeatherFooter({ season, todayMd = '' }) {
 
     const resize = () => {
       const rect = footer.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const maxDpr = mobile || lowPower ? 1.5 : 2
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       width = Math.max(300, Math.floor(rect.width))
       height = Math.floor(rect.height + OVERHANG)
       floorY = OVERHANG + Math.max(20, Math.floor(rect.height * 0.42))
@@ -282,9 +286,9 @@ export default function WeatherFooter({ season, todayMd = '' }) {
       }
     }
 
-    const onPointerMove = (e) => !reduced && interactAt(e.clientX, e.clientY, false)
+    const onPointerMove = (e) => !reduced && !touch && e.pointerType !== 'touch' && interactAt(e.clientX, e.clientY, false)
     const onPointerDown = (e) => !reduced && interactAt(e.clientX, e.clientY, true)
-    footer.addEventListener('pointermove', onPointerMove, { passive: true })
+    if (!touch) footer.addEventListener('pointermove', onPointerMove, { passive: true })
     footer.addEventListener('pointerdown', onPointerDown, { passive: true })
 
     const drawSeamlessContour = () => {
@@ -609,14 +613,19 @@ export default function WeatherFooter({ season, todayMd = '' }) {
 
     const tick = (now) => {
       if (!running) return
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
+      const deltaMs = now - lastTime
+      if ((mobile || lowPower) && deltaMs < 33) {
+        raf = requestAnimationFrame(tick)
+        return
+      }
       lastTime = now
+      const dt = Math.min(0.06, Math.max(0.001, deltaMs / 1000))
       drawFrame(dt)
       raf = requestAnimationFrame(tick)
     }
 
     const syncRun = () => {
-      const shouldRun = !reduced && inView && !tabHidden
+      const shouldRun = !reduced && inView && !tabHidden && effectsMode !== 'off'
       if (shouldRun && !running) {
         running = true
         lastTime = performance.now()
@@ -626,7 +635,7 @@ export default function WeatherFooter({ season, todayMd = '' }) {
         cancelAnimationFrame(raf)
         raf = 0
       }
-      if (reduced) drawFrame(0.016)
+      if (reduced || effectsMode === 'off') drawFrame(0.016)
     }
 
     const io = new IntersectionObserver(
@@ -663,7 +672,7 @@ export default function WeatherFooter({ season, todayMd = '' }) {
       footer.removeEventListener('pointermove', onPointerMove)
       footer.removeEventListener('pointerdown', onPointerDown)
     }
-  }, [season, todayMd])
+  }, [season, todayMd, effectsMode])
 
   return (
     <footer ref={footerRef} className={`site-footer footer-${season}`} data-weather-surface aria-label="Interactive weather footer">

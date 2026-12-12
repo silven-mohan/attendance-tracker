@@ -7,6 +7,7 @@ export const days = (y) => {
   return out
 }
 export const holidayOn = (y, date) => (y.holidays || []).find((h) => h.date === date)
+export const holidayDateSet = (y) => new Set((y?.holidays || []).map((h) => h.date))
 export const logged = (r) => !!r && (r.status === 'holiday' || !!r.att)
 export const loggedOnDate = (r, date, today = iso(new Date())) =>
   !!r && (r.status === 'holiday' || (date <= today && !!r.att))
@@ -33,18 +34,20 @@ export const isUnscheduledHoliday = (y, date) => dayScheduledClasses(y, date) ==
 // Classes held for a subject on a date: marked holiday = 0, explicit override or saved
 // snapshot = snapshotted count (0 if omitted from snapshot), public holiday = 0 unless
 // marked as a working day, otherwise the weekly schedule (1 hr = 1 class, 2 hr = 2 classes).
-export function conducted(y, date, sid) {
+export function conducted(y, date, sid, holSet = null) {
   const r = (y.records || {})[date] || {}
   if (r.status === 'holiday') return 0
   if (r.cond && r.cond[sid] != null) return r.cond[sid]
   if (r.condSnapshot) return 0
-  if (holidayOn(y, date) && r.status !== 'working') return 0
+  const isHol = holSet ? holSet.has(date) : Boolean(holidayOn(y, date))
+  if (isHol && r.status !== 'working') return 0
   return scheduledForDay(y, parse(date).getDay())
     .filter((x) => x.id === sid)
     .reduce((sum, x) => sum + x.hours, 0)
 }
 
 export function tally(y, pred = () => true, today = iso(new Date())) {
+  const holSet = holidayDateSet(y)
   const rows = (y.subjects || []).map((s) => ({ ...s, total: 0, cond: 0, att: 0, remaining: 0, unmarked: 0 }))
   for (const d of days(y)) {
     const r = (y.records || {})[d]
@@ -52,7 +55,7 @@ export function tally(y, pred = () => true, today = iso(new Date())) {
     const inScope = pred(d)
     const ok = isLogged && inScope
     rows.forEach((s) => {
-      const c = conducted(y, d, s.id)
+      const c = conducted(y, d, s.id, holSet)
       if (inScope) s.total += c
       if (ok) {
         s.cond += c
@@ -100,12 +103,13 @@ export function stats(y, today = iso(new Date())) {
 
 /** Return past dates (< today) that have scheduled classes but no attendance/holiday log. */
 export function unmarkedDays(y, today = iso(new Date())) {
+  const holSet = holidayDateSet(y)
   const out = []
   for (const d of days(y)) {
     if (d >= today) break
     const r = (y.records || {})[d]
     if (loggedOnDate(r, d, today)) continue
-    const held = (y.subjects || []).reduce((a, s) => a + conducted(y, d, s.id), 0)
+    const held = (y.subjects || []).reduce((a, s) => a + conducted(y, d, s.id, holSet), 0)
     if (held > 0) out.push(d)
   }
   return out
@@ -360,13 +364,14 @@ export function mergeUserData(base, local, remote) {
 
 // Per-subject cumulative attendance % timeline for sparklines
 export function subjectSparklines(y, today = iso(new Date())) {
+  const holSet = holidayDateSet(y)
   const map = Object.fromEntries((y.subjects || []).map((s) => [s.id, { cond: 0, att: 0, pts: [] }]))
   for (const d of days(y)) {
     if (d > today) break
     const r = (y.records || {})[d]
     if (!loggedOnDate(r, d, today) || r?.status === 'holiday') continue
     for (const s of y.subjects || []) {
-      const c = conducted(y, d, s.id)
+      const c = conducted(y, d, s.id, holSet)
       if (c > 0) {
         const entry = map[s.id]
         entry.cond += c
@@ -380,13 +385,14 @@ export function subjectSparklines(y, today = iso(new Date())) {
 
 // Summary per date for calendar heatmap & subject indicator dots
 export function daySummary(y, date, today = iso(new Date())) {
+  const holSet = holidayDateSet(y)
   const r = (y.records || {})[date]
   const isLogged = loggedOnDate(r, date, today)
   let held = 0
   let att = 0
   const dots = []
   for (const s of y.subjects || []) {
-    const c = conducted(y, date, s.id)
+    const c = conducted(y, date, s.id, holSet)
     if (c > 0) {
       held += c
       dots.push(s)
@@ -399,19 +405,20 @@ export function daySummary(y, date, today = iso(new Date())) {
 
 // Consecutive logged active days with full attendance ending at latest logged active day
 export function attendanceStreak(y, today = iso(new Date())) {
+  const holSet = holidayDateSet(y)
   let streak = 0
   for (const d of days(y).filter((x) => x <= today).reverse()) {
     const r = (y.records || {})[d]
     if (!loggedOnDate(r, d, today)) {
       if (d === today) continue
-      const held = (y.subjects || []).reduce((a, s) => a + conducted(y, d, s.id), 0)
-      if (held === 0 || holidayOn(y, d)) continue
+      const held = (y.subjects || []).reduce((a, s) => a + conducted(y, d, s.id, holSet), 0)
+      if (held === 0 || holSet.has(d)) continue
       break
     }
     if (r.status === 'holiday') continue
-    const held = (y.subjects || []).reduce((a, s) => a + conducted(y, d, s.id), 0)
+    const held = (y.subjects || []).reduce((a, s) => a + conducted(y, d, s.id, holSet), 0)
     if (held === 0) continue
-    const att = (y.subjects || []).reduce((a, s) => a + Math.min(conducted(y, d, s.id), r.att?.[s.id] ?? 0), 0)
+    const att = (y.subjects || []).reduce((a, s) => a + Math.min(conducted(y, d, s.id, holSet), r.att?.[s.id] ?? 0), 0)
     if (att === held) streak++
     else break
   }
