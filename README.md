@@ -136,7 +136,7 @@ flowchart LR
 attendance-tracker/
 ├── .github/workflows/
 │   ├── ci.yml                # Build, 32-matrix WCAG AA audit, & SSR smoke check
-│   └── deploy.yml            # Vercel preview (PRs) & production (main) deployment
+│   └── deploy.yml            # Manual workflow_dispatch fallback deploy to Vercel
 ├── public/
 │   ├── favicon.svg
 │   ├── manifest.webmanifest
@@ -256,11 +256,7 @@ Two GitHub Actions workflows are included under [`.github/workflows/`](.github/w
    - Executes the **32-matrix WCAG AA (`>= 4.5:1`) contrast audit** across all seasons, tones, and key hours (`06:00`, `13:00`, `18:30`, `23:00`).
    - Runs a **Vite SSR smoke test** rendering `App`, `Season`, and `WeatherFooter` across all four seasons.
    - Uploads `dist/` as a workflow artifact.
-2. **[`deploy.yml`](.github/workflows/deploy.yml)** *(automated Vercel CI/CD)*:
-   - **Preview deployments** (`pull_request` to `main`, same-repo PRs): pulls Vercel preview config, builds with `vercel build`, and publishes a preview URL (`vercel deploy --prebuilt`).
-   - **Production deployments** (`push` to `main` or manual `workflow_dispatch`): pulls Vercel production config, builds with `vercel build --prod`, and deploys to Vercel (`vercel deploy --prebuilt --prod`).
-   - **Required GitHub Repository Secrets**:
-     - `VERCEL_TOKEN` — Vercel access token
-     - `VERCEL_ORG_ID` — Vercel Team/User ID (from `.vercel/project.json` or Vercel Project Settings)
-     - `VERCEL_PROJECT_ID` — Vercel Project ID (from `.vercel/project.json` or Vercel Project Settings)
-   - **Firebase Env Vars**: Configure the six `VITE_FIREBASE_*` variables either in **Vercel Project Settings → Environment Variables** (pulled automatically by `vercel pull`) or as non-empty GitHub Repository Secrets. Remember to add your `*.vercel.app` / custom domain under **Firebase Console → Authentication → Settings → Authorized domains** for Google Sign-In.
+2. **[`deploy.yml`](.github/workflows/deploy.yml)** *(manual `workflow_dispatch` trigger)*:
+   - Automatic preview and production deployments are handled natively by Vercel's GitHub integration so pushes and PRs never double-deploy.
+   - Run **Actions → Manual Deploy to Vercel → Run workflow** whenever you want to deploy `production` or `preview` on demand via the Vercel CLI.
+   - If you trigger this manual workflow, configure `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` in **GitHub Repository Secrets** (and keep all six `VITE_FIREBASE_*` variables in **Vercel Project Settings → Environment Variables**, plus your Vercel domain under **Firebase Console → Authentication → Settings → Authorized domains**).
