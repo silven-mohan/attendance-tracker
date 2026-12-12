@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth, google, load, save, subscribeUser } from './firebase'
@@ -33,8 +33,11 @@ import {
   attendanceStreak,
   subjectColor,
 } from './calc'
-import Season from './Season'
-import WeatherFooter from './WeatherFooter'
+import { computePalette } from './scene/palettes'
+import { applySceneVars, isTouchDevice, resolveEffectsMode } from './scene/effects'
+
+const Season = lazy(() => import('./Season'))
+const WeatherFooter = lazy(() => import('./WeatherFooter'))
 
 const DOW = [
   [1, 'Mon', 'Monday'],
@@ -100,6 +103,12 @@ function useCountUp(target, ms = 650) {
   return v
 }
 
+const CountUp = memo(function CountUp({ value, decimals = 0, suffix = '', fallback = '–' }) {
+  const v = useCountUp(value)
+  if (value == null) return fallback
+  return `${decimals > 0 ? v.toFixed(decimals) : Math.round(v)}${suffix}`
+})
+
 function spawnSparkles(el) {
   if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
   const r = el.getBoundingClientRect()
@@ -158,6 +167,14 @@ export default function App() {
   const [setup, setSetup] = useState(null) // null | 'new' | 'edit'
   const [toasts, setToasts] = useState([])
   const [appEl, setAppEl] = useState(null)
+  const [localEffects, setLocalEffects] = useState(() => {
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage.getItem('att-effects') || 'auto' : 'auto'
+    } catch {
+      return 'auto'
+    }
+  })
+  const [measuredLowPower, setMeasuredLowPower] = useState(false)
   const isMobileNav = useMediaQuery('(max-width: 640px)')
   const ref = useRef()
   ref.current = data
@@ -341,9 +358,11 @@ export default function App() {
     }
   }, [])
 
-  // Cursor spotlight + normalized card tilt tracking across all .card elements
+  // Cursor spotlight + normalized card tilt tracking across desktop pointer devices only
   useEffect(() => {
+    if (isTouchDevice()) return undefined
     const move = (e) => {
+      if (e.pointerType === 'touch') return
       const c = e.target?.closest?.('.card')
       if (!c) return
       const r = c.getBoundingClientRect()
@@ -378,9 +397,29 @@ export default function App() {
   const season = prefSeason === 'auto' ? seasonFor(new Date()) : prefSeason
   const prefTone = data?.prefs?.tone || 'auto'
   const effectiveTone = prefTone === 'auto' ? (season === 'summer' ? 'light' : 'dark') : prefTone
+  const prefEffects = data?.prefs?.effects || localEffects || 'auto'
+  const effectsMode = resolveEffectsMode(prefEffects, measuredLowPower)
   const tod = timeOfDay(new Date())
   const todayMd = iso(new Date()).slice(5)
   const showSetup = Boolean(user && data && (setup || !year))
+
+  useEffect(() => {
+    if (!appEl) return
+    appEl.setAttribute('data-low-power', effectsMode !== 'full' ? 'true' : 'false')
+    if (effectsMode === 'off') {
+      const now = new Date()
+      const mins = now.getHours() * 60 + now.getMinutes()
+      const pal = computePalette(season, mins, effectiveTone)
+      applySceneVars(appEl, pal, { lightPos: { x: 0.52, y: 0.22 } })
+    }
+  }, [appEl, effectsMode, season, effectiveTone])
+
+  const goLog = useCallback((targetDate) => {
+    if (targetDate) setDate(targetDate)
+    setTab('log')
+  }, [])
+
+  const onMeasuredLowPower = useCallback(() => setMeasuredLowPower(true), [])
 
   useEffect(() => {
     const base = 'Attendance Tracker'
@@ -444,8 +483,12 @@ export default function App() {
 
   if (user === undefined) {
     return (
-      <div className="app" data-season="winter" data-tone="dark" data-tod="night">
-        <Season name="winter" tod="night" todayMd={todayMd} fixedMinutes={0} />
+      <div className="app" ref={setAppEl} data-season="winter" data-tone="dark" data-tod="night">
+        {effectsMode !== 'off' && (
+          <Suspense fallback={null}>
+            <Season name="winter" tod="night" todayMd={todayMd} fixedMinutes={0} effectsMode={effectsMode} onMeasuredLowPower={onMeasuredLowPower} />
+          </Suspense>
+        )}
         <SkeletonLoader />
       </div>
     )
@@ -453,18 +496,30 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className="app" data-season={season} data-tone={effectiveTone} data-tod={tod}>
-        <Season name={season} tod={tod} todayMd={todayMd} />
+      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
+        {effectsMode !== 'off' && (
+          <Suspense fallback={null}>
+            <Season name={season} tod={tod} todayMd={todayMd} effectsMode={effectsMode} onMeasuredLowPower={onMeasuredLowPower} />
+          </Suspense>
+        )}
         <Login season={season} tone={effectiveTone} />
-        <WeatherFooter season={season} todayMd={todayMd} />
+        {effectsMode !== 'off' && (
+          <Suspense fallback={null}>
+            <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
+          </Suspense>
+        )}
       </div>
     )
   }
 
   if (user && loadState === 'error') {
     return (
-      <div className="app" data-season={season} data-tone={effectiveTone} data-tod={tod}>
-        <Season name={season} tod={tod} todayMd={todayMd} />
+      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
+        {effectsMode !== 'off' && (
+          <Suspense fallback={null}>
+            <Season name={season} tod={tod} todayMd={todayMd} effectsMode={effectsMode} onMeasuredLowPower={onMeasuredLowPower} />
+          </Suspense>
+        )}
         <div className="shell">
           <div className="card load-error" role="alert">
             <h2>Couldn’t load your workspace</h2>
@@ -481,8 +536,12 @@ export default function App() {
 
   if (!data) {
     return (
-      <div className="app" data-season={season} data-tone={effectiveTone} data-tod={tod}>
-        <Season name={season} tod={tod} todayMd={todayMd} />
+      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
+        {effectsMode !== 'off' && (
+          <Suspense fallback={null}>
+            <Season name={season} tod={tod} todayMd={todayMd} effectsMode={effectsMode} onMeasuredLowPower={onMeasuredLowPower} />
+          </Suspense>
+        )}
         <SkeletonLoader />
       </div>
     )
@@ -502,6 +561,11 @@ export default function App() {
     const next = TONE_CYCLE[(TONE_CYCLE.indexOf(prefTone) + 1) % TONE_CYCLE.length]
     runTransition(() => patch((d) => { d.prefs.tone = next; return d }))
   }
+  const setEffects = (mode) => {
+    setLocalEffects(mode)
+    try { localStorage.setItem('att-effects', mode) } catch {}
+    patch((d) => { d.prefs.effects = mode; return d })
+  }
   const askPerm = () => {
     if (typeof window === 'undefined' || !('Notification' in window)) return
     Promise.resolve(Notification.requestPermission()).then(() => setToasts((t) => [...t])).catch(() => {})
@@ -516,7 +580,11 @@ export default function App() {
 
   return (
     <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
-      <Season name={season} tod={tod} todayMd={todayMd} />
+      {effectsMode !== 'off' && (
+        <Suspense fallback={null}>
+          <Season name={season} tod={tod} todayMd={todayMd} effectsMode={effectsMode} onMeasuredLowPower={onMeasuredLowPower} />
+        </Suspense>
+      )}
       <div className="shell">
         <header className="top card-bar">
           <div className="brand">
@@ -550,6 +618,19 @@ export default function App() {
             <button type="button" className="ghost tone-btn" onClick={cycleTone} title="Switch light / dark surface">
               {effectiveTone === 'light' ? '☀' : '☾'} {TONE_LABEL[prefTone]}
             </button>
+            <div className="seg effects-seg" role="group" aria-label="Visual effects">
+              <span className="seg-lbl">Effects</span>
+              {[['full', 'Full'], ['lite', 'Lite'], ['off', 'Off']].map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={effectsMode === mode ? 'on' : ''}
+                  onClick={() => setEffects(mode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             {'Notification' in window && Notification.permission !== 'granted' && (
               <button type="button" className="ghost" onClick={askPerm}>Reminders</button>
             )}
@@ -609,10 +690,7 @@ export default function App() {
                   y={year}
                   season={season}
                   tone={effectiveTone}
-                  goLog={(targetDate) => {
-                    if (targetDate) setDate(targetDate)
-                    setTab('log')
-                  }}
+                  goLog={goLog}
                 />
               )}
               {tab === 'log' && (
@@ -652,7 +730,11 @@ export default function App() {
         </main>
       </div>
 
-      <WeatherFooter season={season} todayMd={todayMd} />
+      {effectsMode !== 'off' && (
+        <Suspense fallback={null}>
+          <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
+        </Suspense>
+      )}
 
       {!showSetup && isMobileNav && appEl && createPortal(
         <nav className="tab-pills tab-pills-mobile" aria-label="Workspace sections">
@@ -874,7 +956,7 @@ function Sparkline({ pts, target, color }) {
   )
 }
 
-function LightDial({ p, t, R, C, isSim, realP, displayPct, animRing, statusTone, summary }) {
+function LightDial({ p, t, R, C, isSim, realP, displayPct, statusTone, summary }) {
   const dialRef = useInViewPause()
   const [phase, setPhase] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'settled' : 'init'
@@ -1023,7 +1105,7 @@ function LightDial({ p, t, R, C, isSim, realP, displayPct, animRing, statusTone,
           {/* Center frosted glass disc */}
           <circle cx="100" cy="100" r="57" className="dial-center-disc" />
           <text x="100" y="102" textAnchor="middle" className="big-n">
-            {displayPct == null ? '–' : Math.round(animRing) + '%'}
+            <CountUp value={displayPct} decimals={0} suffix="%" />
           </text>
           <text x="100" y="123" textAnchor="middle" className="sm">
             {centerSub}
@@ -1049,7 +1131,7 @@ function BunkPips({ spare, need }) {
   )
 }
 
-function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange, goLog }) {
+const SubjectCard = memo(function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange, goLog }) {
   const hasSim = sim.a > 0 || sim.m > 0
   const simStats = hasSim ? simulateSubject(s, sim) : s
   const sCond = simStats.cond
@@ -1058,7 +1140,6 @@ function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange,
   const sNeed = simStats.need
   const sSpare = simStats.spare
   const activePct = simStats.pct
-  const animPct = useCountUp(activePct)
   const isLow = activePct != null && activePct < s.target
   const adviceIcon = sNeed > sRemaining ? '✕' : sSpare > 0 ? '✓' : '!'
 
@@ -1081,7 +1162,7 @@ function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange,
         <div className="sub-head">
           <h3><i style={{ background: color }} />{s.name}</h3>
           <span className="num mono" style={{ color: activePct == null ? 'var(--ink)' : isLow ? 'var(--bad)' : 'var(--good)' }}>
-            {activePct == null ? '–' : animPct.toFixed(1) + '%'}
+            <CountUp value={activePct} decimals={1} suffix="%" />
           </span>
         </div>
         <AttBar pct={activePct ?? 0} target={s.target} color={color} size="md" delay={idx * 45} />
@@ -1113,28 +1194,27 @@ function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange,
       )}
     </article>
   )
-}
+})
 
 function Overview({ y, season, tone, goLog }) {
   const today = iso(new Date())
-  const st = stats(y, today)
+  const st = useMemo(() => stats(y, today), [y, today])
   const { rows, all } = st
   const t = all.target
-  const sparks = subjectSparklines(y, today)
-  const streak = attendanceStreak(y, today)
-  const unmarkedList = unmarkedDays(y, today)
+  const sparks = useMemo(() => subjectSparklines(y, today), [y, today])
+  const streak = useMemo(() => attendanceStreak(y, today), [y, today])
+  const unmarkedList = useMemo(() => unmarkedDays(y, today), [y, today])
   const [simAtt, setSimAtt] = useState(0)
   const [simMiss, setSimMiss] = useState(0)
   const [openSub, setOpenSub] = useState(null)
   const [subSims, setSubSims] = useState({})
 
-  const todayClasses = y.subjects.reduce((a, s) => a + conducted(y, today, s.id), 0)
+  const todayClasses = useMemo(() => y.subjects.reduce((a, s) => a + conducted(y, today, s.id), 0), [y, today])
   const hr = new Date().getHours()
   const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'
 
-  const summary = overallSummary(st, { a: simAtt, m: simMiss })
+  const summary = useMemo(() => overallSummary(st, { a: simAtt, m: simMiss }), [st, simAtt, simMiss])
   const { isSim, pct: displayPct, tone: statusTone, statusText, msg } = summary
-  const animRing = useCountUp(displayPct ?? 0)
 
   const R = 78, C = 2 * Math.PI * R, p = displayPct ?? 0, realP = all.pct ?? 0
   const statusIcon = statusTone === 'good' ? '✓' : statusTone === 'bad' ? '✕' : statusTone === 'warn' ? '!' : '•'
@@ -1151,7 +1231,6 @@ function Overview({ y, season, tone, goLog }) {
           isSim={isSim}
           realP={realP}
           displayPct={displayPct}
-          animRing={animRing}
           statusTone={statusTone}
           summary={summary}
         />

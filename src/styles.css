@@ -101,10 +101,11 @@ h1, h2, h3, .big-n, .num, .facts dd {
   --bg:
     radial-gradient(860px 520px at var(--light-x, 52%) var(--light-y, 18%), var(--glow, rgba(165, 224, 255, 0.24)), transparent 64%),
     linear-gradient(180deg, var(--sky-top, #061121) 0%, var(--sky-mid, #102642) 48%, var(--sky-bot, #23486e) 82%, var(--ground, #061322) 100%);
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg) fixed;
   color: var(--ink);
   overflow-x: clip;
   transition:
@@ -117,6 +118,15 @@ h1, h2, h3, .big-n, .num, .facts dd {
     --ridge-3 0.9s ease,
     --ground 0.9s ease,
     color 0.35s ease;
+}
+
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--bg);
 }
 
 .sky {
@@ -410,6 +420,22 @@ h1, h2, h3, .big-n, .num, .facts dd {
   transform: none !important;
 }
 
+[data-low-power="true"] .card,
+[data-low-power="true"] .card-bar,
+[data-low-power="true"] .sticky,
+[data-low-power="true"] .toast,
+[data-low-power="true"] .tab-pills {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: color-mix(in srgb, var(--card) 92%, var(--sky-mid, #0c1636));
+}
+
+[data-low-power="true"] .sheet-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(2, 6, 18, 0.62);
+}
+
 .page-enter {
   animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
@@ -477,8 +503,10 @@ h1, h2, h3, .big-n, .num, .facts dd {
   transition: opacity 0.25s;
 }
 
-.card:hover::before {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .card:hover::before {
+    opacity: 1;
+  }
 }
 
 .card::after {
@@ -1396,9 +1424,11 @@ i {
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.interactive-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--line-strong);
+@media (hover: hover) and (pointer: fine) {
+  .interactive-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+  }
 }
 
 .sub-toggle {
@@ -2484,6 +2514,7 @@ i {
   }
 
   .sky,
+  .app::before,
   .site-footer,
   .top-controls,
   .tabs,
@@ -2664,8 +2695,15 @@ i {
   }
 
   .card, .card-bar, .sticky, .toast, .tab-pills {
-    backdrop-filter: blur(14px) saturate(1.15);
-    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: color-mix(in srgb, var(--card) 92%, var(--sky-mid, #0c1636));
+  }
+
+  .sheet-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(2, 6, 18, 0.62);
   }
 
   .shell {
@@ -2716,7 +2754,16 @@ i {
     flex: 1 1 100%;
   }
 
-  .season-seg {
+  .seg-lbl {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.season-seg {
     flex: 1 1 100%;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
