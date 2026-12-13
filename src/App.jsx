@@ -37,6 +37,7 @@ import {
 import { computePalette } from './scene/palettes'
 import { applySceneVars, isTouchDevice, resolveEffectsMode } from './scene/effects'
 import { extractShareRoute, isValidShareId, buildImportedYear, isInAppBrowser, shareUrlFor } from './share'
+import { computeRecoveryPlan, evaluateDailyChecks, evaluateSaveEvents } from './events'
 
 const Season = lazy(() => import('./Season'))
 const WeatherFooter = lazy(() => import('./WeatherFooter'))
@@ -143,6 +144,76 @@ function BrandMark() {
   )
 }
 
+function ConfettiBurst({ burstKey, muted }) {
+  const canvasRef = useRef(null)
+  useEffect(() => {
+    if (!burstKey || muted) return undefined
+    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    const canvas = canvasRef.current
+    if (!canvas) return undefined
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return undefined
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    const w = window.innerWidth
+    const h = window.innerHeight
+    canvas.width = Math.floor(w * dpr)
+    canvas.height = Math.floor(h * dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+    const palette = ['#fde047', '#4ade80', '#7dd3fc', '#fb7185', '#c4b5fd', '#fb923c']
+    const pieces = Array.from({ length: 48 }, () => ({
+      x: w * (0.2 + Math.random() * 0.6),
+      y: h * (0.15 + Math.random() * 0.2),
+      vx: (Math.random() - 0.5) * 320,
+      vy: -140 - Math.random() * 220,
+      size: 5 + Math.random() * 5,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 10,
+      color: palette[Math.floor(Math.random() * palette.length)],
+    }))
+
+    const t0 = performance.now()
+    let last = t0
+    let raf = 0
+    const DUR = 1650
+    const frame = (now) => {
+      const elapsed = now - t0
+      if (elapsed >= DUR) {
+        ctx.clearRect(0, 0, w, h)
+        return
+      }
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      ctx.clearRect(0, 0, w, h)
+      const alpha = elapsed > DUR * 0.65 ? Math.max(0, 1 - (elapsed - DUR * 0.65) / (DUR * 0.35)) : 1
+      ctx.globalAlpha = alpha
+      for (const p of pieces) {
+        p.vy += 520 * dt
+        p.vx *= 1 - 0.8 * dt
+        p.x += p.vx * dt
+        p.y += p.vy * dt
+        p.rot += p.vr * dt
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.rotate(p.rot)
+        ctx.fillStyle = p.color
+        ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64)
+        ctx.restore()
+      }
+      raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(raf)
+      ctx.clearRect(0, 0, w, h)
+    }
+  }, [burstKey, muted])
+
+  if (!burstKey || muted) return null
+  return <canvas ref={canvasRef} className="confetti-canvas" aria-hidden="true" />
+}
+
 function QrCode({ value, size = 180 }) {
   const path = useMemo(() => {
     if (!value) return null
@@ -211,6 +282,10 @@ export default function App() {
   const [setup, setSetup] = useState(null) // null | 'new' | 'edit' | 'import'
   const [importDraft, setImportDraft] = useState(null)
   const [shareModalOpen, setShareModalOpen] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
+  const [confettiKey, setConfettiKey] = useState(0)
+  const [srAlert, setSrAlert] = useState('')
+  const recentPastSavesRef = useRef([])
   const [shareRoute, setShareRoute] = useState(() => {
     if (typeof window === 'undefined') return null
     const fromPath = extractShareRoute(window.location.pathname)
@@ -529,14 +604,53 @@ export default function App() {
     }
   }
 
-  const notify = (title, body, go) => {
+  const notify = (title, body, go, opts = {}) => {
     const id = uid()
-    setToasts((t) => [...t, { id, title, body, go }])
+    const severity = opts.severity || 'info'
+    const icon = opts.icon || (severity === 'bad' ? '✕' : severity === 'warn' ? '!' : severity === 'good' ? '✓' : 'ℹ')
+    setToasts((t) => [...t, { id, title, body, go, severity, icon }])
     setTimeout(() => setToasts((t) => t.filter((q) => q.id !== id)), 6200)
+    if (severity === 'warn' || severity === 'bad') {
+      setSrAlert(`${title}. ${body}`)
+    }
     void showSystemNotification(title, body)
   }
 
-  // 6 PM prompt + monthly report. Runs while the app is open.
+  const recordEvents = (events, actionDateFallback = null) => {
+    if (!events || events.length === 0) return
+    const muted = Boolean(ref.current?.prefs?.muteCelebrations)
+    const nowTs = Date.now()
+    const entries = events.map((ev) => ({
+      id: uid(),
+      type: ev.type,
+      severity: ev.severity || 'info',
+      icon: ev.icon || 'ℹ',
+      title: ev.title,
+      body: ev.body,
+      actionDate: ev.actionDate || actionDateFallback || null,
+      ts: nowTs,
+      read: false,
+    }))
+    patch((n) => {
+      n.prefs.notifications = [...entries, ...(n.prefs.notifications || [])].slice(0, 30)
+      return n
+    })
+    for (const ev of events) {
+      if (ev.celebrate && muted) continue
+      const targetDate = ev.actionDate || actionDateFallback
+      notify(
+        ev.title,
+        ev.body,
+        targetDate ? () => { setDate(targetDate); setTab('log') } : undefined,
+        { severity: ev.severity, icon: ev.icon }
+      )
+      if (ev.celebrate === 'confetti') {
+        setConfettiKey((k) => k + 1)
+      }
+    }
+  }
+
+  // 6 PM prompt, tomorrow tip, unmarked-days reminder, and monthly report.
   useEffect(() => {
     if (!user || loadState !== 'ready') return undefined
     const tick = () => {
@@ -546,13 +660,23 @@ export default function App() {
       const held = y.subjects.reduce((a, s) => a + conducted(y, today, s.id), 0)
       if (now.getHours() >= 18 && today >= y.start && today <= y.end && held > 0 && !logged(y.records[today]) && d.prefs.lastPrompt !== today) {
         patch((n) => { n.prefs.lastPrompt = today; return n })
-        notify('How was today?', `You had ${held} classes. Log what you attended, or mark a holiday.`, () => { setDate(today); setTab('log') })
+        notify('How was today?', `You had ${held} classes. Log what you attended, or mark a holiday.`, () => { setDate(today); setTab('log') }, { severity: 'info', icon: 'ℹ' })
       }
       const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1), ym = iso(prev).slice(0, 7), key = y.id + ym
       if (iso(new Date(now.getFullYear(), now.getMonth(), 0)) >= y.start && ym <= y.end.slice(0, 7) && !d.prefs.reported?.[key]) {
         const rows = tally(y, (x) => x.startsWith(ym), today), c = rows.reduce((a, r) => a + r.cond, 0), a = rows.reduce((q, r) => q + r.att, 0)
         patch((n) => { (n.prefs.reported ||= {})[key] = true; return n })
-        notify(`${monthName(ym)} report is ready`, c ? `You attended ${a} of ${c} classes (${((a / c) * 100).toFixed(1)}%).` : 'No classes were logged.', () => setTab('reports'))
+        notify(`${monthName(ym)} report is ready`, c ? `You attended ${a} of ${c} classes (${((a / c) * 100).toFixed(1)}%).` : 'No classes were logged.', () => setTab('reports'), { severity: 'info', icon: '▤' })
+      }
+      const shownMap = d.prefs?.shownEvents?.[y.id] || {}
+      const daily = evaluateDailyChecks({ year: y, today, nowHour: now.getHours(), shownMap })
+      if (daily.shownKeys.length > 0) {
+        patch((n) => {
+          const map = ((n.prefs.shownEvents ||= {})[y.id] ||= {})
+          daily.shownKeys.forEach((k) => { map[k] = true })
+          return n
+        })
+        recordEvents(daily.events)
       }
     }
     tick()
@@ -729,6 +853,25 @@ export default function App() {
     </div>
   )
 
+  const muteCelebrations = Boolean(data?.prefs?.muteCelebrations)
+  const notifications = data?.prefs?.notifications || []
+  const unreadCount = notifications.filter((n) => !n.read).length
+  const toggleMuteCelebrations = () => patch((d) => { d.prefs.muteCelebrations = !d.prefs.muteCelebrations; return d })
+
+  const notifButton = (
+    <button
+      type="button"
+      className="ghost notif-btn"
+      aria-expanded={notifOpen}
+      aria-haspopup="dialog"
+      aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+      onClick={() => setNotifOpen(true)}
+    >
+      <span aria-hidden="true">🔔</span>
+      {unreadCount > 0 && <span className="notif-badge mono">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+    </button>
+  )
+
   const syncPill = (
     <span
       className={`sync-pill sync-${syncState}`}
@@ -768,6 +911,7 @@ export default function App() {
           {isMobileNav ? (
             <div className="top-mobile-actions">
               {syncPill}
+              {notifButton}
               <button
                 type="button"
                 className="ghost settings-btn"
@@ -794,6 +938,7 @@ export default function App() {
               {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
                 <button type="button" className="ghost" onClick={askPerm}>Reminders</button>
               )}
+              {notifButton}
               {syncPill}
               <button type="button" className="ghost" onClick={handleSignOut}>Sign out</button>
             </div>
@@ -854,21 +999,47 @@ export default function App() {
                     navigator.vibrate?.(12)
                     const today = iso(new Date())
                     const clean = r ? snapshotRecord(year, d, r, today) : null
-                    const prevPct = stats(year, today).all.pct
                     const previewYear = structuredClone(year)
                     if (clean) previewYear.records[d] = clean
                     else delete previewYear.records[d]
-                    const nextPct = stats(previewYear, today).all.pct
+
+                    // Detect rapid multi-day past catch-up logging as bulk backfill
+                    const nowMs = Date.now()
+                    if (clean && d < today) {
+                      recentPastSavesRef.current = [
+                        ...recentPastSavesRef.current.filter((x) => nowMs - x.ts < 45000 && x.d !== d),
+                        { d, ts: nowMs },
+                      ]
+                    }
+                    const isBulkBackfill = recentPastSavesRef.current.length >= 3
+                    const shownMap = data.prefs?.shownEvents?.[year.id] || {}
+                    const evalRes = evaluateSaveEvents({
+                      prevYear: year,
+                      nextYear: previewYear,
+                      savedDate: d,
+                      today,
+                      shownMap,
+                      isBulkBackfill,
+                    })
+
                     patch((n) => {
                       const yObj = n.years.find((q) => q.id === year.id)
                       if (!yObj) return n
                       const nextClean = r ? snapshotRecord(yObj, d, r, today) : null
                       if (nextClean) yObj.records[d] = nextClean
                       else delete yObj.records[d]
+                      if (evalRes.shownKeys.length > 0) {
+                        const map = ((n.prefs.shownEvents ||= {})[year.id] ||= {})
+                        evalRes.shownKeys.forEach((k) => { map[k] = true })
+                      }
                       return n
                     })
-                    if (prevPct != null && prevPct < (year.target || 75) && nextPct != null && nextPct >= (year.target || 75)) {
-                      spawnSparkles(btnEl)
+
+                    if (evalRes.events.length > 0) {
+                      recordEvents(evalRes.events, d)
+                      if (!muteCelebrations && evalRes.celebration?.celebrate === 'confetti') {
+                        spawnSparkles(btnEl)
+                      }
                     }
                   }}
                 />
@@ -923,6 +1094,10 @@ export default function App() {
               <span>Visual effects</span>
               {effectsControls}
             </div>
+            <label className="settings-check">
+              <input type="checkbox" checked={muteCelebrations} onChange={toggleMuteCelebrations} />
+              <span>Mute celebrations &amp; confetti</span>
+            </label>
             <div className="settings-actions">
               {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
                 <button type="button" className="ghost" onClick={askPerm}>Enable reminders</button>
@@ -943,10 +1118,35 @@ export default function App() {
         appEl
       )}
 
+      {notifOpen && appEl && createPortal(
+        <NotificationCenter
+          year={year}
+          notifications={notifications}
+          muteCelebrations={muteCelebrations}
+          onToggleMute={toggleMuteCelebrations}
+          onMarkAllRead={() => patch((d) => {
+            d.prefs.notifications = (d.prefs.notifications || []).map((x) => ({ ...x, read: true }))
+            return d
+          })}
+          onClear={() => patch((d) => { d.prefs.notifications = []; return d })}
+          onOpenDate={(targetDate) => {
+            setNotifOpen(false)
+            setDate(targetDate)
+            setTab('log')
+          }}
+          onClose={() => setNotifOpen(false)}
+        />,
+        appEl
+      )}
+
+      {appEl && createPortal(<ConfettiBurst burstKey={confettiKey} muted={muteCelebrations || effectsMode === 'off'} />, appEl)}
+
+      <div className="sr-only" role="alert" aria-live="assertive">{srAlert}</div>
+
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => (
-          <div className="toast" key={t.id} role="status">
-            <b>{t.title}</b>
+          <div className={`toast toast-${t.severity || 'info'}`} key={t.id} role="status">
+            <b><span className="toast-ico" aria-hidden="true">{t.icon || 'ℹ'}</span> {t.title}</b>
             <span>{t.body}</span>
             <div>
               {t.go && <button type="button" onClick={() => { t.go(); setToasts((x) => x.filter((q) => q.id !== t.id)) }}>Open</button>}
@@ -1860,6 +2060,107 @@ function Reports({ y, season, tone, notify }) {
       </div>
       {c === 0 && <p className="mut">Nothing logged for this month yet.</p>}
     </section>
+  )
+}
+
+function NotificationCenter({ year, notifications, muteCelebrations, onToggleMute, onMarkAllRead, onClear, onOpenDate, onClose }) {
+  useEffect(() => {
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [onClose])
+
+  const today = iso(new Date())
+  const st = useMemo(() => (year ? stats(year, today) : null), [year, today])
+  const recoveryPlans = useMemo(() => {
+    if (!year || !st) return []
+    return st.rows
+      .filter((r) => r.cond > 0 && r.pct < r.target && r.need > 0 && r.need <= r.remaining)
+      .map((r) => ({ row: r, plan: computeRecoveryPlan(year, r, today) }))
+  }, [year, st, today])
+  const unmarked = useMemo(() => (year ? unmarkedDays(year, today) : []), [year, today])
+
+  return (
+    <>
+      <div className="sheet-backdrop notif-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="card notif-modal" role="dialog" aria-modal="true" aria-label="Notification centre">
+        <div className="sheet-handle" aria-hidden="true" />
+        <div className="settings-head">
+          <h3>Notification centre</h3>
+          <button type="button" className="ghost" onClick={onClose}>Done</button>
+        </div>
+
+        <label className="settings-check">
+          <input type="checkbox" checked={muteCelebrations} onChange={onToggleMute} />
+          <span>Mute celebrations &amp; confetti</span>
+        </label>
+
+        {(unmarked.length > 0 || recoveryPlans.length > 0) && (
+          <div className="notif-insights">
+            <h4>Active suggestions</h4>
+            {unmarked.length > 0 && (
+              <div className="notif-item notif-warn">
+                <span className="notif-sev" aria-label="Warning">! Warning</span>
+                <div className="notif-copy">
+                  <strong>{unmarked.length} unmarked past {unmarked.length === 1 ? 'day' : 'days'}</strong>
+                  <span className="mut small-note">Start logging at {unmarked[0]} so percentages stay accurate.</span>
+                </div>
+                <button type="button" className="ghost" onClick={() => onOpenDate(unmarked[0])}>Fill {unmarked[0]} →</button>
+              </div>
+            )}
+            {recoveryPlans.map(({ row, plan }) => (
+              <div key={row.id} className="notif-item notif-info">
+                <span className="notif-sev" aria-label="Recovery plan">→ Plan</span>
+                <div className="notif-copy">
+                  <strong>{row.name}: attend next {row.need}</strong>
+                  <span className="mut small-note">
+                    {plan?.expectedDate ? `Expected back at ${row.target}% by ${plan.expectedDate}.` : `Need ${row.need} more to reach ${row.target}%.`}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="notif-head-row">
+          <h4>Recent alerts</h4>
+          {notifications.length > 0 && (
+            <div className="notif-hdr-btns">
+              <button type="button" className="ghost" onClick={onMarkAllRead}>Mark all read</button>
+              <button type="button" className="ghost" onClick={onClear}>Clear</button>
+            </div>
+          )}
+        </div>
+
+        {notifications.length === 0 ? (
+          <p className="mut small-note">No alerts or milestones recorded yet.</p>
+        ) : (
+          <div className="notif-list">
+            {notifications.map((item) => (
+              <div key={item.id} className={`notif-item notif-${item.severity || 'info'} ${item.read ? 'is-read' : ''}`}>
+                <span className="notif-sev" aria-hidden="true">{item.icon || 'ℹ'}</span>
+                <div className="notif-copy">
+                  <strong>{item.title}</strong>
+                  <span className="mut small-note">{item.body}</span>
+                  {item.ts && <span className="mut tiny-ts">{new Date(item.ts).toLocaleString()}</span>}
+                </div>
+                {item.actionDate && (
+                  <button type="button" className="ghost" onClick={() => onOpenDate(item.actionDate)}>Open</button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   )
 }
 
