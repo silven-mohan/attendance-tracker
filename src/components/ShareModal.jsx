@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createShare, deleteShare, listMyShares } from '../firebase'
+import { createShare, deleteShare, listMyShares } from '../services/firebase'
 import { shareUrlFor } from '../domain/share'
 import { QrCode } from './UiBits'
 

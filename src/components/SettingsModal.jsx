@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { sendPasswordResetEmail } from 'firebase/auth'
-import { auth, deleteAccountCompletely } from '../firebase'
+import { auth, deleteAccountCompletely } from '../services/firebase'
 import { iso, validateBackupPayload } from '../domain/calc'
 import { TONE_LABEL } from '../constants'
 

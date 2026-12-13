@@ -6,7 +6,7 @@ import {
   signInWithPopup,
 } from 'firebase/auth'
 import { encode as encodeQr } from 'uqr'
-import { auth, google } from '../firebase'
+import { auth, google } from '../services/firebase'
 import { isInAppBrowser } from '../domain/share'
 import { useInViewPause } from '../hooks/useMediaQuery'
 
