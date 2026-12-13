@@ -1,0 +1,76 @@
+/* Keyframes */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes twinkle { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+@keyframes heatShimmer { from { transform: translate3d(-12px, -2px, 0); } to { transform: translate3d(12px, 2px, 0); } }
+@keyframes cloudDrift { from { transform: translateX(-28px); } to { transform: translateX(28px); } }
+@keyframes cabinGlow { from { opacity: 0.72; } to { opacity: 1; } }
+@keyframes canopySway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.2deg); } }
+@keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulseDue { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 40%, transparent); } 50% { box-shadow: 0 0 0 4px transparent; } }
+@keyframes calNext { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes calPrev { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes sparkleFly { from { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); } }
+@keyframes dialShimmer { 0%, 62% { transform: rotate(-90deg); opacity: 0; } 72% { opacity: 0.9; } 92% { transform: rotate(270deg); opacity: 0; } 100% { transform: rotate(270deg); opacity: 0; } }
+@keyframes headPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; } 50% { transform: translate(-50%, -50%) scale(1.28); opacity: 1; } }
+@keyframes targetRipple { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.95; } 100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; } }
+@keyframes vialShimmer { 0%, 60% { transform: translateX(-140%); opacity: 0; } 70% { opacity: 0.85; } 95%, 100% { transform: translateX(260%); opacity: 0; } }
+
+[data-paused="true"] *,
+[data-offscreen="true"],
+[data-offscreen="true"] * {
+  animation-play-state: paused !important;
+}
+
+[data-low-power="true"] .dial-shimmer,
+[data-low-power="true"] .att-shimmer {
+  display: none !important;
+}
+
+[data-low-power="true"] .dial-stage {
+  transform: none !important;
+}
+
+[data-low-power="true"] .card,
+[data-low-power="true"] .card-bar,
+[data-low-power="true"] .sticky,
+[data-low-power="true"] .toast,
+[data-low-power="true"] .tab-pills {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: color-mix(in srgb, var(--card) 92%, var(--sky-mid, #0c1636));
+}
+
+[data-low-power="true"] .sheet-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(2, 6, 18, 0.62);
+}
+
+.page-enter {
+  animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.sparkle-dot {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99;
+  animation: sparkleFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-twinkle, .sun-rays, .cloud-svg, .horizon-mist, .shimmer-strip, .sway-canopy, .cabin-win, .festival-lights span, .page-enter, .interactive-card, .cal button.due, .dial-shimmer, .dial-comet, .dial-ripple, .att-shimmer {
+    animation: none !important;
+  }
+  .login-preview,
+  .dial-stage {
+    transform: none !important;
+  }
+  * { transition-duration: 0.01ms !important; }
+}

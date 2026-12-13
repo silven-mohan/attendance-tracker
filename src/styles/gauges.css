@@ -1,0 +1,283 @@
+/* ---------- Gauge Vials (AttBar) ---------- */
+.att-bar {
+  position: relative;
+  padding-bottom: 20px;
+  margin-top: 2px;
+  outline: none;
+}
+
+.att-bar-sm {
+  padding-bottom: 8px;
+}
+
+.att-vial {
+  position: relative;
+  height: 14px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 8%, rgba(0, 0, 0, 0.24));
+  box-shadow:
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.36),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 0 var(--glow-strength) color-mix(in srgb, var(--sub-c, var(--acc)) 34%, transparent);
+  overflow: hidden;
+}
+
+.att-bar-sm .att-vial {
+  height: 10px;
+}
+
+.att-ticks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(10% - 1px),
+    color-mix(in srgb, var(--ink) 18%, transparent) calc(10% - 1px),
+    color-mix(in srgb, var(--ink) 18%, transparent) 10%
+  );
+}
+
+.att-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 99px 0 0 99px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sub-c, var(--acc)) 56%, #000000), var(--sub-c, var(--acc)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 0 var(--glow-strength) color-mix(in srgb, var(--sub-c, var(--acc)) 48%, transparent);
+  transition: transform 0.72s var(--ease-spring) var(--stagger, 0ms), background 0.3s ease;
+  overflow: hidden;
+}
+
+.att-shimmer {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: vialShimmer 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--stagger, 0ms) * 3);
+}
+
+.att-surplus {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform-origin: left center;
+  border-radius: 0 99px 99px 0;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0 4px, transparent 4px 8px),
+    color-mix(in srgb, var(--sub-c, var(--acc)) 76%, #ffffff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 var(--glow-strength) color-mix(in srgb, var(--sub-c, var(--acc)) 55%, transparent);
+  transition: transform 0.72s var(--ease-spring) var(--stagger, 0ms);
+}
+
+.att-shortfall {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--bad) 46%, transparent) 0 4px,
+    color-mix(in srgb, var(--bad) 16%, transparent) 4px 8px
+  );
+  border-right: 1px solid color-mix(in srgb, var(--bad) 55%, transparent);
+}
+
+.att-bead {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--sub-c, var(--acc));
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px 2px var(--sub-c, var(--acc));
+  z-index: 4;
+  transition: left 0.72s var(--ease-spring) var(--stagger, 0ms);
+}
+
+.att-bar-sm .att-bead {
+  width: 7px;
+  height: 7px;
+}
+
+.att-bead.is-low {
+  box-shadow: 0 0 9px 2px var(--bad);
+}
+
+.att-flag {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.att-notch {
+  width: 2px;
+  height: 15px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0.78;
+}
+
+.att-bar-sm .att-notch {
+  height: 11px;
+}
+
+.att-tri {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 5px solid var(--mut);
+  margin-top: 1px;
+}
+
+.att-flag.is-lit .att-notch {
+  background: var(--good);
+  opacity: 1;
+}
+
+.att-flag.is-lit .att-tri {
+  border-bottom-color: var(--good);
+}
+
+.att-flag-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--mut);
+  margin-top: 1px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--card-2);
+}
+
+.att-flag.is-lit .att-flag-lbl {
+  color: var(--good);
+}
+
+.att-bar-sm .att-flag-lbl {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.att-bar-sm:hover .att-flag-lbl,
+.att-bar-sm:focus-visible .att-flag-lbl {
+  opacity: 1;
+}
+
+.spark {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.9;
+}
+
+.pips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.pip.spare {
+  background: var(--good);
+}
+
+.pip.need {
+  border: 1.8px solid var(--bad);
+  background: transparent;
+}
+
+.pip-more {
+  font-size: 11px;
+  color: var(--mut);
+}
+
+.sub-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.advice {
+  font-weight: 700;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--input-bg);
+}
+
+.advice.good {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 40%, transparent);
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+}
+.advice.bad {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 40%, transparent);
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+}
+.advice.warn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+
+.sub-drawer {
+  padding: 12px clamp(16px, 2.5vw, 20px) 16px;
+  border-top: 1px solid var(--line);
+  background: var(--input-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeSlideUp 0.22s ease both;
+}
+
+.drawer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+
+.drawer-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.drawer-btns button {
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.drawer-go {
+  align-self: flex-start;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}

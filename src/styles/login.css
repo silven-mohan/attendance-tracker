@@ -1,0 +1,131 @@
+/* ---------- Login & Live Preview ---------- */
+.login-wrap {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.login-grid {
+  width: 100%;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.login {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-head {
+  margin-bottom: 4px;
+}
+
+.pill-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  background: var(--input-bg);
+  color: var(--acc);
+  margin-bottom: 10px;
+}
+
+.login h1 {
+  font-size: clamp(24px, 4vw, 31px);
+  line-height: 1.08;
+  margin-bottom: 6px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mut);
+  font-size: 12.5px;
+  margin: 2px 0;
+}
+
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.err {
+  color: var(--bad);
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.full-btn {
+  width: 100%;
+}
+
+.login-preview-shell {
+  min-width: 0;
+}
+
+.preview-toggle {
+  display: none;
+  margin-bottom: 10px;
+}
+
+.login-preview {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transform: perspective(920px) rotateY(-3.5deg) rotateX(1.8deg) translate3d(calc(var(--px, 0px) * 0.35), calc(var(--py, 0px) * 0.35), 0);
+  transition: transform 0.25s ease-out;
+}
+
+.preview-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.preview-ring {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.preview-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preview-row .att-bar {
+  margin-top: 5px;
+}
+
+.preview-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.preview-lbl span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}

@@ -1,0 +1,64 @@
+/* ---------- Interactive Weather Footer ---------- */
+.site-footer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: calc(64px + env(safe-area-inset-bottom));
+  margin-top: auto;
+  cursor: pointer;
+  user-select: none;
+}
+
+.footer-fx {
+  position: absolute;
+  left: 0;
+  top: -56px;
+  width: 100%;
+  height: calc(100% + 56px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- Toasts with Progress Bar ---------- */
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: var(--toast-bottom);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 350px;
+}
+
+.toast {
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--acc);
+  border-radius: 18px;
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+  animation: toastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast div {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.toast-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--acc);
+  transform-origin: left;
+  animation: toastBar 6.2s linear forwards;
+}
