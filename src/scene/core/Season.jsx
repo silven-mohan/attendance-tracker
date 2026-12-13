@@ -64,14 +64,12 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
 
   useEffect(() => {
     if (prevSeasonRef.current === name) {
-      prevPaletteRef.current = palette
       return undefined
     }
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     const outgoingSeason = prevSeasonRef.current
     const outgoingPalette = prevPaletteRef.current
     prevSeasonRef.current = name
-    prevPaletteRef.current = palette
 
     if (reduced) {
       setCrossfade(null)

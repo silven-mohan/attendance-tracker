@@ -213,6 +213,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
     ridge3Color: palette.ridge3,
     lightX: skyClock.lightPos.x,
     lightY: skyClock.lightPos.y,
+    onMeasuredLowPower,
   })
 
   const prevSeasonRef = useRef(season)
@@ -230,6 +231,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
     s.lightY = skyClock.lightPos.y
     s.frost = frost
     s.effectsMode = effectsMode
+    s.onMeasuredLowPower = onMeasuredLowPower
 
     if (prevSeasonRef.current !== season) {
       prevSeasonRef.current = season
@@ -255,6 +257,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
     palette.lightColor,
     palette.ground,
     palette.ridge3,
+    onMeasuredLowPower,
   ])
 
   useEffect(() => {
@@ -859,7 +862,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
         if (sampledFrames >= 12 && slowFrameCount >= 5) {
           measuredDowngraded = true
           lowPower = true
-          onMeasuredLowPower?.()
+          stateRef.current.onMeasuredLowPower?.()
           stateRef.current.onEffectsChange?.('lite')
         }
       }
