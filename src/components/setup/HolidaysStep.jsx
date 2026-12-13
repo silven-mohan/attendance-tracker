@@ -92,7 +92,13 @@ export function HolidaysStep({ f, set }) {
         </button>
         <label className="ghost file-btn" htmlFor="holiday-ics-file">
           <span>Import .ics calendar</span>
-          <input id="holiday-ics-file" name="holidayIcsFile" type="file" accept=".ics,text/calendar" onChange={importIcs} />
+          <input
+            id="holiday-ics-file"
+            name="holidayIcsFile"
+            type="file"
+            accept=".ics,text/calendar"
+            onChange={importIcs}
+          />
         </label>
       </div>
       {icsMsg && (

@@ -166,7 +166,14 @@ export default function Reports({ y, season, tone, notify, goLog }) {
                       {r.att}
                     </td>
                     <td data-label="Progress" className="rep-progress-cell">
-                      <AttBar pct={p ?? 0} target={target} color={col} size="sm" delay={idx * 25} subjectName={r.name} />
+                      <AttBar
+                        pct={p ?? 0}
+                        target={target}
+                        color={col}
+                        size="sm"
+                        delay={idx * 25}
+                        subjectName={r.name}
+                      />
                     </td>
                     <td
                       data-label="Percent"

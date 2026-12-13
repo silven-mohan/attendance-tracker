@@ -35,7 +35,10 @@ export function useDialogFocusTrap(isOpen, dialogRef, onClose) {
 
     const getFocusable = () =>
       Array.from(dialog.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
-        (el) => typeof el.focus === 'function' && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
+        (el) =>
+          typeof el.focus === 'function' &&
+          el.getClientRects().length > 0 &&
+          getComputedStyle(el).visibility !== 'hidden'
       )
 
     const initialTarget = getFocusable()[0] ?? dialog
