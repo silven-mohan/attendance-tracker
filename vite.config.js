@@ -36,6 +36,10 @@ function siteUrlPlugin() {
 
 export default defineConfig({
   plugins: [react(), siteUrlPlugin()],
+  test: {
+    include: ['src/**/*.test.js'],
+    exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
+  },
   build: {
     rollupOptions: {
       output: {
