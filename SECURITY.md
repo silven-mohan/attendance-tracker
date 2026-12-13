@@ -4,7 +4,7 @@
 
 Please **do not** open a public GitHub issue for security vulnerabilities.
 
-Report security issues privately to `TODO(owner): add security contact email or GitHub Private Vulnerability Reporting link`. Include steps to reproduce, affected files, and potential impact.
+Report security issues privately to `silven667@gmail.com`. Include steps to reproduce, affected files, and potential impact.
 
 ## Supported Versions
 

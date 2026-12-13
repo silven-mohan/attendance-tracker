@@ -1,13 +1,13 @@
 # Privacy Notice (Draft)
 
-> **DRAFT — `TODO(owner)`: Review with the project owner and legal counsel, and populate operator identity/contact details before publishing.**
+> **DRAFT — `@silven_mohan`: Review with the project owner and legal counsel, and populate operator identity/contact details before publishing.**
 
 This document describes what data Attendance Tracker processes based directly on the current source code.
 
 ## 1. Operator & Contact
 
-- **Operator / Controller**: `TODO(owner): add operator name / entity`
-- **Contact**: `TODO(owner): add privacy contact email`
+- **Operator / Controller**: `@silven_mohan`
+- **Contact**: `silven667@gmail.com`
 
 ## 2. Data Stored & Processed
 
@@ -32,4 +32,4 @@ This document describes what data Attendance Tracker processes based directly on
 
 - **Export**: Users can export monthly CSV reports and full JSON backups (`Settings → Download JSON backup`) at any time.
 - **Deletion**: Users can delete individual share links, individual academic years, or their entire account (`Settings → Delete account`). Account deletion reauthenticates the user, deletes all `shares` documents owned by `uid`, deletes `users/{uid}`, and deletes the Firebase Auth account.
-- **Retention**: `TODO(owner): specify retention period for logs/backups on hosting providers (Firebase, Vercel)`.
+- **Retention**: Account, attendance, and share-link data are retained until you delete them in the app (`Settings → Delete account` or deleting individual years/shares). Browser-cached data remains on your device until you clear site data. Hosting and authentication providers (Vercel and Google Firebase) are used with default project settings (no custom Firestore backups or external log drains configured) and may temporarily retain standard operational logs according to their platform retention policies.
