@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useState } from 'react'
 
 export function AttBar({ pct = 0, target = 75, color = 'var(--acc)', size = 'md', delay = 0 }) {

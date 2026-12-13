@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Monsoon scene helpers: pre-rendered offscreen thunderheads, branching lightning,
 // 3-minute sunbreak rainbow, wet glossy foreground with swaying coconut & banana palms,
 // and viewport glass water droplets.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { computePalette } from './palettes'
 import { applySceneVars, detectDeviceLowPower } from './effects'

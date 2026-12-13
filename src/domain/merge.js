@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 /** Validate a parsed JSON backup payload before restoring user data. */
 export function validateBackupPayload(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.years)) {

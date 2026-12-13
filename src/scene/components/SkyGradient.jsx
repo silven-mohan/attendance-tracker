@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useState } from 'react'
 
 // Multi-stop atmospheric sky gradient, single-source directional glow,

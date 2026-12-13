@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 export function SkeletonLoader() {
   return (
     <div className="shell" aria-label="Loading workspace">

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { SEASONS } from '../domain/calc'
 import { SEASON_META, TONE_LABEL } from '../constants'
 import { BrandMark } from './BrandMark'

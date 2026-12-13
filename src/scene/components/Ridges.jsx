@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useMemo } from 'react'
 import { generateSeasonRidges } from '../core/ridges'
 

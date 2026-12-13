@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 export function Step({ v, set, min, max, label }) {
   return (
     <span className="step">

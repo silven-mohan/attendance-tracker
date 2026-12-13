@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { conducted, holidayDateSet, iso } from './dates'
 import { stats } from './stats'
 

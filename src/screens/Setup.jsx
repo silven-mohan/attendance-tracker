@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useState } from 'react'
 import { conducted, days, migrateRecordsBeforeScheduleEdit, scheduledForDay, uid } from '../domain/calc'
 import { DOW } from '../constants'

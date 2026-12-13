@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useState } from 'react'
 
 export function TermStep({ f, y, initialDraft, validTarget, set, onArchiveToggle, onDeleteYear }) {

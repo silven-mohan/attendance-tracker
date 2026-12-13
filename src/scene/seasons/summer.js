@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Summer (Mar-May India) canvas modules:
 // - Additive-bloom white-hot sun & warm marigold/rose dusk corona
 // - Swaying foreground dry grass blades reacting to wind gusts & pointer sweeps

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useMemo, useState } from 'react'
 import {
   attendanceStreak,

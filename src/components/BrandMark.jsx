@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 export function BrandMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">

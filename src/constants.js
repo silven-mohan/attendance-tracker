@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { parse } from './domain/calc'
 
 export const DOW = [

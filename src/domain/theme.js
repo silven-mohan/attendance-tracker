@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 export const seasonFor = (d) => {
   const m = d.getMonth() + 1 // India: Mar-May summer, Jun-Sep monsoon, Oct-Nov autumn, Dec-Feb winter
   return m >= 3 && m <= 5 ? 'summer' : m >= 6 && m <= 9 ? 'monsoon' : m >= 10 && m <= 11 ? 'autumn' : 'winter'

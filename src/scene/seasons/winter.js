@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Winter (Dec-Feb India) canvas modules:
 // - 3 pre-rendered offscreen soft-noise fog layers with local pointer parting
 // - Pre-rendered Milky Way band (layered FBM nebula + dense tiny stars)

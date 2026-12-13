@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { conducted, days, holidayDateSet, iso, loggedOnDate, parse } from './dates'
 
 export function addDaysIso(dateStr, delta) {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 export const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)
 export const parse = (s) => new Date(s + 'T00:00:00')
 export const uid = () => Math.random().toString(36).slice(2, 8)

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 export function BunkPips({ spare, need }) {
   if (spare <= 0 && need <= 0) return null
   const count = spare > 0 ? spare : need

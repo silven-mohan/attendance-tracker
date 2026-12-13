@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useMemo } from 'react'
 import { encode as encodeQr } from 'uqr'
 

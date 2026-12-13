@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useState } from 'react'
 import { scheduleHours, scheduleSid, subjectColor } from '../../domain/calc'
 import { DOW, DURATIONS } from '../../constants'

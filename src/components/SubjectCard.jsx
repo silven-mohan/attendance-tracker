@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { memo } from 'react'
 import { simulateSubject } from '../domain/calc'
 import { AttBar } from './AttBar'

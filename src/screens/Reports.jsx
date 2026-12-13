@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useState } from 'react'
 import { csvCell, days, iso, subjectColor, subjectTarget, tally } from '../domain/calc'
 import { monthName, pct } from '../constants'

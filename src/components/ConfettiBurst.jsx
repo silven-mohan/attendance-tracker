@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useRef } from 'react'
 
 export default function ConfettiBurst({ burstKey, muted }) {

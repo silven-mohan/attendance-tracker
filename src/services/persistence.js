@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { EmailAuthProvider, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup } from 'firebase/auth'
 import {
   doc,

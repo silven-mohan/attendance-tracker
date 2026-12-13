@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useRef } from 'react'
 import { AMALTAS_COLORS, drawAutumnParticle, GULMOHAR_COLORS, PEEPAL_COLORS } from '../seasons/autumn'
 import { formatRgb, lerpOklch, parseColor } from './palettes'

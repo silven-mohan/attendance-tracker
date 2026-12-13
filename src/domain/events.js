@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { conducted, holidayDateSet, iso, loggedOnDate } from './dates'
 import { attendanceStreak, stats, unmarkedDays } from './stats'
 import { addDaysIso, computeRecoveryPlan, isPerfectWeek, mondayOfWeek } from './recovery'

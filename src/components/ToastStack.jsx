@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 export function ToastStack({ toasts, onDismiss }) {
   return (
     <div className="toasts" aria-live="polite">

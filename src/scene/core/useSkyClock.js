@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useState } from 'react'
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v)

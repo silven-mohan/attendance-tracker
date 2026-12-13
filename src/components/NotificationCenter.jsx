@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useMemo } from 'react'
 import { iso, stats, unmarkedDays } from '../domain/calc'
 import { computeRecoveryPlan } from '../domain/events'

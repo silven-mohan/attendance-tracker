@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT */
+
 /* ---------- Scene Engine Custom Properties (900ms crossfade interpolation) ---------- */
 @property --sky-top {
   syntax: '<color>';

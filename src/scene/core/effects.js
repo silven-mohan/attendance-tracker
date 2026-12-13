@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 /** Detect constrained or touch-first devices for automatic Lite visual effects. */
 export function detectDeviceLowPower() {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useCallback, useEffect, useState } from 'react'
 import { createShare, deleteShare, listMyShares } from '../services/persistence'
 import { shareUrlFor } from '../domain/share'

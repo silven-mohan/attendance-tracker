@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { conducted, iso, logged, tally, uid } from '../domain/calc'
 import { evaluateDailyChecks } from '../domain/events'

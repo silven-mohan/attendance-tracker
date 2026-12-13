@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useState } from 'react'
 import { isInAppBrowser } from '../domain/share'
 

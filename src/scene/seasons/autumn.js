@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Autumn (Oct-Nov India) canvas modules:
 // - Volumetric drifting god-rays & low golden sun
 // - Golden paddy/millet field with visible wind waves & pointer stir

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useState } from 'react'
 import { getShare } from '../services/persistence'
 import { scheduleHours, scheduleSid, subjectColor } from '../domain/calc'

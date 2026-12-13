@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Procedural seeded noise & SVG ridge/ground/tree path generator.
 // Each season and layer uses a distinct deterministic seed so layers never look copy-pasted.
 

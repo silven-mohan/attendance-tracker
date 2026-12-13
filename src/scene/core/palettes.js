@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // OKLCH color space math, continuous minute-based keyframe interpolation,
 // perceived scene luminance, and WCAG AA-verified UI token palettes.
 

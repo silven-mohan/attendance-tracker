@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useMemo } from 'react'
 
 // Sculpted SVG cloud silhouettes lit by the single directional light source.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { signOut } from 'firebase/auth'

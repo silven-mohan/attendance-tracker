@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT */
+
 /* ---------- Responsive Breakpoints ---------- */
 @media (max-width: 960px) {
   .grid .card {

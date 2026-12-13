@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { computePalette, parseColor, relativeLuminance } from '../src/scene/core/palettes.js'
 import { parseTimeOverride } from '../src/scene/core/useSkyClock.js'
 

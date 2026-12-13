@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { createServer } from 'vite'
 import React from 'react'
 import { renderToString } from 'react-dom/server'

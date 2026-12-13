@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { uid, scheduleSid, scheduleHours } from './calc'
 
 export const SHARE_SCHEMA_VERSION = 1

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { memo, useEffect, useRef, useState } from 'react'
 
 export function useCountUp(target, ms = 650) {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { conducted, days, holidayDateSet, iso, loggedOnDate } from './dates'
 
 export function tally(y, pred = () => true, today = iso(new Date()), includeInitial = false) {

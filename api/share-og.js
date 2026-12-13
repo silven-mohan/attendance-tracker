@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { Buffer } from 'node:buffer'
 import { createSign } from 'node:crypto'
 import { readFileSync, existsSync } from 'node:fs'

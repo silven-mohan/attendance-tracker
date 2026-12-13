@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useId } from 'react'
 
 export function Sparkline({ pts, target, color }) {

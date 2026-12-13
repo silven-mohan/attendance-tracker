@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { generateKeyPairSync } from 'node:crypto'
 import {

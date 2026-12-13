@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT */
+
 /* ---------- Shell & Living Diorama Scene ---------- */
 .app {
   --toast-bottom: max(76px, calc(68px + env(safe-area-inset-bottom)));

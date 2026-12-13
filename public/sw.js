@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 const CACHE_NAME = 'att-shell-v1'
 const PRECACHE_URLS = [
   '/',

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useState } from 'react'
 import { COLORS, scheduleSid, subjectColor, uid } from '../../domain/calc'
 

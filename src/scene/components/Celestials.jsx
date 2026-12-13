@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useMemo } from 'react'
 
 function seededStars(count, seed = 9187) {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 export function spawnSparkles(el) {
   if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
   const r = el.getBoundingClientRect()

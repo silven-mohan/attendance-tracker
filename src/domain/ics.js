@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { iso, parse } from './calc'
 
 function unfoldIcs(raw) {

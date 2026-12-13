@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { useState } from 'react'
 import { COLORS, subjectColor } from '../domain/calc'
 import { useInViewPause } from '../hooks/useMediaQuery'
