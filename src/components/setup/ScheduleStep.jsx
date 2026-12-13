@@ -29,7 +29,7 @@ export function ScheduleStep({ f, season, tone, set }) {
       <div className="sec-head">
         <span className="sec-num">03</span>
         <div>
-          <h3>Weekly schedule</h3>
+          <h2>Weekly schedule</h2>
           <p className="mut">
             Pick a class duration when adding each subject (1 hr = 1 class, 2 hr = 2 classes). Weekdays with no subjects
             added are treated as holidays, just like weekends.
@@ -70,7 +70,7 @@ export function ScheduleStep({ f, season, tone, set }) {
                   entries.map(({ idx, hours, subObj }) => (
                     <span key={idx} className="chip sched-chip">
                       <i style={{ background: subjectColor(subObj, f.subjects.indexOf(subObj), season, tone) }} />
-                      <span className="chip-name">{subObj.name}</span>
+                      <span className="chip-name schedule-chip-name">{subObj.name}</span>
                       <span className="dur-pill" title={`${hours} hr = ${hours} ${hours === 1 ? 'class' : 'classes'}`}>
                         <button
                           type="button"

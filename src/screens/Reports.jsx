@@ -113,6 +113,7 @@ export default function Reports({ y, season, tone, notify, goLog }) {
         </div>
 
         <div className="table-wrap">
+          <h2 className="sr-only">Subject attendance breakdown</h2>
           <table>
             <thead>
               <tr>
@@ -227,7 +228,7 @@ export default function Reports({ y, season, tone, notify, goLog }) {
 
       {recoveryPlans.length > 0 && (
         <div className="card recovery-card">
-          <h3>Recovery Planner (Full Term)</h3>
+          <h2>Recovery Planner (Full Term)</h2>
           <p className="mut small-note">
             Consecutive upcoming classes needed for subjects currently below their minimum threshold.
           </p>

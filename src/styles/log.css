@@ -12,10 +12,20 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.log .card {
+.log .card,
+.cal-card,
+.history-card {
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .mhead {
@@ -52,8 +62,10 @@
 
 .cal {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
+  width: 100%;
+  min-width: 0;
 }
 
 .cal.cal-next {
@@ -173,6 +185,7 @@
 }
 
 /* ---------- History Card ---------- */
+.history-card h2,
 .history-card h4 {
   font-size: 14px;
   margin: 0 0 10px;
@@ -226,6 +239,7 @@
   margin-bottom: 12px;
 }
 
+.day h2,
 .day h3 {
   font-size: clamp(19px, 2.4vw, 23px);
 }

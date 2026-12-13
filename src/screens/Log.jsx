@@ -66,7 +66,7 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
     <div className={`card day ${sheetOpen ? 'is-sheet-open' : ''}`}>
       <div className="sheet-handle" aria-hidden="true" />
       <div className="day-head">
-        <h3>{parse(date).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+        <h2>{parse(date).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
         <div className="day-head-badges">
           {hol && <StatusBadge tone="neutral">Public holiday: {hol.name}</StatusBadge>}
           {!hol && noScheduledSubjects && status !== 'holiday' && (
@@ -394,7 +394,7 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave }) {
         </div>
 
         <div className="card history-card">
-          <h4>Recent activity · {monthName(ym)}</h4>
+          <h2>Recent activity · {monthName(ym)}</h2>
           {monthHistory.length === 0 ? (
             <p className="mut small-note">No logged or scheduled past days in this month yet.</p>
           ) : (

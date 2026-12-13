@@ -50,7 +50,7 @@ export function HolidaysStep({ f, set }) {
       <div className="sec-head">
         <span className="sec-num">04</span>
         <div>
-          <h3>Public holidays &amp; calendar import</h3>
+          <h2>Public holidays &amp; calendar import</h2>
           <p className="mut">
             Exclude institutional breaks, national holidays, or exam weeks from your total class count.
           </p>

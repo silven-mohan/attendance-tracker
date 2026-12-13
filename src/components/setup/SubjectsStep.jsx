@@ -95,9 +95,9 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
       <div className="sec-head">
         <span className="sec-num">02</span>
         <div>
-          <h3>Subjects, Targets &amp; Opening Balance</h3>
+          <h2>Subjects, Targets &amp; Opening Balance</h2>
           <p className="mut">
-            Configure course codes, Theory/Lab types, custom minimum %, and prior attended/held counts if joining
+            Configure course codes, Theory/Lab types, custom minimum %, and prior attended / held counts if joining
             mid-term.
           </p>
         </div>
@@ -142,8 +142,12 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
                 />
                 <span>%</span>
               </label>
-              <label className="min-inline" htmlFor={`sub-prior-att-${s.id}`} title="Prior attended / held classes if joining mid-term">
-                <span>Prior</span>
+              <label
+                className="min-inline prior-inline"
+                htmlFor={`sub-prior-att-${s.id}`}
+                title="Prior attended / held classes if joining mid-term"
+              >
+                <span>Prior attended / held</span>
                 <input
                   id={`sub-prior-att-${s.id}`}
                   name={`subPriorAtt_${s.id}`}
@@ -188,7 +192,7 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
           aria-label="New subject name"
           value={sub}
           onChange={(e) => setSub(e.target.value)}
-          placeholder="Subject name (e.g. Database Management Systems)"
+          placeholder="Subject name"
           onKeyDown={(e) => e.key === 'Enter' && addSubject()}
         />
         <input
@@ -197,7 +201,7 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
           aria-label="New subject code"
           value={subCode}
           onChange={(e) => setSubCode(e.target.value)}
-          placeholder="Code (e.g. CS401)"
+          placeholder="Code (CS401)"
           onKeyDown={(e) => e.key === 'Enter' && addSubject()}
         />
         <select

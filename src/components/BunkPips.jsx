@@ -7,6 +7,7 @@ export function BunkPips({ spare, need }) {
   const extra = count - shown
   return (
     <div className="pips" title={spare > 0 ? `${spare} spare classes you can miss` : `${need} classes you must attend`}>
+      <span className="pips-label">Upcoming</span>
       {Array.from({ length: shown }, (_, i) => (
         <span key={i} className={`pip ${spare > 0 ? 'spare' : 'need'}`} />
       ))}

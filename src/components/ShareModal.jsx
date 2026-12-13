@@ -129,28 +129,30 @@ export default function ShareModal({ user, year, demoMode = false, onExitDemo, o
           )}
 
           {activeShare && (
-            <div className="share-active-box">
-              <label htmlFor="share-active-url">
-                Share link
-                <input
-                  id="share-active-url"
-                  name="shareUrl"
-                  readOnly
-                  value={activeUrl}
-                  onFocus={(e) => e.target.select()}
-                />
-              </label>
-              <div className="acts" style={{ marginTop: 2 }}>
-                <button type="button" onClick={() => copyUrl(activeShare.id)}>
-                  {copiedId === activeShare.id ? '✓ Copied link' : 'Copy link'}
-                </button>
-                {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
-                  <button type="button" className="ghost" onClick={nativeShare}>
-                    Share…
+            <div className="share-active-box share-active-grid">
+              <div className="share-active-controls">
+                <label htmlFor="share-active-url">
+                  Share link
+                  <input
+                    id="share-active-url"
+                    name="shareUrl"
+                    readOnly
+                    value={activeUrl}
+                    onFocus={(e) => e.target.select()}
+                  />
+                </label>
+                <div className="acts" style={{ marginTop: 10 }}>
+                  <button type="button" onClick={() => copyUrl(activeShare.id)}>
+                    {copiedId === activeShare.id ? '✓ Copied link' : 'Copy link'}
                   </button>
-                )}
+                  {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                    <button type="button" className="ghost" onClick={nativeShare}>
+                      Share…
+                    </button>
+                  )}
+                </div>
               </div>
-              <QrCode value={activeUrl} />
+              <QrCode value={activeUrl} size={132} />
             </div>
           )}
 

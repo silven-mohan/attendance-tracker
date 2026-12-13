@@ -136,6 +136,10 @@
     flex-wrap: wrap;
   }
 
+  .sched-chip {
+    flex-wrap: nowrap;
+  }
+
   .chip-name {
     max-width: 100%;
   }
@@ -316,6 +320,9 @@
     flex-direction: column;
     align-items: stretch;
     text-align: center;
+    background: var(--surface-sticky);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
   .sticky .sp {
@@ -361,6 +368,31 @@
   }
 }
 
+@media (max-width: 480px) {
+  .sched-chip {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .cal-card,
+  .history-card {
+    padding: var(--space-3);
+  }
+
+  .cal {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .cal button {
+    aspect-ratio: auto;
+    min-height: var(--touch-min);
+    min-width: 0;
+    width: 100%;
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 400px) {
   .season-seg .s-lbl {
     font-size: 10.5px;
@@ -372,12 +404,7 @@
   }
 
   .cal {
-    gap: 3px;
-  }
-
-  .cal button {
-    min-height: 44px;
-    font-size: 12px;
+    gap: 4px;
   }
 
   .sched-add {

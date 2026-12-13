@@ -190,8 +190,22 @@
 .file-btn {
   position: relative;
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-weight: 600;
   cursor: pointer;
+}
+
+.file-btn:hover {
+  background: var(--input-bg);
+  border-color: var(--line-strong);
 }
 
 .file-btn input[type='file'] {

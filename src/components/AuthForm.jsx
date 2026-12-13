@@ -52,50 +52,52 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
         <span>or with email</span>
       </div>
 
-      <label htmlFor="auth-email">
-        Email
-        <input
-          id="auth-email"
-          name="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-          placeholder="you@university.edu"
-        />
-      </label>
-      <label htmlFor="auth-password">
-        Password
-        <input
-          id="auth-password"
-          name="password"
-          type="password"
-          value={pw}
-          onChange={(e) => setPw(e.target.value)}
-          autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-          placeholder="••••••••"
-        />
-      </label>
-      {err && (
-        <p className="err" role="alert">
-          {err}
-        </p>
-      )}
-      {info && (
-        <p className="ok-note" role="status">
-          {info}
-        </p>
-      )}
-
-      <button
-        type="button"
-        className="big alt"
-        onClick={() =>
+      <form
+        className="auth-email-form"
+        onSubmit={(e) => {
+          e.preventDefault()
           run(() => (mode === 'in' ? signInWithEmailAndPassword : createUserWithEmailAndPassword)(auth, email, pw))
-        }
+        }}
       >
-        {mode === 'in' ? 'Sign in' : 'Create account'}
-      </button>
+        <label htmlFor="auth-email">
+          Email
+          <input
+            id="auth-email"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            placeholder="you@university.edu"
+          />
+        </label>
+        <label htmlFor="auth-password">
+          Password
+          <input
+            id="auth-password"
+            name="password"
+            type="password"
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+            autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+            placeholder="••••••••"
+          />
+        </label>
+        {err && (
+          <p className="err" role="alert">
+            {err}
+          </p>
+        )}
+        {info && (
+          <p className="ok-note" role="status">
+            {info}
+          </p>
+        )}
+
+        <button type="submit" className="big alt full-btn">
+          {mode === 'in' ? 'Sign in' : 'Create account'}
+        </button>
+      </form>
       <div className="auth-secondary-links">
         {mode === 'in' && (
           <button type="button" className="auth-link-btn" onClick={handleReset}>

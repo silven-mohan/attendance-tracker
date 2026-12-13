@@ -29,6 +29,12 @@
   gap: 11px;
 }
 
+.auth-email-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
 .login-head {
   margin-bottom: 2px;
 }

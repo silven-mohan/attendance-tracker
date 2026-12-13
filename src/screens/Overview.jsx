@@ -17,7 +17,7 @@ import { pct } from '../constants'
 import LightDial from '../components/LightDial'
 import SubjectCard from '../components/SubjectCard'
 import { Step } from '../components/Step'
-import { StatusBadge } from '../components/ui/Primitives'
+import { EmptyState, StatusBadge } from '../components/ui/Primitives'
 
 export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
   const today = iso(new Date())
@@ -51,6 +51,22 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
 
   const summary = useMemo(() => overallSummary(st, { a: simAtt, m: simMiss }), [st, simAtt, simMiss])
   const { isSim, pct: displayPct, tone: statusTone, statusText, msg } = summary
+  const leadMsg = useMemo(() => {
+    if (!isSim && summary.unreachable?.length > 1) {
+      return `${summary.unreachable.length} subjects can no longer reach their minimum${
+        displayPct != null && displayPct >= t ? ` · overall ${displayPct.toFixed(1)}%` : ''
+      }.`
+    }
+    if (!isSim && summary.below?.length > 1) {
+      if (displayPct != null && displayPct >= t) {
+        return `Overall is ${displayPct.toFixed(1)}% · ${summary.below.length} subjects below target.`
+      }
+      if (summary.need <= summary.remaining) {
+        return `Attend the next ${summary.need} classes to reach ${t}% overall · ${summary.below.length} subjects below target.`
+      }
+    }
+    return msg
+  }, [isSim, summary, displayPct, t, msg])
 
   const recoveryBySub = useMemo(() => {
     const map = {}
@@ -121,7 +137,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
           </div>
 
           <h2 className="hero-title">{y.name}</h2>
-          <p className="lead">{msg}</p>
+          <p className="lead">{leadMsg}</p>
 
           <dl className="facts">
             <div>
@@ -335,19 +351,17 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
 
       <div className="subjects-header">
         <div className="subjects-title-row">
-          <h3>Subjects ({filteredRows.length})</h3>
+          <h2>Subjects ({filteredRows.length})</h2>
           <span className="mut small-note">Default target {t}%</span>
         </div>
-        {(hasTypes || hasLow) && (
+        {(hasTypes || hasLow || rows.length > 0) && (
           <div className="filter-pills" role="group" aria-label="Filter subjects">
             <button type="button" className={subFilter === 'all' ? 'on' : ''} onClick={() => setSubFilter('all')}>
               All ({rows.length})
             </button>
-            {hasLow && (
-              <button type="button" className={subFilter === 'low' ? 'on' : ''} onClick={() => setSubFilter('low')}>
-                Below target
-              </button>
-            )}
+            <button type="button" className={subFilter === 'low' ? 'on' : ''} onClick={() => setSubFilter('low')}>
+              Below target
+            </button>
             {hasTypes && (
               <>
                 <button
@@ -367,24 +381,37 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
       </div>
 
       <div className="grid">
-        {filteredRows.map((s) => {
-          const origIdx = rows.indexOf(s)
-          return (
-            <SubjectCard
-              key={s.id}
-              s={s}
-              idx={origIdx}
-              color={subjectColor(s, origIdx, season, tone)}
-              spark={sparks[s.id]}
-              recoveryPlan={recoveryBySub[s.id] || null}
-              isOpen={openSub === s.id}
-              onToggle={() => setOpenSub(openSub === s.id ? null : s.id)}
-              sim={subSims[s.id] || { a: 0, m: 0 }}
-              onSimChange={(next) => setSubSims({ ...subSims, [s.id]: next })}
-              goLog={goLog}
-            />
-          )
-        })}
+        {filteredRows.length === 0 ? (
+          <EmptyState
+            title={subFilter === 'low' ? 'All subjects are on target' : 'No matching subjects'}
+            description={
+              subFilter === 'low'
+                ? 'Every active subject is currently meeting or above its minimum attendance target.'
+                : 'Try switching back to All to view your subjects.'
+            }
+            actionLabel="Show all subjects"
+            onAction={() => setSubFilter('all')}
+          />
+        ) : (
+          filteredRows.map((s) => {
+            const origIdx = rows.indexOf(s)
+            return (
+              <SubjectCard
+                key={s.id}
+                s={s}
+                idx={origIdx}
+                color={subjectColor(s, origIdx, season, tone)}
+                spark={sparks[s.id]}
+                recoveryPlan={recoveryBySub[s.id] || null}
+                isOpen={openSub === s.id}
+                onToggle={() => setOpenSub(openSub === s.id ? null : s.id)}
+                sim={subSims[s.id] || { a: 0, m: 0 }}
+                onSimChange={(next) => setSubSims({ ...subSims, [s.id]: next })}
+                goLog={goLog}
+              />
+            )
+          })
+        )}
       </div>
     </section>
   )

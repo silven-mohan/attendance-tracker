@@ -150,7 +150,7 @@
 
 .subject-row {
   display: grid;
-  grid-template-columns: auto minmax(140px, 1fr) 88px 116px 104px 140px auto;
+  grid-template-columns: auto minmax(140px, 1fr) 88px 116px 104px auto auto;
   gap: 8px;
   align-items: center;
   padding: 10px 12px;
@@ -263,14 +263,31 @@
 }
 
 .sched-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-height: var(--touch-min);
+  max-width: 100%;
   padding: 4px 6px 4px 10px;
 }
 
-.chip-name {
+.chip-name,
+.schedule-chip-name {
   max-width: 180px;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sched-chip .schedule-chip-name {
+  flex: 1 1 auto;
+}
+
+.sched-chip .dur-pill,
+.sched-chip .rm-btn {
+  flex-shrink: 0;
 }
 
 .dur-pill {
@@ -320,13 +337,13 @@
 .sticky {
   position: sticky;
   bottom: max(10px, env(safe-area-inset-bottom));
-  z-index: 3;
-  background: var(--card);
+  z-index: var(--z-sticky);
+  background: var(--surface-sticky);
   border: 1px solid var(--line-strong);
   border-radius: 20px;
   padding: 14px 18px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--shadow);
 }
 
