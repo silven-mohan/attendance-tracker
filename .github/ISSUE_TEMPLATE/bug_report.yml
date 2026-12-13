@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a bug or unexpected behavior in Attendance Tracker
+title: 'bug: '
+labels: ['bug']
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Click '...'
+        3. Observe error
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / Device / Node version
+      placeholder: e.g. Chrome 131 on Android / Desktop Firefox
+  - type: textarea
+    id: console
+    attributes:
+      label: Console or error output
+      render: text
