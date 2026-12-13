@@ -39,6 +39,11 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.js', 'api/**/*.test.js'],
     exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'lcov'],
+      include: ['src/domain/**/*.js', 'src/services/**/*.js', 'api/**/*.js'],
+    },
   },
   build: {
     rollupOptions: {
