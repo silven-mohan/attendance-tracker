@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getShare } from '../services/firebase'
+import { getShare } from '../services/persistence'
 import { scheduleHours, scheduleSid, subjectColor } from '../domain/calc'
 import { DOW } from '../constants'
 import { AuthForm } from '../components/UiBits'

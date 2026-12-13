@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
-import { auth, load, save, subscribeUser } from './services/firebase'
+import { auth } from './services/firebase'
+import { load, save, subscribeUser } from './services/persistence'
 import {
   conducted,
   iso,

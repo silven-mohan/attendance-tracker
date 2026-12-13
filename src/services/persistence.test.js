@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { deleteAccountCompletely } from './firebase'
+import { deleteAccountCompletely } from './persistence'
 
 describe('Phase 1 account deletion & share cleanup', () => {
   it('reauthenticates with Google before deleting shares, user doc, and auth user', async () => {
