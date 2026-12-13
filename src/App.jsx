@@ -1,7 +1,8 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth'
-import { auth, google, load, save, subscribeUser } from './firebase'
+import { auth, google, load, save, subscribeUser, createShare, getShare, listMyShares, deleteShare } from './firebase'
+import { encode as encodeQr } from 'uqr'
 import {
   iso,
   parse,
@@ -35,6 +36,7 @@ import {
 } from './calc'
 import { computePalette } from './scene/palettes'
 import { applySceneVars, isTouchDevice, resolveEffectsMode } from './scene/effects'
+import { extractShareRoute, isValidShareId, buildImportedYear, isInAppBrowser, shareUrlFor } from './share'
 
 const Season = lazy(() => import('./Season'))
 const WeatherFooter = lazy(() => import('./WeatherFooter'))
@@ -141,6 +143,48 @@ function BrandMark() {
   )
 }
 
+function QrCode({ value, size = 180 }) {
+  const path = useMemo(() => {
+    if (!value) return null
+    const qr = encodeQr(value)
+    let d = ''
+    for (let r = 0; r < qr.size; r++) {
+      for (let c = 0; c < qr.size; c++) {
+        if (qr.data[r][c]) d += `M${c},${r}h1v1h-1z`
+      }
+    }
+    return { size: qr.size, d }
+  }, [value])
+  if (!path) return null
+  return (
+    <div className="qr-box" aria-label="QR code for share link">
+      <svg viewBox={`-2 -2 ${path.size + 4} ${path.size + 4}`} width={size} height={size} role="img" aria-label="QR code">
+        <rect x="-2" y="-2" width={path.size + 4} height={path.size + 4} fill="#ffffff" rx="2" />
+        <path d={path.d} fill="#07111f" />
+      </svg>
+    </div>
+  )
+}
+
+function InAppBrowserWarning() {
+  const [copied, setCopied] = useState(false)
+  if (typeof navigator === 'undefined' || !isInAppBrowser()) return null
+  const copyCurrent = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {}
+  }
+  return (
+    <div className="inapp-warn" role="alert">
+      <strong>Open in your browser to sign in</strong>
+      <p className="mut">Google sign-in often fails inside WhatsApp or Instagram browsers. Tap <b>⋮</b> or <b>•••</b> and choose <b>Open in browser</b> (Chrome/Safari), or copy this link:</p>
+      <button type="button" className="ghost" onClick={copyCurrent}>{copied ? '✓ Link copied' : 'Copy page link'}</button>
+    </div>
+  )
+}
+
 function SkeletonLoader() {
   return (
     <div className="shell" aria-label="Loading workspace">
@@ -164,7 +208,24 @@ export default function App() {
   const [syncError, setSyncError] = useState('')
   const [tab, setTab] = useState('overview')
   const [date, setDate] = useState(iso(new Date()))
-  const [setup, setSetup] = useState(null) // null | 'new' | 'edit'
+  const [setup, setSetup] = useState(null) // null | 'new' | 'edit' | 'import'
+  const [importDraft, setImportDraft] = useState(null)
+  const [shareModalOpen, setShareModalOpen] = useState(false)
+  const [shareRoute, setShareRoute] = useState(() => {
+    if (typeof window === 'undefined') return null
+    const fromPath = extractShareRoute(window.location.pathname)
+    if (fromPath) {
+      try {
+        if (fromPath.valid) sessionStorage.setItem('att-pending-share', fromPath.id)
+      } catch {}
+      return fromPath
+    }
+    try {
+      const pending = sessionStorage.getItem('att-pending-share')
+      if (pending) return { id: pending, valid: isValidShareId(pending) }
+    } catch {}
+    return null
+  })
   const [toasts, setToasts] = useState([])
   const [appEl, setAppEl] = useState(null)
   const [localEffects, setLocalEffects] = useState(() => {
@@ -499,6 +560,45 @@ export default function App() {
     return () => clearInterval(id)
   }, [user, loadState])
 
+  const dismissShareRoute = () => {
+    setShareRoute(null)
+    try { sessionStorage.removeItem('att-pending-share') } catch {}
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/s/')) {
+      window.history.replaceState(null, '', '/')
+    }
+  }
+
+  if (shareRoute) {
+    return (
+      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
+        {effectsMode !== 'off' && (
+          <Suspense fallback={null}>
+            <Season name={season} tod={tod} todayMd={todayMd} effectsMode={effectsMode} onMeasuredLowPower={onMeasuredLowPower} />
+          </Suspense>
+        )}
+        <SharePreview
+          shareId={shareRoute.id}
+          valid={shareRoute.valid}
+          user={user}
+          season={season}
+          tone={effectiveTone}
+          onImport={(sharedYear) => {
+            const draft = buildImportedYear(sharedYear)
+            setImportDraft(draft)
+            setSetup('import')
+            dismissShareRoute()
+          }}
+          onDismiss={dismissShareRoute}
+        />
+        {effectsMode !== 'off' && (
+          <Suspense fallback={null}>
+            <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
+          </Suspense>
+        )}
+      </div>
+    )
+  }
+
   if (user === undefined) {
     return (
       <div className="app" ref={setAppEl} data-season="winter" data-tone="dark" data-tod="night">
@@ -703,10 +803,11 @@ export default function App() {
         <main className="page-enter" key={showSetup ? 'setup' : tab}>
           {showSetup ? (
             <Setup
-              y={setup === 'new' || !year ? null : year}
+              y={setup === 'new' || setup === 'import' || !year ? null : year}
+              initialDraft={setup === 'import' ? importDraft : null}
               season={season}
               tone={effectiveTone}
-              onCancel={year ? () => setSetup(null) : null}
+              onCancel={year || setup === 'import' ? () => { setSetup(null); setImportDraft(null) } : null}
               onSave={(savedYear) => {
                 navigator.vibrate?.(12)
                 const baseYear = setup === 'edit' && year ? migrateRecordsBeforeScheduleEdit(year) : null
@@ -718,6 +819,7 @@ export default function App() {
                   d.activeId = finalYear.id
                   return d
                 })
+                setImportDraft(null)
                 setSetup(null)
               }}
             />
@@ -726,6 +828,7 @@ export default function App() {
               <nav className="tabs" aria-label="Workspace sections">
                 {!isMobileNav && <div className="tab-pills">{tabButtons}</div>}
                 <div className="tab-actions">
+                  <button type="button" className="ghost" onClick={() => setShareModalOpen(true)}>Share structure</button>
                   <button type="button" className="ghost" onClick={() => setSetup('edit')}>Edit year</button>
                   <button type="button" className="ghost" onClick={() => setSetup('new')}>+ New year</button>
                 </div>
@@ -831,6 +934,15 @@ export default function App() {
         appEl
       )}
 
+      {shareModalOpen && year && appEl && createPortal(
+        <ShareModal
+          user={user}
+          year={year}
+          onClose={() => setShareModalOpen(false)}
+        />,
+        appEl
+      )}
+
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => (
           <div className="toast" key={t.id} role="status">
@@ -848,14 +960,48 @@ export default function App() {
   )
 }
 
-function Login({ season, tone }) {
-  const [mode, setMode] = useState('in')
+function AuthForm({ mode, setMode, pendingShareId }) {
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [err, setErr] = useState('')
+  const rememberShare = () => {
+    if (!pendingShareId) return
+    try { sessionStorage.setItem('att-pending-share', pendingShareId) } catch {}
+  }
+  const run = (fn) => {
+    rememberShare()
+    fn().catch((e) => setErr(e.code?.replace('auth/', '').replace(/-/g, ' ') || 'Something went wrong'))
+  }
+  return (
+    <>
+      <InAppBrowserWarning />
+      <button type="button" className="big" onClick={() => run(() => signInWithPopup(auth, google))}>Continue with Google</button>
+      <div className="divider"><span>or with email</span></div>
+
+      <label>
+        Email
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@university.edu" />
+      </label>
+      <label>
+        Password
+        <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} placeholder="••••••••" />
+      </label>
+      {err && <p className="err" role="alert">{err}</p>}
+
+      <button type="button" className="big alt" onClick={() => run(() => (mode === 'in' ? signInWithEmailAndPassword : createUserWithEmailAndPassword)(auth, email, pw))}>
+        {mode === 'in' ? 'Sign in' : 'Create account'}
+      </button>
+      <button type="button" className="ghost full-btn" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
+        {mode === 'in' ? 'New here? Create an account' : 'Already have an account? Sign in'}
+      </button>
+    </>
+  )
+}
+
+function Login({ season, tone }) {
+  const [mode, setMode] = useState('in')
   const [previewOpen, setPreviewOpen] = useState(false)
   const previewRef = useInViewPause()
-  const run = (p) => p.catch((e) => setErr(e.code?.replace('auth/', '').replace(/-/g, ' ') || 'Something went wrong'))
   const previewColors = [
     subjectColor({ color: COLORS[0] }, 0, season, tone),
     subjectColor({ color: COLORS[1] }, 1, season, tone),
@@ -871,26 +1017,7 @@ function Login({ season, tone }) {
             <h1>Know exactly how many classes you can miss.</h1>
             <p className="mut">Track subjects with custom min %, 1 hr &amp; 2 hr class durations, and automatic holiday detection.</p>
           </div>
-
-          <button type="button" className="big" onClick={() => run(signInWithPopup(auth, google))}>Continue with Google</button>
-          <div className="divider"><span>or with email</span></div>
-
-          <label>
-            Email
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@university.edu" />
-          </label>
-          <label>
-            Password
-            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} placeholder="••••••••" />
-          </label>
-          {err && <p className="err" role="alert">{err}</p>}
-
-          <button type="button" className="big alt" onClick={() => run((mode === 'in' ? signInWithEmailAndPassword : createUserWithEmailAndPassword)(auth, email, pw))}>
-            {mode === 'in' ? 'Sign in' : 'Create account'}
-          </button>
-          <button type="button" className="ghost full-btn" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
-            {mode === 'in' ? 'New here? Create an account' : 'Already have an account? Sign in'}
-          </button>
+          <AuthForm mode={mode} setMode={setMode} />
         </section>
 
         <div className="login-preview-shell">
@@ -1736,11 +1863,300 @@ function Reports({ y, season, tone, notify }) {
   )
 }
 
-function Setup({ y, season, tone, onSave, onCancel }) {
+function ShareModal({ user, year, onClose }) {
+  const [shares, setShares] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [creating, setCreating] = useState(false)
+  const [activeId, setActiveId] = useState(null)
+  const [err, setErr] = useState('')
+  const [copiedId, setCopiedId] = useState(null)
+
+  const refreshShares = useCallback(async () => {
+    setLoading(true)
+    setErr('')
+    try {
+      const list = await listMyShares(user.uid)
+      setShares(list)
+      setActiveId((prev) => prev || list[0]?.id || null)
+    } catch (e) {
+      setErr(e?.message || 'Could not load your share links.')
+    } finally {
+      setLoading(false)
+    }
+  }, [user.uid])
+
+  useEffect(() => {
+    void refreshShares()
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [refreshShares, onClose])
+
+  const onCreate = async () => {
+    setCreating(true)
+    setErr('')
+    try {
+      const created = await createShare(user.uid, year)
+      setShares((prev) => [created, ...prev])
+      setActiveId(created.id)
+    } catch (e) {
+      setErr(e?.message || 'Could not create share link.')
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  const onDelete = async (id) => {
+    setErr('')
+    try {
+      await deleteShare(id)
+      setShares((prev) => {
+        const next = prev.filter((s) => s.id !== id)
+        if (activeId === id) setActiveId(next[0]?.id || null)
+        return next
+      })
+    } catch (e) {
+      setErr(e?.message || 'Could not delete share link.')
+    }
+  }
+
+  const activeShare = shares.find((s) => s.id === activeId)
+  const activeUrl = activeShare ? shareUrlFor(activeShare.id) : ''
+
+  const copyUrl = async (id) => {
+    try {
+      await navigator.clipboard.writeText(shareUrlFor(id))
+      setCopiedId(id)
+      setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 2000)
+    } catch {}
+  }
+
+  const nativeShare = async () => {
+    if (!activeShare || typeof navigator === 'undefined' || !navigator.share) return
+    try {
+      await navigator.share({
+        title: `${activeShare.year?.name || 'Academic Year'} — Attendance Tracker`,
+        text: 'Import our class schedule, subjects, and holidays into Attendance Tracker.',
+        url: activeUrl,
+      })
+    } catch {}
+  }
+
+  return (
+    <>
+      <div className="sheet-backdrop share-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="card share-modal" role="dialog" aria-modal="true" aria-label="Share academic structure">
+        <div className="sheet-handle" aria-hidden="true" />
+        <div className="settings-head">
+          <h3>Share academic structure</h3>
+          <button type="button" className="ghost" onClick={onClose}>Done</button>
+        </div>
+        <p className="mut small-note">
+          Shares only <b>{year.name}</b>’s term dates, target %, subjects, weekly timetable, and holidays — never your attendance records, email, or preferences.
+        </p>
+
+        <div className="acts" style={{ marginTop: 0 }}>
+          <button type="button" className="big" disabled={creating} onClick={onCreate}>
+            {creating ? 'Creating link…' : `Create link for ${year.name}`}
+          </button>
+        </div>
+        {err && <p className="err" role="alert">{err}</p>}
+
+        {activeShare && (
+          <div className="share-active-box">
+            <label>
+              Share link
+              <input readOnly value={activeUrl} onFocus={(e) => e.target.select()} />
+            </label>
+            <div className="acts" style={{ marginTop: 6 }}>
+              <button type="button" onClick={() => copyUrl(activeShare.id)}>
+                {copiedId === activeShare.id ? '✓ Copied link' : 'Copy link'}
+              </button>
+              {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                <button type="button" className="ghost" onClick={nativeShare}>Share…</button>
+              )}
+            </div>
+            <QrCode value={activeUrl} />
+          </div>
+        )}
+
+        <div className="share-list">
+          <h4>Your shared links</h4>
+          {loading ? (
+            <p className="mut small-note">Loading your links…</p>
+          ) : shares.length === 0 ? (
+            <p className="mut small-note">No active share links yet.</p>
+          ) : (
+            shares.map((s) => (
+              <div key={s.id} className={`share-item ${s.id === activeId ? 'is-selected' : ''}`}>
+                <div className="share-item-meta">
+                  <strong>{s.year?.name || 'Academic year'}</strong>
+                  <span className="mut small-note">
+                    {(s.year?.subjects || []).length} subjects · {s.createdAtMs ? new Date(s.createdAtMs).toLocaleDateString() : 'Just now'}
+                  </span>
+                </div>
+                <div className="share-item-btns">
+                  <button type="button" className="ghost" onClick={() => setActiveId(s.id)}>QR / Link</button>
+                  <button type="button" className="ghost" onClick={() => copyUrl(s.id)}>
+                    {copiedId === s.id ? '✓' : 'Copy'}
+                  </button>
+                  <button type="button" className="ghost share-del" aria-label={`Delete share link for ${s.year?.name || 'year'}`} onClick={() => onDelete(s.id)}>Delete</button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+
+function SharePreview({ shareId, valid, user, season, tone, onImport, onDismiss }) {
+  const [state, setState] = useState({ status: valid ? 'loading' : 'invalid', share: null, err: '' })
+  const [mode, setMode] = useState('in')
+
+  useEffect(() => {
+    if (!valid) {
+      setState({ status: 'invalid', share: null, err: '' })
+      return
+    }
+    let cancelled = false
+    setState({ status: 'loading', share: null, err: '' })
+    getShare(shareId)
+      .then((res) => {
+        if (cancelled) return
+        setState({ status: res.status, share: res.share || null, err: '' })
+      })
+      .catch((e) => {
+        if (cancelled) return
+        setState({ status: 'error', share: null, err: e?.message || 'Could not load shared structure.' })
+      })
+    return () => { cancelled = true }
+  }, [shareId, valid])
+
+  const y = state.share?.year
+  const subjectById = new Map((y?.subjects || []).map((s, idx) => [s.id, { ...s, idx }]))
+
+  return (
+    <main className="login-wrap page-enter">
+      <div className="share-preview-shell">
+        <section className="card share-preview-card">
+          {state.status === 'loading' && (
+            <>
+              <span className="pill-tag">Shared Timetable</span>
+              <h2>Loading shared structure…</h2>
+              <p className="mut">Fetching subjects, weekly schedule, and holidays.</p>
+            </>
+          )}
+
+          {(state.status === 'invalid' || state.status === 'missing') && (
+            <>
+              <span className="status-pill bad">✕ Unavailable</span>
+              <h2>Share link not found</h2>
+              <p className="mut">This share link is invalid or has been deleted by its owner.</p>
+              <div className="acts">
+                <button type="button" className="big" onClick={onDismiss}>Go to Attendance Tracker</button>
+              </div>
+            </>
+          )}
+
+          {state.status === 'unsupported' && (
+            <>
+              <span className="status-pill warn">! Update required</span>
+              <h2>Newer share format (v{state.share?.schemaVersion})</h2>
+              <p className="mut">This link was created by a newer version of Attendance Tracker. Refresh the app to open it.</p>
+              <div className="acts">
+                <button type="button" className="big" onClick={() => window.location.reload()}>Refresh page</button>
+                <button type="button" className="ghost" onClick={onDismiss}>Go to Attendance Tracker</button>
+              </div>
+            </>
+          )}
+
+          {state.status === 'error' && (
+            <>
+              <span className="status-pill bad">✕ Error</span>
+              <h2>Couldn’t load share link</h2>
+              <p className="mut">{state.err}</p>
+              <div className="acts">
+                <button type="button" className="big" onClick={() => window.location.reload()}>Retry</button>
+                <button type="button" className="ghost" onClick={onDismiss}>Go to Attendance Tracker</button>
+              </div>
+            </>
+          )}
+
+          {state.status === 'ok' && y && (
+            <>
+              <div className="preview-top">
+                <span className="pill-tag">Shared Academic Structure</span>
+                <span className="mut mono-tag">Target {y.target || 75}%</span>
+              </div>
+              <h2>{y.name}</h2>
+              <p className="mut">{y.start} to {y.end} · {(y.subjects || []).length} subjects · {(y.holidays || []).length} holidays</p>
+
+              <div className="chips">
+                {(y.subjects || []).map((s, idx) => (
+                  <span key={s.id} className="chip">
+                    <i style={{ background: subjectColor(s, idx, season, tone) }} />
+                    <span>{s.name}</span>
+                    {s.minPct != null && <span className="mut mono">{s.minPct}%</span>}
+                  </span>
+                ))}
+              </div>
+
+              <div className="share-sched-preview">
+                {DOW.map(([d, shortName]) => {
+                  const entries = (y.schedule?.[d] || y.schedule?.[String(d)] || [])
+                    .map((item) => ({ id: scheduleSid(item), hours: scheduleHours(item), sub: subjectById.get(scheduleSid(item)) }))
+                    .filter((e) => e.sub)
+                  return (
+                    <div key={d} className="share-sched-day">
+                      <b>{shortName}</b>
+                      <span className="mut">
+                        {entries.length === 0 ? 'Off' : entries.map((e) => `${e.sub.name} (${e.hours}h)`).join(', ')}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {user === undefined ? (
+                <p className="mut">Checking sign-in status…</p>
+              ) : user ? (
+                <div className="acts">
+                  <button type="button" className="big" onClick={() => onImport(y)}>Customize &amp; import year</button>
+                  <button type="button" className="ghost" onClick={onDismiss}>Not now</button>
+                </div>
+              ) : (
+                <div className="share-signin-box">
+                  <h3>Sign in to import this year</h3>
+                  <p className="mut small-note">You can edit subjects, electives, lab durations, and holidays before saving.</p>
+                  <AuthForm mode={mode} setMode={setMode} pendingShareId={shareId} />
+                  <button type="button" className="ghost full-btn" style={{ marginTop: 8 }} onClick={onDismiss}>Back to main page</button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      </div>
+    </main>
+  )
+}
+
+function Setup({ y, initialDraft = null, season, tone, onSave, onCancel }) {
   const [f, setF] = useState(() => (
-    y
-      ? structuredClone(migrateRecordsBeforeScheduleEdit(y))
-      : { id: uid(), name: '', start: '', end: '', target: 75, subjects: [], schedule: {}, holidays: [], records: {} }
+    initialDraft
+      ? structuredClone(initialDraft)
+      : y
+        ? structuredClone(migrateRecordsBeforeScheduleEdit(y))
+        : { id: uid(), name: '', start: '', end: '', target: 75, subjects: [], schedule: {}, holidays: [], records: {} }
   ))
   const [sub, setSub] = useState('')
   const [subMin, setSubMin] = useState('')
@@ -1854,7 +2270,7 @@ function Setup({ y, season, tone, onSave, onCancel }) {
           <div className="sec-head">
             <span className="sec-num">01</span>
             <div>
-              <h2>{y ? 'Edit academic year' : 'Set up your academic year'}</h2>
+              <h2>{y ? 'Edit academic year' : initialDraft ? 'Customize imported year' : 'Set up your academic year'}</h2>
               <p className="mut">Define your semester window and default attendance target.</p>
             </div>
           </div>
