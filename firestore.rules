@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /shares/{shareId} {
+      allow get: if shareId.size() >= 16 && shareId.size() <= 64;
+
+      allow list: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if request.auth != null
+        && shareId.size() >= 16
+        && shareId.size() <= 64
+        && shareId.matches('^[A-Za-z0-9_-]{16,64}$')
+        && request.resource.data.keys().hasOnly(['schemaVersion', 'ownerUid', 'createdAt', 'year'])
+        && request.resource.data.keys().hasAll(['schemaVersion', 'ownerUid', 'createdAt', 'year'])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.year is map
+        && request.resource.data.year.keys().hasOnly(['name', 'start', 'end', 'target', 'subjects', 'schedule', 'holidays'])
+        && request.resource.data.year.keys().hasAll(['name', 'start', 'end', 'target', 'subjects', 'schedule', 'holidays'])
+        && request.resource.data.year.name is string
+        && request.resource.data.year.name.size() >= 1
+        && request.resource.data.year.name.size() <= 120
+        && request.resource.data.year.start is string
+        && request.resource.data.year.start.size() == 10
+        && request.resource.data.year.end is string
+        && request.resource.data.year.end.size() == 10
+        && request.resource.data.year.target is int
+        && request.resource.data.year.target >= 1
+        && request.resource.data.year.target <= 100
+        && request.resource.data.year.subjects is list
+        && request.resource.data.year.subjects.size() >= 1
+        && request.resource.data.year.subjects.size() <= 40
+        && request.resource.data.year.schedule is map
+        && request.resource.data.year.schedule.size() <= 7
+        && request.resource.data.year.holidays is list
+        && request.resource.data.year.holidays.size() <= 150;
+
+      allow update: if false;
+
+      allow delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

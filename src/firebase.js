@@ -8,10 +8,17 @@ import {
   doc,
   getDoc,
   setDoc,
+  deleteDoc,
   onSnapshot,
   runTransaction,
+  collection,
+  query,
+  where,
+  getDocs,
+  serverTimestamp,
 } from 'firebase/firestore'
 import { mergeUserData } from './calc'
+import { SHARE_SCHEMA_VERSION, buildShareSnapshot, generateShareId, isValidShareId } from './share'
 
 const e = import.meta.env
 const app = initializeApp({
@@ -98,3 +105,46 @@ export const save = async (uid, localData, baseData = null) => {
     throw err
   }
 }
+
+/** Create an immutable structure-only share snapshot under shares/{shareId}. */
+export const createShare = async (uid, year) => {
+  const shareId = generateShareId(22)
+  const payload = {
+    schemaVersion: SHARE_SCHEMA_VERSION,
+    ownerUid: uid,
+    createdAt: serverTimestamp(),
+    year: buildShareSnapshot(year),
+  }
+  await setDoc(doc(db, 'shares', shareId), payload)
+  return { id: shareId, ...payload, createdAtMs: Date.now() }
+}
+
+/** Fetch a shared academic structure snapshot by ID; returns null if missing or invalid. */
+export const getShare = async (shareId) => {
+  if (!isValidShareId(shareId)) return { status: 'invalid' }
+  const snap = await getDoc(doc(db, 'shares', shareId))
+  if (!snap.exists()) return { status: 'missing' }
+  const data = snap.data()
+  if ((Number(data?.schemaVersion) || 0) > SHARE_SCHEMA_VERSION) {
+    return { status: 'unsupported', share: { id: snap.id, ...data } }
+  }
+  if (!data?.year?.name || !Array.isArray(data?.year?.subjects)) {
+    return { status: 'invalid' }
+  }
+  return { status: 'ok', share: { id: snap.id, ...data } }
+}
+
+/** List all shares created by the current owner, sorted newest-first. */
+export const listMyShares = async (uid) => {
+  const q = query(collection(db, 'shares'), where('ownerUid', '==', uid))
+  const snaps = await getDocs(q)
+  const items = snaps.docs.map((d) => {
+    const data = d.data()
+    const ts = data.createdAt?.toMillis ? data.createdAt.toMillis() : (Number(data.createdAt) || 0)
+    return { id: d.id, ...data, createdAtMs: ts }
+  })
+  return items.sort((a, b) => b.createdAtMs - a.createdAtMs)
+}
+
+/** Permanently delete an owner's share link. */
+export const deleteShare = (shareId) => deleteDoc(doc(db, 'shares', shareId))
