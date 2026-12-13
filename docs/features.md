@@ -161,7 +161,7 @@ Open **⚙ Settings** from the top bar:
 - **Notifications & Reminders**:
   - **Mute celebrations & confetti**: Turn off confetti bursts and celebratory popups while keeping warnings and logs active.
   - **Daily reminder hour**: Pick the evening hour (`17:00` to `21:00`, default `18:00`) for your daily logging check-in.
-  - **Enable push alerts / Pause push alerts**: Grant permission for browser/PWA notifications and subscribe your device for daily background Web Push reminders via GitHub Actions (when `VITE_VAPID_PUBLIC_KEY` is configured), or pause push alerts on the current device anytime.
+  - **Enable push alerts / Pause push alerts**: Grant permission for browser/PWA notifications and subscribe your device for daily background Web Push reminders via GitHub Actions (when `VITE_VAPID_PUBLIC_KEY` is configured), or pause push alerts on the current device anytime. If notifications were previously blocked in your browser, Settings displays **Alerts blocked in browser** with inline instructions to allow them in site settings. _(On iPhone/iPad, install the app via **Share → Add to Home Screen** first to enable iOS Web Push.)_
 - **Manage Academic Years**: Archive, unarchive, or delete any saved academic year.
 - **Backup & Account**:
   - **Download JSON backup**: Export all years, active selection, and preferences as a `.json` file.

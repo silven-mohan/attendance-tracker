@@ -237,6 +237,17 @@ export default function SettingsModal({
               <span className="status-pill good">Browser alerts active</span>
             ))}
         </div>
+        {typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'denied' && (
+          <p className="mut small-note">
+            Click the site settings icon next to the address bar, change Notifications from Block to Allow, and reload.
+            (In Brave, enable Google push messaging in Privacy settings; Incognito windows always block alerts.)
+          </p>
+        )}
+        {pushSubscribed && (
+          <p className="mut small-note">
+            Push alerts active on this device — daily reminders arrive even when the app is closed.
+          </p>
+        )}
       </div>
 
       {!demoMode && data.years.length > 0 && (

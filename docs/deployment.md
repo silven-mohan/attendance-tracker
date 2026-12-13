@@ -55,10 +55,11 @@ Do **not** set `VITE_APPCHECK_DEBUG_TOKEN` in Vercel production environments.
 
 3. **Scheduled Push Notifications ([`.github/workflows/notifications.yml`](../.github/workflows/notifications.yml))**:
    Runs daily at `13:00 UTC` (`18:30 IST`) and via `workflow_dispatch` (with optional `dry_run` and `target_uid` inputs) to evaluate and send Web Push notifications to opted-in users via [`scripts/send-notifications.mjs`](../scripts/send-notifications.mjs).
-   - Generate a VAPID key pair once: `npx web-push generate-vapid-keys`
-   - Set `VITE_VAPID_PUBLIC_KEY` in **Vercel Environment Variables** (and GitHub Secret `VITE_VAPID_PUBLIC_KEY` if deploying via Actions).
+   - Generate a VAPID key pair locally: `npx web-push generate-vapid-keys`
+   - Download a service account JSON in **Firebase Console → Project settings → Service accounts → Generate new private key**.
+   - Set `VITE_VAPID_PUBLIC_KEY` in **Vercel Environment Variables** (and redeploy), plus GitHub Secret `VITE_VAPID_PUBLIC_KEY` if deploying via Actions.
    - Set these **GitHub Repository Secrets**:
-     - `FIREBASE_SERVICE_ACCOUNT_JSON`
+     - `FIREBASE_SERVICE_ACCOUNT_JSON` (full contents of the downloaded service account JSON)
      - `VITE_FIREBASE_PROJECT_ID`
      - `VAPID_PUBLIC_KEY`
      - `VAPID_PRIVATE_KEY`

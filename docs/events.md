@@ -80,8 +80,15 @@ These short-lived toast notifications appear for immediate feedback and auto-dis
 
 ---
 
-## Notification Delivery & GitHub Actions Setup
+## Notification Delivery, GitHub Actions & Troubleshooting
 
 - **Background Web Push**: [`public/sw.js`](../public/sw.js) handles incoming `push` events and deep-links `notificationclick` directly to `/?tab=log&date=...`, `/?tab=reports`, or `/?tab=overview`.
 - **Foreground Fallback**: When the app is open, `useNotifications` prefers `ServiceWorkerRegistration.showNotification(...)` and falls back to `new Notification(...)` or the in-app toast stack.
+- **Manual Test Run**: In GitHub → **Actions → Daily Attendance Push Notifications → Run workflow**, use `dry_run: true` (and optional `target_uid`) to verify notifications before sending live pushes.
 - **Setup**: See [Deployment](deployment.md#scheduled-push-notifications-github-actions) for generating VAPID keys and adding the GitHub Secrets (`FIREBASE_SERVICE_ACCOUNT_JSON`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`).
+- **If Settings shows `Alerts blocked in browser`**:
+  - **Chrome / Edge**: Click the site settings icon next to the URL bar, change **Notifications** from **Block** to **Allow**, and reload.
+  - **Brave**: Turn on **Use Google services for push messaging** under `brave://settings/privacy`, then allow Notifications for the site.
+  - **Firefox**: Click the lock/permissions icon next to the URL bar, clear the **Blocked** permission under _Send Notifications_, and reload.
+  - **iPhone / iPad (iOS 16.4+)**: Add the site to your Home Screen (**Share → Add to Home Screen**) and tap **Enable push alerts** inside the installed Home Screen app.
+  - **Incognito / Private windows**: Always block Web Push by design—use a normal browser window.
