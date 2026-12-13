@@ -3,7 +3,16 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/share-og.js": {
+      "includeFiles": "dist/index.html"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/s/:shareId",
+      "destination": "/api/share-og?id=:shareId"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

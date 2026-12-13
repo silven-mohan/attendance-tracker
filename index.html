@@ -9,16 +9,25 @@
   <meta name="author" content="Attendance Tracker" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#07111f" />
+  <link rel="canonical" href="https://attendance-tracker.vercel.app/" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Attendance Tracker" />
+  <meta property="og:url" content="https://attendance-tracker.vercel.app/" />
   <meta property="og:title" content="Attendance Tracker — Smart Class Schedule &amp; Target Planner" />
   <meta property="og:description" content="Know exactly how many classes you can miss. Plan weekly class durations, holidays, and monthly reports across your academic year." />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:image" content="/favicon.svg" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://attendance-tracker.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Attendance Tracker showing an 84% attendance dial, missable class buffer, and subject progress bars" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Attendance Tracker — Smart Class Schedule &amp; Target Planner" />
   <meta name="twitter:description" content="Track attendance by subject with weekly class hour durations, holiday detection, and real-time target insights." />
-  <meta name="twitter:image" content="/favicon.svg" />
+  <meta name="twitter:image" content="https://attendance-tracker.vercel.app/og-image.png" />
+  <meta name="twitter:image:alt" content="Attendance Tracker showing an 84% attendance dial and subject progress bars" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,6 +37,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Attendance Tracker",
+    "url": "https://attendance-tracker.vercel.app/",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Any",
     "description": "Subject-wise academic attendance tracker with weekly class duration scheduling, automatic holiday handling, and monthly CSV reports.",
@@ -40,20 +50,49 @@
       "Subject-wise attendance percentage tracking",
       "Weekly schedule with 1hr, 2hr, and multi-hour class durations",
       "Automatic holiday treatment for unscheduled days and weekends",
+      "Shareable academic timetables for classmates",
       "Monthly attendance reports with CSV export",
-      "Seasonal ambient themes"
+      "Offline-ready progressive web app"
     ]
   }
   </script>
 </head>
 <body>
-  <div id="root"></div>
-  <noscript>
-    <main style="max-width:640px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif">
-      <h1>Attendance Tracker</h1>
-      <p>Track subject-wise class attendance across your academic year, set class hour durations in your weekly timetable, and see exactly how many classes you can miss while meeting your target percentage.</p>
-      <p>Please enable JavaScript to use Attendance Tracker.</p>
+  <div id="root">
+    <main style="max-width:920px;margin:40px auto;padding:24px;font-family:'Space Grotesk',system-ui,sans-serif;color:#f1f8ff;background:#07111f;border-radius:20px;line-height:1.6">
+      <header>
+        <h1>Attendance Tracker — Smart Class Schedule &amp; 75% Attendance Planner</h1>
+        <p>Track subject-wise college and school attendance, configure 1 hr, 2 hr, and lab class durations, automatically skip holidays and weekends, and see exactly how many classes you can miss.</p>
+      </header>
+      <section aria-labelledby="landing-features">
+        <h2 id="landing-features">Key Features</h2>
+        <ul>
+          <li><strong>Subject-wise minimum targets:</strong> Set a default 75% target or custom minimum percentages for labs and electives.</li>
+          <li><strong>Weekly timetable durations:</strong> Model 1-hour lectures and 2-hour or 3-hour practical labs accurately.</li>
+          <li><strong>Holiday &amp; off-day intelligence:</strong> Weekdays with no scheduled classes and institutional holidays are excluded automatically.</li>
+          <li><strong>What-if simulator &amp; recovery plans:</strong> Test future skips or attendances before missing class and see the exact date you recover.</li>
+          <li><strong>Share timetable structure:</strong> Send a link or QR code to classmates to clone subjects, schedules, and holidays with zero personal data shared.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="landing-calc">
+        <h2 id="landing-calc">How the 75% Attendance Calculation Works</h2>
+        <p>Your live percentage equals <strong>Attended ÷ Held so far × 100</strong>. Remaining classes are counted only from today through the end of the term, while past unlogged days are flagged separately as unmarked so your percentage is never distorted. Your safe skip buffer is <strong>Remaining − Required to reach target</strong> across both overall and per-subject minimums.</p>
+      </section>
+      <section aria-labelledby="landing-faq">
+        <h2 id="landing-faq">Frequently Asked Questions</h2>
+        <dl>
+          <dt>What if I miss logging a past day?</dt>
+          <dd>Past unlogged days are shown as unmarked and excluded from percentages until you fill them in.</dd>
+          <dt>Will editing my timetable change old logs?</dt>
+          <dd>No. Logged days snapshot the held class counts when saved so schedule updates only affect upcoming classes.</dd>
+          <dt>Does it work offline?</dt>
+          <dd>Yes. Attendance Tracker caches offline changes locally and syncs automatically when you reconnect.</dd>
+        </dl>
+      </section>
     </main>
+  </div>
+  <noscript>
+    <p style="max-width:920px;margin:12px auto;padding:0 24px;font-family:system-ui,sans-serif">Please enable JavaScript to sign in and use the interactive Attendance Tracker workspace.</p>
   </noscript>
   <script type="module" src="/src/main.jsx"></script>
 </body>

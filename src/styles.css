@@ -1744,6 +1744,49 @@ i {
   border-color: var(--good);
 }
 
+.public-landing {
+  width: min(980px, 100%);
+  margin: 24px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.public-landing h2 {
+  font-size: clamp(17px, 2.2vw, 20px);
+  margin-bottom: 8px;
+}
+
+.landing-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.landing-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.landing-faq dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.landing-faq dt {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.landing-faq dd {
+  margin: 0;
+}
+
 @media (max-width: 640px) {
   .share-modal,
   .notif-modal {

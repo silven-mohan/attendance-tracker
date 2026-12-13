@@ -1257,6 +1257,39 @@ function Login({ season, tone }) {
           </aside>
         </div>
       </div>
+
+      <section className="public-landing card" aria-label="About Attendance Tracker">
+        <div className="landing-cols">
+          <div>
+            <h2>Built for college timetables</h2>
+            <ul className="landing-list mut">
+              <li>Track subject-wise minimums (75% default or custom lab thresholds).</li>
+              <li>Model 1 hr, 2 hr, and 3 hr practical sessions accurately.</li>
+              <li>Exclude public holidays, weekends, and unscheduled off days automatically.</li>
+              <li>Share your timetable link or QR code with classmates without sharing personal logs.</li>
+            </ul>
+          </div>
+          <div>
+            <h2>How the 75% math works</h2>
+            <p className="mut">
+              Live percentage is <b>Attended ÷ Held so far × 100</b>. Only today and upcoming unlogged classes count as remaining; past unlogged days stay flagged as unmarked so your percentage is never inflated. Safe skip buffer equals <b>Remaining − Classes needed</b> across overall and per-subject targets.
+            </p>
+          </div>
+        </div>
+        <div className="landing-faq">
+          <h2>Frequently asked questions</h2>
+          <dl>
+            <div>
+              <dt>Does editing my weekly timetable rewrite past attendance?</dt>
+              <dd className="mut">No. Saved days snapshot held class counts so schedule changes only affect future dates.</dd>
+            </div>
+            <div>
+              <dt>Can I use it offline or install it on my phone?</dt>
+              <dd className="mut">Yes. Install it from Chrome or Safari; offline edits cache locally and sync when reconnected.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
     </main>
   )
 }
