@@ -9,9 +9,9 @@ import {
   scheduleSid,
   subjectColor,
   uid,
-} from '../calc'
+} from '../domain/calc'
 import { DOW, DURATIONS } from '../constants'
-import { parseIcsEvents } from '../ics'
+import { parseIcsEvents } from '../domain/ics'
 
 export default function Setup({ y, initialDraft = null, season, tone, onSave, onCancel, onArchiveToggle, onDeleteYear }) {
   const [f, setF] = useState(() => (

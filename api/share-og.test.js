@@ -6,7 +6,7 @@ import {
   injectShareMeta,
   parseFirestoreShare,
   resetShareOgTokenCache,
-} from '../api/share-og'
+} from './share-og'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 

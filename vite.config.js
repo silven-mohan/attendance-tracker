@@ -37,7 +37,7 @@ function siteUrlPlugin() {
 export default defineConfig({
   plugins: [react(), siteUrlPlugin()],
   test: {
-    include: ['src/**/*.test.js'],
+    include: ['src/**/*.test.js', 'api/**/*.test.js'],
     exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
   },
   build: {

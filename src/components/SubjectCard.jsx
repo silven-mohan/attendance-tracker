@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { simulateSubject } from '../calc'
+import { simulateSubject } from '../domain/calc'
 import { AttBar, BunkPips, CountUp, Sparkline } from './UiBits'
 
 const SubjectCard = memo(function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange, goLog }) {

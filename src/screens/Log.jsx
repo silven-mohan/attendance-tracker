@@ -9,7 +9,7 @@ import {
   logged,
   parse,
   subjectColor,
-} from '../calc'
+} from '../domain/calc'
 import { monthName } from '../constants'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { spawnSparkles, Step } from '../components/UiBits'

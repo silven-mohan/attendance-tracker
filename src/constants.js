@@ -1,4 +1,4 @@
-import { parse } from './calc'
+import { parse } from './domain/calc'
 
 export const DOW = [
   [1, 'Mon', 'Monday'],

@@ -14,7 +14,7 @@ import {
   tally,
   timeOfDay,
   uid,
-} from './calc'
+} from './domain/calc'
 import { monthName, SEASON_META, TONE_CYCLE, TONE_LABEL } from './constants'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -31,8 +31,8 @@ import Setup from './screens/Setup'
 import SharePreview from './screens/SharePreview'
 import { computePalette } from './scene/palettes'
 import { applySceneVars, isTouchDevice, resolveEffectsMode } from './scene/effects'
-import { buildImportedYear, extractShareRoute, isValidShareId } from './share'
-import { evaluateDailyChecks, evaluateSaveEvents } from './events'
+import { buildImportedYear, extractShareRoute, isValidShareId } from './domain/share'
+import { evaluateDailyChecks, evaluateSaveEvents } from './domain/events'
 
 const Season = lazy(() => import('./Season'))
 const WeatherFooter = lazy(() => import('./WeatherFooter'))

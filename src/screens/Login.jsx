@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { COLORS, subjectColor } from '../calc'
+import { COLORS, subjectColor } from '../domain/calc'
 import { useInViewPause } from '../hooks/useMediaQuery'
 import { AttBar, AuthForm } from '../components/UiBits'
 

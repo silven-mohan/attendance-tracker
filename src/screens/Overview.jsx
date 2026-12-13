@@ -9,7 +9,7 @@ import {
   subjectColor,
   subjectSparklines,
   unmarkedDays,
-} from '../calc'
+} from '../domain/calc'
 import { pct } from '../constants'
 import { useInViewPause } from '../hooks/useMediaQuery'
 import LightDial from '../components/LightDial'

@@ -7,7 +7,7 @@ import {
 } from 'firebase/auth'
 import { encode as encodeQr } from 'uqr'
 import { auth, google } from '../firebase'
-import { isInAppBrowser } from '../share'
+import { isInAppBrowser } from '../domain/share'
 import { useInViewPause } from '../hooks/useMediaQuery'
 
 export function useCountUp(target, ms = 650) {

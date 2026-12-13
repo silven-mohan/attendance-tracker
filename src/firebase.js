@@ -25,8 +25,8 @@ import {
   getDocs,
   serverTimestamp,
 } from 'firebase/firestore'
-import { mergeUserData } from './calc'
-import { SHARE_SCHEMA_VERSION, buildShareSnapshot, generateShareId, isValidShareId } from './share'
+import { mergeUserData } from './domain/calc'
+import { SHARE_SCHEMA_VERSION, buildShareSnapshot, generateShareId, isValidShareId } from './domain/share'
 
 const e = import.meta.env
 const appConfig = {

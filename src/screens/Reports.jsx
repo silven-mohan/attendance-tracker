@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { csvCell, days, iso, subjectColor, subjectTarget, tally } from '../calc'
+import { csvCell, days, iso, subjectColor, subjectTarget, tally } from '../domain/calc'
 import { monthName, pct } from '../constants'
 import { useInViewPause } from '../hooks/useMediaQuery'
 import { AttBar } from '../components/UiBits'

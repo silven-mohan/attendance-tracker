@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
-import { iso, stats, unmarkedDays } from '../calc'
-import { computeRecoveryPlan } from '../events'
+import { iso, stats, unmarkedDays } from '../domain/calc'
+import { computeRecoveryPlan } from '../domain/events'
 
 export default function NotificationCenter({
   year,

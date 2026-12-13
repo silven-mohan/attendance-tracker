@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createShare, deleteShare, listMyShares } from '../firebase'
-import { shareUrlFor } from '../share'
+import { shareUrlFor } from '../domain/share'
 import { QrCode } from './UiBits'
 
 export default function ShareModal({ user, year, onClose }) {
