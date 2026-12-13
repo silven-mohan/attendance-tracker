@@ -175,6 +175,7 @@ export default function App() {
     }
   })
   const [measuredLowPower, setMeasuredLowPower] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const isMobileNav = useMediaQuery('(max-width: 640px)')
   const ref = useRef()
   ref.current = data
@@ -422,6 +423,23 @@ export default function App() {
   const onMeasuredLowPower = useCallback(() => setMeasuredLowPower(true), [])
 
   useEffect(() => {
+    if (!settingsOpen) return undefined
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSettingsOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [settingsOpen])
+
+  useEffect(() => {
     const base = 'Attendance Tracker'
     if (!user) document.title = `${base} — Smart Class Schedule & Target Planner`
     else if (showSetup) document.title = `Academic Setup · ${base}`
@@ -578,6 +596,58 @@ export default function App() {
     </button>
   ))
 
+  const seasonControls = (
+    <div className="seg season-seg" role="group" aria-label="Season theme">
+      {['auto', ...SEASONS].map((s) => (
+        <button
+          key={s}
+          type="button"
+          className={prefSeason === s ? 'on' : ''}
+          onClick={() => setSeason(s)}
+          title={SEASON_META[s].label}
+        >
+          <span className="s-ico" aria-hidden="true">{SEASON_META[s].icon}</span>
+          <span className="s-lbl">{SEASON_META[s].label}</span>
+        </button>
+      ))}
+    </div>
+  )
+
+  const effectsControls = (
+    <div className="seg effects-seg" role="group" aria-label="Visual effects">
+      <span className="seg-lbl">Effects</span>
+      {[['full', 'Full'], ['lite', 'Lite'], ['off', 'Off']].map(([mode, label]) => (
+        <button
+          key={mode}
+          type="button"
+          className={effectsMode === mode ? 'on' : ''}
+          onClick={() => setEffects(mode)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+
+  const syncPill = (
+    <span
+      className={`sync-pill sync-${syncState}`}
+      role={syncState === 'error' ? 'alert' : 'status'}
+      title={syncError || undefined}
+    >
+      {syncState === 'saving'
+        ? 'Saving…'
+        : syncState === 'offline'
+          ? 'Offline'
+          : syncState === 'error'
+            ? 'Save failed'
+            : '✓ Saved'}
+      {syncState === 'error' && (
+        <button type="button" className="ghost sync-retry" onClick={() => void commitSave()}>Retry</button>
+      )}
+    </span>
+  )
+
   return (
     <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
       {effectsMode !== 'off' && (
@@ -595,63 +665,39 @@ export default function App() {
             </div>
           </div>
 
-          <div className="top-controls">
-            {year && (
-              <select className="year-sel" aria-label="Academic year" value={year.id} onChange={(e) => patch((d) => { d.activeId = e.target.value; return d })}>
-                {data.years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
-              </select>
-            )}
-            <div className="seg season-seg" role="group" aria-label="Season theme">
-              {['auto', ...SEASONS].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={prefSeason === s ? 'on' : ''}
-                  onClick={() => setSeason(s)}
-                  title={SEASON_META[s].label}
-                >
-                  <span className="s-ico" aria-hidden="true">{SEASON_META[s].icon}</span>
-                  <span className="s-lbl">{SEASON_META[s].label}</span>
-                </button>
-              ))}
+          {isMobileNav ? (
+            <div className="top-mobile-actions">
+              {syncPill}
+              <button
+                type="button"
+                className="ghost settings-btn"
+                aria-expanded={settingsOpen}
+                aria-haspopup="dialog"
+                aria-label="Settings menu"
+                onClick={() => setSettingsOpen(true)}
+              >
+                ⚙
+              </button>
             </div>
-            <button type="button" className="ghost tone-btn" onClick={cycleTone} title="Switch light / dark surface">
-              {effectiveTone === 'light' ? '☀' : '☾'} {TONE_LABEL[prefTone]}
-            </button>
-            <div className="seg effects-seg" role="group" aria-label="Visual effects">
-              <span className="seg-lbl">Effects</span>
-              {[['full', 'Full'], ['lite', 'Lite'], ['off', 'Off']].map(([mode, label]) => (
-                <button
-                  key={mode}
-                  type="button"
-                  className={effectsMode === mode ? 'on' : ''}
-                  onClick={() => setEffects(mode)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {'Notification' in window && Notification.permission !== 'granted' && (
-              <button type="button" className="ghost" onClick={askPerm}>Reminders</button>
-            )}
-            <span
-              className={`sync-pill sync-${syncState}`}
-              role={syncState === 'error' ? 'alert' : 'status'}
-              title={syncError || undefined}
-            >
-              {syncState === 'saving'
-                ? 'Saving…'
-                : syncState === 'offline'
-                  ? 'Offline · local'
-                  : syncState === 'error'
-                    ? 'Save failed'
-                    : '✓ Saved'}
-              {syncState === 'error' && (
-                <button type="button" className="ghost sync-retry" onClick={() => void commitSave()}>Retry</button>
+          ) : (
+            <div className="top-controls">
+              {year && (
+                <select className="year-sel" aria-label="Academic year" value={year.id} onChange={(e) => patch((d) => { d.activeId = e.target.value; return d })}>
+                  {data.years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
+                </select>
               )}
-            </span>
-            <button type="button" className="ghost" onClick={handleSignOut}>Sign out</button>
-          </div>
+              {seasonControls}
+              <button type="button" className="ghost tone-btn" onClick={cycleTone} title="Switch light / dark surface">
+                {effectiveTone === 'light' ? '☀' : '☾'} {TONE_LABEL[prefTone]}
+              </button>
+              {effectsControls}
+              {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
+                <button type="button" className="ghost" onClick={askPerm}>Reminders</button>
+              )}
+              {syncPill}
+              <button type="button" className="ghost" onClick={handleSignOut}>Sign out</button>
+            </div>
+          )}
         </header>
 
         <main className="page-enter" key={showSetup ? 'setup' : tab}>
@@ -740,6 +786,48 @@ export default function App() {
         <nav className="tab-pills tab-pills-mobile" aria-label="Workspace sections">
           {tabButtons}
         </nav>,
+        appEl
+      )}
+
+      {isMobileNav && settingsOpen && appEl && createPortal(
+        <>
+          <div className="sheet-backdrop settings-backdrop" onClick={() => setSettingsOpen(false)} aria-hidden="true" />
+          <div className="card settings-menu" role="dialog" aria-modal="true" aria-label="Settings">
+            <div className="sheet-handle" aria-hidden="true" />
+            <div className="settings-head">
+              <h3>Settings</h3>
+              <button type="button" className="ghost" onClick={() => setSettingsOpen(false)}>Done</button>
+            </div>
+            {year && (
+              <label className="settings-row">
+                <span>Academic year</span>
+                <select className="year-sel" aria-label="Academic year" value={year.id} onChange={(e) => patch((d) => { d.activeId = e.target.value; return d })}>
+                  {data.years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
+                </select>
+              </label>
+            )}
+            <div className="settings-row">
+              <span>Season</span>
+              {seasonControls}
+            </div>
+            <div className="settings-row">
+              <span>Surface theme</span>
+              <button type="button" className="ghost tone-btn" onClick={cycleTone}>
+                {effectiveTone === 'light' ? '☀' : '☾'} {TONE_LABEL[prefTone]}
+              </button>
+            </div>
+            <div className="settings-row">
+              <span>Visual effects</span>
+              {effectsControls}
+            </div>
+            <div className="settings-actions">
+              {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
+                <button type="button" className="ghost" onClick={askPerm}>Enable reminders</button>
+              )}
+              <button type="button" className="big alt" onClick={() => { setSettingsOpen(false); void handleSignOut() }}>Sign out</button>
+            </div>
+          </div>
+        </>,
         appEl
       )}
 
@@ -1625,15 +1713,21 @@ function Reports({ y, season, tone, notify }) {
               const target = subjectTarget(y, r)
               return (
                 <tr key={r.id}>
-                  <td><i style={{ background: subjectColor(r, idx, season, tone) }} />{r.name}</td>
-                  <td className="mono mut">{target}%</td>
-                  <td className="mono">{r.cond}</td>
-                  <td className="mono">{r.att}</td>
-                  <td className="mono" style={{ color: p == null ? 'var(--mut)' : p < target ? 'var(--bad)' : 'var(--good)' }}>{pct(p)}</td>
+                  <td data-label="Subject"><i style={{ background: subjectColor(r, idx, season, tone) }} />{r.name}</td>
+                  <td data-label="Min %" className="mono mut">{target}%</td>
+                  <td data-label="Held" className="mono">{r.cond}</td>
+                  <td data-label="Attended" className="mono">{r.att}</td>
+                  <td data-label="Percent" className="mono" style={{ color: p == null ? 'var(--mut)' : p < target ? 'var(--bad)' : 'var(--good)' }}>{pct(p)}</td>
                 </tr>
               )
             })}
-            <tr className="tot"><td>Overall</td><td className="mono">{y.target || 75}%</td><td className="mono">{c}</td><td className="mono">{a}</td><td className="mono">{pct(overallPct)}</td></tr>
+            <tr className="tot">
+              <td data-label="Subject">Overall</td>
+              <td data-label="Min %" className="mono">{y.target || 75}%</td>
+              <td data-label="Held" className="mono">{c}</td>
+              <td data-label="Attended" className="mono">{a}</td>
+              <td data-label="Percent" className="mono">{pct(overallPct)}</td>
+            </tr>
           </tbody>
         </table>
       </div>

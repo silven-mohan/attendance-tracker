@@ -710,10 +710,86 @@ i {
   line-height: 1;
 }
 
+.seg-lbl {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
 .tone-btn {
   padding: 8px 12px;
   font-size: 13px;
   white-space: nowrap;
+}
+
+.top-mobile-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.settings-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.settings-menu {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 22;
+  margin: 0;
+  max-height: 86dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 24px 24px 0 0;
+  padding: 16px 16px calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.settings-menu .sheet-handle {
+  display: block;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.settings-row .tone-btn,
+.settings-row .year-sel {
+  width: 100%;
+  justify-content: center;
+}
+
+.settings-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
 }
 
 /* ---------- Tabs ---------- */
@@ -1987,7 +2063,8 @@ i {
 }
 
 .extra-row select {
-  max-width: 300px;
+  max-width: 100%;
+  width: min(300px, 100%);
 }
 
 .acts {
@@ -2000,6 +2077,7 @@ i {
 
 .acts input, .acts select {
   width: auto;
+  max-width: 100%;
   flex: 1 1 180px;
 }
 
@@ -2520,6 +2598,7 @@ i {
   .tabs,
   .tab-pills,
   .sheet-backdrop,
+  .settings-menu,
   .day.is-sheet-open,
   .toasts,
   .rep-head .acts,
@@ -2679,7 +2758,7 @@ i {
   }
 
   .facts {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     text-align: left;
   }
 
@@ -2731,18 +2810,46 @@ i {
     min-height: 44px;
   }
 
-  .icon-btn,
-  .step button {
-    min-width: 44px;
+  input,
+  select,
+  textarea,
+  .dur-sel,
+  .sub-sel,
+  .min-inline input {
+    font-size: 16px;
   }
 
-  .rm-btn {
-    min-width: 36px;
-    min-height: 36px;
+  .icon-btn,
+  .step button,
+  .rm-btn,
+  .dur-pill button {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .sync-retry,
+  .today-btn,
+  .sim-reset,
+  .unmarked-warn button,
+  .toast button {
+    min-height: 44px;
+    padding-inline: 12px;
   }
 
   .top {
-    padding: 12px;
+    padding: 10px 12px;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand h1 {
+    font-size: clamp(18px, 5vw, 21px);
   }
 
   .top-controls {
@@ -2754,16 +2861,7 @@ i {
     flex: 1 1 100%;
   }
 
-  .seg-lbl {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 6px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--mut);
-}
-
-.season-seg {
+  .season-seg {
     flex: 1 1 100%;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2775,6 +2873,83 @@ i {
     padding: 6px 4px;
     font-size: 11.5px;
     min-width: 0;
+  }
+
+  .effects-seg {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  }
+
+  .effects-seg button {
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .chip {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .chip-name {
+    max-width: 100%;
+  }
+
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .rep table,
+  .rep tbody,
+  .rep tr,
+  .rep td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rep thead {
+    display: none;
+  }
+
+  .rep tr {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--input-bg);
+    margin-bottom: 10px;
+  }
+
+  .rep tr.tot {
+    border-color: var(--acc);
+  }
+
+  .rep td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+    border-bottom: 0;
+  }
+
+  .rep td::before {
+    content: attr(data-label);
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .rep td:first-child {
+    justify-content: flex-start;
+    font-size: 15px;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rep td:first-child::before {
+    display: none;
   }
 
   .tabs {
@@ -2833,7 +3008,8 @@ i {
   }
 
   .sticky {
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    position: static;
+    margin-top: 16px;
     flex-direction: column;
     align-items: stretch;
     text-align: center;
@@ -2847,6 +3023,34 @@ i {
     left: 12px;
     right: 12px;
     max-width: none;
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .rm-btn,
+  .dur-pill button,
+  .icon-btn,
+  .step button {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  input,
+  select,
+  textarea,
+  .dur-sel,
+  .sub-sel,
+  .min-inline input {
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 620px) {
+  .sticky {
+    position: static;
+    margin-top: 14px;
   }
 }
 
