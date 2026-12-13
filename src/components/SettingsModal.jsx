@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { sendPasswordResetEmail } from 'firebase/auth'
 import { auth } from '../services/firebase'
+import { formatAuthError, sendWithOptionalRedirect } from '../services/authHelpers'
 import { deleteAccountCompletely } from '../services/persistence'
 import { iso, validateBackupPayload } from '../domain/calc'
 import { TONE_LABEL } from '../constants'
@@ -43,6 +44,7 @@ export default function SettingsModal({
   const [deletePassword, setDeletePassword] = useState('')
   const [deletingAcct, setDeletingAcct] = useState(false)
   const [confirmDeleteYearId, setConfirmDeleteYearId] = useState(null)
+  const [resetBusy, setResetBusy] = useState(false)
 
   const exportBackup = () => {
     setErr('')
@@ -87,11 +89,21 @@ export default function SettingsModal({
       setErr('No email address found on this account.')
       return
     }
+    if (!hasPasswordProvider) {
+      setErr('Password reset applies to email/password accounts. This account signs in with Google.')
+      return
+    }
+    setResetBusy(true)
     try {
-      await sendPasswordResetEmail(auth, user.email)
-      setMsg(`Password reset email sent to ${user.email}.`)
+      auth.useDeviceLanguage?.()
+      await sendWithOptionalRedirect((settings) =>
+        settings ? sendPasswordResetEmail(auth, user.email, settings) : sendPasswordResetEmail(auth, user.email)
+      )
+      setMsg(`Password reset email sent to ${user.email}. Check your inbox and spam/junk folder.`)
     } catch (ex) {
-      setErr(ex?.code?.replace('auth/', '').replace(/-/g, ' ') || 'Could not send reset email.')
+      setErr(formatAuthError(ex, 'Could not send reset email.'))
+    } finally {
+      setResetBusy(false)
     }
   }
 
@@ -318,9 +330,17 @@ export default function SettingsModal({
                 onChange={importBackup}
               />
             </label>
-            <button type="button" className="ghost" onClick={handlePasswordReset}>
-              Send password reset
-            </button>
+            {hasPasswordProvider ? (
+              <button type="button" className="ghost" disabled={resetBusy} onClick={handlePasswordReset}>
+                {resetBusy ? 'Sending…' : 'Send password reset'}
+              </button>
+            ) : (
+              hasGoogleProvider && (
+                <p className="mut small-note" style={{ width: '100%' }}>
+                  Signed in with Google — password management is handled by your Google account.
+                </p>
+              )
+            )}
           </div>
         </div>
       )}

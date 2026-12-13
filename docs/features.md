@@ -8,7 +8,7 @@ This guide explains every feature in **Attendance Tracker** in plain, simple Eng
 
 ![Landing and sign-in screen](screenshots/landing-desktop.png)
 
-- **Sign in with Google or Email/Password**: Create an account or sign in using Google or your email and password. If you forget your password, click **Forgot password?** after typing your email to receive a reset link.
+- **Sign in with Google or Email/Password**: Create an account or sign in using Google or your email and password. New email/password accounts automatically receive a verification link and must confirm their email before opening the workspace. If you forget your password for an email/password account, type your email and click **Forgot password?** to receive a reset link (check Spam/Junk too).
 - **In-App Browser Warning**: If you open the app inside Instagram, WhatsApp, or another social app's built-in browser, the app warns you to open it in Chrome or Safari so Google sign-in popups work properly.
 - **Explore Sample Workspace (Demo Mode)**: Click **Explore B.Tech CSE Sample Workspace →** on the login page (or inside **Settings**) to try out every screen with 7 realistic college subjects, labs, holidays, and attendance history—without creating an account or touching your real data. You can reset the sample data or exit Demo Mode anytime.
 - **Open Shared Timetables (`/s/<shareId>`)**: Opening a classmate's share link shows their subjects, minimum targets, weekly timetable, and holidays right away. Sign in and click **Customize & import year** to copy their structure into your own account and edit anything before saving.
@@ -166,7 +166,7 @@ Open **⚙ Settings** from the top bar:
 - **Backup & Account**:
   - **Download JSON backup**: Export all years, active selection, and preferences as a `.json` file.
   - **Restore JSON backup**: Import and validate a previously exported `.json` backup.
-  - **Send password reset**: Email yourself a password-reset link.
+  - **Send password reset**: Email yourself a password-reset link (shown for email/password accounts; Google Sign-In accounts manage passwords via Google).
   - **Sign out** or **Delete account**: Account deletion requires fresh authentication (password or Google popup), deletes all your shared links, deletes your Firestore `users/{uid}` document, and deletes your Firebase Auth account.
 
 ---

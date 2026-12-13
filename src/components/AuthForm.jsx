@@ -3,11 +3,13 @@
 import { useState } from 'react'
 import {
   createUserWithEmailAndPassword,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
 } from 'firebase/auth'
 import { auth, google } from '../services/firebase'
+import { formatAuthError, sendWithOptionalRedirect } from '../services/authHelpers'
 import { InAppBrowserWarning } from './InAppBrowserWarning'
 
 export function AuthForm({ mode, setMode, pendingShareId }) {
@@ -15,6 +17,7 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState('')
   const [info, setInfo] = useState('')
+  const [busy, setBusy] = useState(false)
 
   const rememberShare = () => {
     if (!pendingShareId) return
@@ -23,42 +26,91 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
     } catch {}
   }
 
-  const run = (fn) => {
+  const run = async (fn, fallback) => {
     setErr('')
     setInfo('')
     rememberShare()
-    fn().catch((e) => setErr(e.code?.replace('auth/', '').replace(/-/g, ' ') || 'Something went wrong'))
+    setBusy(true)
+    try {
+      await fn()
+    } catch (e) {
+      setErr(formatAuthError(e, fallback))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const cleanEmail = email.trim()
+    if (!cleanEmail) {
+      setErr('Please enter your email address.')
+      return
+    }
+    if (!pw) {
+      setErr('Please enter your password.')
+      return
+    }
+    if (mode === 'up' && pw.length < 6) {
+      setErr('Password must be at least 6 characters.')
+      return
+    }
+    void run(async () => {
+      auth.useDeviceLanguage?.()
+      if (mode === 'in') {
+        await signInWithEmailAndPassword(auth, cleanEmail, pw)
+        return
+      }
+      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, pw)
+      try {
+        await sendWithOptionalRedirect((settings) =>
+          settings ? sendEmailVerification(cred.user, settings) : sendEmailVerification(cred.user)
+        )
+      } catch {
+        // User lands on VerifyEmail screen immediately and can tap Resend if initial send hits rate limits
+      }
+    })
   }
 
   const handleReset = () => {
     setErr('')
     setInfo('')
-    if (!email.trim()) {
+    const cleanEmail = email.trim()
+    if (!cleanEmail) {
       setErr('Enter your email above first, then tap Forgot password.')
       return
     }
-    sendPasswordResetEmail(auth, email.trim())
-      .then(() => setInfo('Password reset email sent. Check your inbox.'))
-      .catch((e) => setErr(e.code?.replace('auth/', '').replace(/-/g, ' ') || 'Could not send reset email.'))
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErr('Please enter a valid email address.')
+      return
+    }
+    void run(async () => {
+      auth.useDeviceLanguage?.()
+      await sendWithOptionalRedirect((settings) =>
+        settings ? sendPasswordResetEmail(auth, cleanEmail, settings) : sendPasswordResetEmail(auth, cleanEmail)
+      )
+      setInfo(
+        `If an email/password account exists for ${cleanEmail}, a password reset link has been sent. Check your inbox and spam/junk folder.`
+      )
+    }, 'Could not send reset email.')
   }
 
   return (
     <>
       <InAppBrowserWarning />
-      <button type="button" className="big" onClick={() => run(() => signInWithPopup(auth, google))}>
+      <button
+        type="button"
+        className="big"
+        disabled={busy}
+        onClick={() => void run(() => signInWithPopup(auth, google))}
+      >
         Continue with Google
       </button>
       <div className="divider">
         <span>or with email</span>
       </div>
 
-      <form
-        className="auth-email-form"
-        onSubmit={(e) => {
-          e.preventDefault()
-          run(() => (mode === 'in' ? signInWithEmailAndPassword : createUserWithEmailAndPassword)(auth, email, pw))
-        }}
-      >
+      <form className="auth-email-form" onSubmit={handleSubmit}>
         <label htmlFor="auth-email">
           Email
           <input
@@ -94,19 +146,20 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
           </p>
         )}
 
-        <button type="submit" className="big alt full-btn">
-          {mode === 'in' ? 'Sign in' : 'Create account'}
+        <button type="submit" className="big alt full-btn" disabled={busy}>
+          {busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : 'Create account'}
         </button>
       </form>
       <div className="auth-secondary-links">
         {mode === 'in' && (
-          <button type="button" className="auth-link-btn" onClick={handleReset}>
+          <button type="button" className="auth-link-btn" disabled={busy} onClick={handleReset}>
             Forgot password?
           </button>
         )}
         <button
           type="button"
           className="auth-link-btn"
+          disabled={busy}
           onClick={() => {
             setErr('')
             setInfo('')

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { mergeUserData } from '../domain/calc'
+import { requiresEmailVerification } from '../services/authHelpers'
 import { auth } from '../services/firebase'
 import { load, save, subscribeUser } from '../services/persistence'
 
@@ -10,6 +11,7 @@ const EMPTY_DOC = { years: [], activeId: null, prefs: { season: 'auto', tone: 'a
 
 export function useUserSync() {
   const [user, setUser] = useState(undefined)
+  const [emailVerified, setEmailVerified] = useState(false)
   const [data, setData] = useState(null)
   const [loadState, setLoadState] = useState('loading')
   const [loadError, setLoadError] = useState('')
@@ -132,10 +134,19 @@ export function useUserSync() {
         }
         dirtyRef.current = false
         setUser(u)
+        setEmailVerified(Boolean(u?.emailVerified))
         if (!u) {
           baseRef.current = null
           setData(null)
           setLoadState('ready')
+          setLoadError('')
+          setSyncError('')
+          return
+        }
+        if (requiresEmailVerification(u)) {
+          baseRef.current = null
+          setData(null)
+          setLoadState('unverified')
           setLoadError('')
           setSyncError('')
           return
@@ -239,8 +250,22 @@ export function useUserSync() {
     }
   }, [])
 
+  const refreshAuthUser = useCallback(async () => {
+    const current = auth.currentUser
+    if (!current) return false
+    await current.reload()
+    const verified = Boolean(current.emailVerified)
+    setEmailVerified(verified)
+    setUser(current)
+    if (verified && !requiresEmailVerification(current) && dataRef.current === null) {
+      await loadUserDoc(current.uid)
+    }
+    return verified
+  }, [loadUserDoc])
+
   return {
     user,
+    emailVerified,
     data,
     dataRef,
     loadState,
@@ -248,6 +273,7 @@ export function useUserSync() {
     syncState,
     syncError,
     loadUserDoc,
+    refreshAuthUser,
     commitSave,
     patch,
     handleSignOut,

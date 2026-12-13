@@ -4,6 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { signOut } from 'firebase/auth'
 import { auth } from './services/firebase'
+import { requiresEmailVerification } from './services/authHelpers'
 import { iso, migrateRecordsBeforeScheduleEdit, snapshotRecord } from './domain/calc'
 import { buildSampleWorkspace } from './domain/sampleData'
 import { useMediaQuery } from './hooks/useMediaQuery'
@@ -31,10 +32,12 @@ const Setup = lazy(() => import('./screens/Setup'))
 const NotificationCenter = lazy(() => import('./components/NotificationCenter'))
 const ShareModal = lazy(() => import('./components/ShareModal'))
 const SettingsModal = lazy(() => import('./components/SettingsModal'))
+const VerifyEmail = lazy(() => import('./components/VerifyEmail'))
 
 function AppInner() {
   const {
     user,
+    emailVerified,
     data: userData,
     dataRef: userDataRef,
     loadState,
@@ -42,6 +45,7 @@ function AppInner() {
     syncState,
     syncError,
     loadUserDoc,
+    refreshAuthUser,
     commitSave,
     patch: userPatch,
     handleSignOut,
@@ -219,6 +223,23 @@ function AppInner() {
         <Season {...sceneProps} />
       </Suspense>
     )
+
+  const unverifiedEmailUser = Boolean(!demoMode && user && !emailVerified && requiresEmailVerification(user))
+  if (unverifiedEmailUser) {
+    return (
+      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
+        {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
+        <Suspense fallback={<SkeletonLoader />}>
+          <VerifyEmail user={user} onRefresh={refreshAuthUser} onSignOut={handleSignOut} onStartDemo={toggleDemoMode} />
+        </Suspense>
+        {sceneReady && effectsMode !== 'off' && (
+          <Suspense fallback={null}>
+            <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
+          </Suspense>
+        )}
+      </div>
+    )
+  }
 
   if (shareRoute && user !== undefined && !demoMode) {
     return (
