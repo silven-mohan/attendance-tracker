@@ -52,9 +52,11 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
         <span>or with email</span>
       </div>
 
-      <label>
+      <label htmlFor="auth-email">
         Email
         <input
+          id="auth-email"
+          name="email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -62,9 +64,11 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
           placeholder="you@university.edu"
         />
       </label>
-      <label>
+      <label htmlFor="auth-password">
         Password
         <input
+          id="auth-password"
+          name="password"
           type="password"
           value={pw}
           onChange={(e) => setPw(e.target.value)}

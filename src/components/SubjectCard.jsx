@@ -71,7 +71,7 @@ const SubjectCard = memo(function SubjectCard({
           </span>
         </div>
 
-        <AttBar pct={activePct ?? 0} target={s.target} color={color} size="md" delay={idx * 35} />
+        <AttBar pct={activePct ?? 0} target={s.target} color={color} size="md" delay={idx * 35} subjectName={s.name} />
         <Sparkline pts={spark} target={s.target} color={color} />
 
         <div className="sub-meta">

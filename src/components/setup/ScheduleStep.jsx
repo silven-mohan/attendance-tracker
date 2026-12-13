@@ -107,6 +107,8 @@ export function ScheduleStep({ f, season, tone, set }) {
 
               <div className="sched-add">
                 <select
+                  id={`sched-dur-${d}`}
+                  name={`schedDur_${d}`}
                   className="dur-sel"
                   aria-label={`Class duration for ${fullName}`}
                   value={selectedDur}
@@ -120,6 +122,8 @@ export function ScheduleStep({ f, season, tone, set }) {
                   ))}
                 </select>
                 <select
+                  id={`sched-add-${d}`}
+                  name={`schedAdd_${d}`}
                   className="sub-sel"
                   value=""
                   aria-label={`Add class on ${fullName}`}

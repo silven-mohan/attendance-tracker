@@ -110,12 +110,16 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
               <i style={{ background: subjectColor(s, idx, season, tone) }} />
               <div className="subject-row-title">{s.name}</div>
               <input
+                id={`sub-code-${s.id}`}
+                name={`subCode_${s.id}`}
                 aria-label={`Course code for ${s.name}`}
                 value={s.code || ''}
                 placeholder="Code"
                 onChange={(e) => updateSubjectField(s.id, 'code', e.target.value.toUpperCase())}
               />
               <select
+                id={`sub-type-${s.id}`}
+                name={`subType_${s.id}`}
                 aria-label={`Type for ${s.name}`}
                 value={s.type || 'Theory'}
                 onChange={(e) => updateSubjectField(s.id, 'type', e.target.value)}
@@ -123,9 +127,11 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
                 <option value="Theory">Theory</option>
                 <option value="Laboratory">Laboratory</option>
               </select>
-              <label className="min-inline">
+              <label className="min-inline" htmlFor={`sub-min-${s.id}`}>
                 <span>Min</span>
                 <input
+                  id={`sub-min-${s.id}`}
+                  name={`subMin_${s.id}`}
                   type="number"
                   min="1"
                   max="100"
@@ -136,9 +142,11 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
                 />
                 <span>%</span>
               </label>
-              <label className="min-inline" title="Prior attended / held classes if joining mid-term">
+              <label className="min-inline" htmlFor={`sub-prior-att-${s.id}`} title="Prior attended / held classes if joining mid-term">
                 <span>Prior</span>
                 <input
+                  id={`sub-prior-att-${s.id}`}
+                  name={`subPriorAtt_${s.id}`}
                   type="number"
                   min="0"
                   max="999"
@@ -149,6 +157,8 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
                 />
                 <span>/</span>
                 <input
+                  id={`sub-prior-held-${s.id}`}
+                  name={`subPriorHeld_${s.id}`}
                   type="number"
                   min="0"
                   max="999"
@@ -173,22 +183,36 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
 
       <div className="subject-add-acts">
         <input
+          id="new-sub-name"
+          name="newSubName"
+          aria-label="New subject name"
           value={sub}
           onChange={(e) => setSub(e.target.value)}
           placeholder="Subject name (e.g. Database Management Systems)"
           onKeyDown={(e) => e.key === 'Enter' && addSubject()}
         />
         <input
+          id="new-sub-code"
+          name="newSubCode"
+          aria-label="New subject code"
           value={subCode}
           onChange={(e) => setSubCode(e.target.value)}
           placeholder="Code (e.g. CS401)"
           onKeyDown={(e) => e.key === 'Enter' && addSubject()}
         />
-        <select aria-label="New subject type" value={subType} onChange={(e) => setSubType(e.target.value)}>
+        <select
+          id="new-sub-type"
+          name="newSubType"
+          aria-label="New subject type"
+          value={subType}
+          onChange={(e) => setSubType(e.target.value)}
+        >
           <option value="Theory">Theory</option>
           <option value="Laboratory">Laboratory</option>
         </select>
         <input
+          id="new-sub-min"
+          name="newSubMin"
           type="number"
           min="1"
           max="100"

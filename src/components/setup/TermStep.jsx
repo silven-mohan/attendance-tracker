@@ -15,13 +15,21 @@ export function TermStep({ f, y, initialDraft, validTarget, set, onArchiveToggle
         </div>
       </div>
       <div className="f2">
-        <label>
+        <label htmlFor="term-name">
           Name
-          <input value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="2026–27, Semester 3" />
+          <input
+            id="term-name"
+            name="termName"
+            value={f.name}
+            onChange={(e) => set('name', e.target.value)}
+            placeholder="2026–27, Semester 3"
+          />
         </label>
-        <label>
+        <label htmlFor="term-target">
           Default target %
           <input
+            id="term-target"
+            name="termTarget"
             type="number"
             min="1"
             max="100"
@@ -29,13 +37,19 @@ export function TermStep({ f, y, initialDraft, validTarget, set, onArchiveToggle
             onChange={(e) => set('target', e.target.value === '' ? '' : Number(e.target.value))}
           />
         </label>
-        <label>
+        <label htmlFor="term-start">
           Starts
-          <input type="date" value={f.start} onChange={(e) => set('start', e.target.value)} />
+          <input
+            id="term-start"
+            name="termStart"
+            type="date"
+            value={f.start}
+            onChange={(e) => set('start', e.target.value)}
+          />
         </label>
-        <label>
+        <label htmlFor="term-end">
           Ends
-          <input type="date" value={f.end} onChange={(e) => set('end', e.target.value)} />
+          <input id="term-end" name="termEnd" type="date" value={f.end} onChange={(e) => set('end', e.target.value)} />
         </label>
       </div>
       {!validTarget && (

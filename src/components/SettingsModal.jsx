@@ -127,9 +127,11 @@ export default function SettingsModal({
   return (
     <Dialog label="Settings and account" title="Settings & Account" onClose={onClose} className="settings-menu">
       {isMobileNav && year && !demoMode && (
-        <label className="settings-row">
+        <label className="settings-row" htmlFor="settings-year-select">
           <span>Academic year</span>
           <select
+            id="settings-year-select"
+            name="settingsAcademicYear"
             className="year-sel"
             aria-label="Academic year"
             value={year.id}
@@ -164,7 +166,7 @@ export default function SettingsModal({
       )}
 
       <div className="settings-section">
-        <h4>Appearance &amp; Season</h4>
+        <h3>Appearance &amp; Season</h3>
         <div className="settings-inline-row">
           <span>Surface theme</span>
           <button type="button" className="ghost tone-btn" onClick={cycleTone}>
@@ -182,15 +184,23 @@ export default function SettingsModal({
       </div>
 
       <div className="settings-section">
-        <h4>Notifications &amp; Reminders</h4>
-        <label className="settings-check">
-          <input type="checkbox" checked={muteCelebrations} onChange={onToggleMute} />
+        <h3>Notifications &amp; Reminders</h3>
+        <label className="settings-check" htmlFor="settings-mute-celebrations">
+          <input
+            id="settings-mute-celebrations"
+            name="settingsMuteCelebrations"
+            type="checkbox"
+            checked={muteCelebrations}
+            onChange={onToggleMute}
+          />
           <span>Mute celebrations &amp; confetti</span>
         </label>
         <div className="settings-inline-row">
-          <label className="inline-hour">
+          <label className="inline-hour" htmlFor="settings-reminder-hour">
             <span>Daily reminder hour</span>
             <select
+              id="settings-reminder-hour"
+              name="reminderHour"
               aria-label="Daily reminder hour"
               value={reminderHour}
               onChange={(e) => onSetReminderHour(Number(e.target.value))}
@@ -212,7 +222,7 @@ export default function SettingsModal({
 
       {!demoMode && data.years.length > 0 && (
         <div className="settings-section">
-          <h4>Manage academic years</h4>
+          <h3>Manage academic years</h3>
           <div className="year-mgr-list">
             {data.years.map((y) => (
               <div key={y.id} className="year-mgr-row">
@@ -258,14 +268,20 @@ export default function SettingsModal({
 
       {!demoMode && (
         <div className="settings-section">
-          <h4>Backup &amp; Account</h4>
+          <h3>Backup &amp; Account</h3>
           <div className="acts" style={{ marginTop: 0 }}>
             <button type="button" className="ghost" onClick={exportBackup}>
               Download JSON backup
             </button>
-            <label className="ghost file-btn">
+            <label className="ghost file-btn" htmlFor="settings-restore-json">
               <span>Restore JSON backup</span>
-              <input type="file" accept="application/json,.json" onChange={importBackup} />
+              <input
+                id="settings-restore-json"
+                name="restoreJsonFile"
+                type="file"
+                accept="application/json,.json"
+                onChange={importBackup}
+              />
             </label>
             <button type="button" className="ghost" onClick={handlePasswordReset}>
               Send password reset
@@ -316,9 +332,11 @@ export default function SettingsModal({
                 This permanently deletes your account, attendance records, and all shared timetable links.
               </p>
               {hasPasswordProvider && !hasGoogleProvider && (
-                <label style={{ marginTop: 4 }}>
+                <label htmlFor="settings-delete-password" style={{ marginTop: 4 }}>
                   Current password
                   <input
+                    id="settings-delete-password"
+                    name="deleteConfirmPassword"
                     type="password"
                     autoComplete="current-password"
                     value={deletePassword}

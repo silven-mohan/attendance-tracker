@@ -58,7 +58,13 @@ export default function Reports({ y, season, tone, notify, goLog }) {
       <div className="card rep">
         <div className="rep-head">
           <div className="rep-actions">
-            <select aria-label="Report period" value={scope} onChange={(e) => setScope(e.target.value)}>
+            <select
+              id="report-period-select"
+              name="reportPeriod"
+              aria-label="Report period"
+              value={scope}
+              onChange={(e) => setScope(e.target.value)}
+            >
               <option value="all">All Term ({y.name})</option>
               {months.map((m) => (
                 <option key={m} value={m}>
@@ -159,7 +165,7 @@ export default function Reports({ y, season, tone, notify, goLog }) {
                       {r.att}
                     </td>
                     <td data-label="Progress" className="rep-progress-cell">
-                      <AttBar pct={p ?? 0} target={target} color={col} size="sm" delay={idx * 25} />
+                      <AttBar pct={p ?? 0} target={target} color={col} size="sm" delay={idx * 25} subjectName={r.name} />
                     </td>
                     <td
                       data-label="Percent"
@@ -184,7 +190,13 @@ export default function Reports({ y, season, tone, notify, goLog }) {
                   {a}
                 </td>
                 <td data-label="Progress" className="rep-progress-cell">
-                  <AttBar pct={overallPct ?? 0} target={y.target || 75} color="var(--acc)" size="sm" />
+                  <AttBar
+                    pct={overallPct ?? 0}
+                    target={y.target || 75}
+                    color="var(--acc)"
+                    size="sm"
+                    subjectName={`Overall (${scopeLabel})`}
+                  />
                 </td>
                 <td data-label="Percent" className="mono">
                   {pct(overallPct)}

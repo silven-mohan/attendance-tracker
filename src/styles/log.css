@@ -304,12 +304,15 @@
 
 .quick-mark-btns {
   display: inline-flex;
-  gap: 4px;
+  gap: 8px;
 }
 
 .quick-mark-btns button {
-  padding: 5px 9px;
-  font-size: 12px;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  font-size: 12.5px;
+  white-space: nowrap;
 }
 
 .quick-mark-btns button.is-present {

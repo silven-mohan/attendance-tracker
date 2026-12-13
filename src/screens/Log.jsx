@@ -177,6 +177,8 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
       {status !== 'holiday' && (
         <div className="extra-row">
           <select
+            id="log-extra-session"
+            name="extraSession"
             value=""
             onChange={(e) =>
               e.target.value && setCond({ ...cond, [e.target.value]: (conducted(eff, date, e.target.value) || 0) + 1 })

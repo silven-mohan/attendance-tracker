@@ -263,11 +263,24 @@
     width: 100%;
     max-height: 88dvh;
     border-radius: 24px 24px 0 0;
-    padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
+    padding: 0;
+    background: var(--surface-modal);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    animation: uiFadeSlideUp var(--dur-modal) var(--ease-out) both;
   }
 
   .modal-dialog .sheet-handle {
     display: block;
+    margin: 0 auto 10px;
+  }
+
+  .modal-header {
+    padding: 10px 16px 10px;
+  }
+
+  .modal-body {
+    padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
   }
 
   .wizard-steps {

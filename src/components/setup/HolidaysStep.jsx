@@ -57,8 +57,17 @@ export function HolidaysStep({ f, set }) {
         </div>
       </div>
       <div className="acts holiday-acts">
-        <input type="date" aria-label="Holiday date" value={hd} onChange={(e) => setHd(e.target.value)} />
         <input
+          id="holiday-date"
+          name="holidayDate"
+          type="date"
+          aria-label="Holiday date"
+          value={hd}
+          onChange={(e) => setHd(e.target.value)}
+        />
+        <input
+          id="holiday-name"
+          name="holidayName"
           value={hn}
           aria-label="Holiday name"
           onChange={(e) => setHn(e.target.value)}
@@ -81,9 +90,9 @@ export function HolidaysStep({ f, set }) {
         <button type="button" className="ghost" disabled={!f.start || !f.end} onClick={addNational}>
           Add national holidays
         </button>
-        <label className="ghost file-btn">
+        <label className="ghost file-btn" htmlFor="holiday-ics-file">
           <span>Import .ics calendar</span>
-          <input type="file" accept=".ics,text/calendar" onChange={importIcs} />
+          <input id="holiday-ics-file" name="holidayIcsFile" type="file" accept=".ics,text/calendar" onChange={importIcs} />
         </label>
       </div>
       {icsMsg && (

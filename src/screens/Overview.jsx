@@ -265,6 +265,8 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
           </div>
           <div className="leave-controls">
             <input
+              id="leave-date-input"
+              name="leaveDate"
               type="date"
               aria-label="Planned leave date"
               min={today}

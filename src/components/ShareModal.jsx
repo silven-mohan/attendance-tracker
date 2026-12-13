@@ -130,9 +130,15 @@ export default function ShareModal({ user, year, demoMode = false, onExitDemo, o
 
           {activeShare && (
             <div className="share-active-box">
-              <label>
+              <label htmlFor="share-active-url">
                 Share link
-                <input readOnly value={activeUrl} onFocus={(e) => e.target.select()} />
+                <input
+                  id="share-active-url"
+                  name="shareUrl"
+                  readOnly
+                  value={activeUrl}
+                  onFocus={(e) => e.target.select()}
+                />
               </label>
               <div className="acts" style={{ marginTop: 2 }}>
                 <button type="button" onClick={() => copyUrl(activeShare.id)}>
@@ -149,7 +155,7 @@ export default function ShareModal({ user, year, demoMode = false, onExitDemo, o
           )}
 
           <div className="share-list">
-            <h4>Your shared links</h4>
+            <h3>Your shared links</h3>
             {loading ? (
               <p className="mut small-note">Loading your links…</p>
             ) : shares.length === 0 ? (

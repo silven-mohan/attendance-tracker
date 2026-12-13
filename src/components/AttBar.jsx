@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-export function AttBar({ pct = 0, target = 75, color = 'var(--acc)', size = 'md', delay = 0 }) {
+export function AttBar({ pct = 0, target = 75, color = 'var(--acc)', size = 'md', delay = 0, subjectName = '' }) {
   const [mounted, setMounted] = useState(
     () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
   )
@@ -20,16 +20,18 @@ export function AttBar({ pct = 0, target = 75, color = 'var(--acc)', size = 'md'
   const shortfallPct = Math.max(0, tgt - val)
   const scaleBase = mounted ? (basePct / 100).toFixed(4) : '0'
   const scaleSurplus = mounted ? '1' : '0'
+  const ariaLabel = subjectName
+    ? `${subjectName}: ${val.toFixed(1)}% (minimum ${Math.round(tgt)}%)`
+    : `Attendance ${val.toFixed(1)}% (minimum ${Math.round(tgt)}%)`
 
   return (
     <div
       className={`att-bar att-bar-${size}`}
-      role="meter"
-      tabIndex={0}
+      role="progressbar"
       aria-valuenow={Math.round(val)}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={`Attendance ${Math.round(val)}%, target ${Math.round(tgt)}%`}
+      aria-label={ariaLabel}
       style={{ '--sub-c': color, '--stagger': `${delay}ms` }}
     >
       <div className="att-vial">

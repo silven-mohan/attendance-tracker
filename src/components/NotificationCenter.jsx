@@ -27,14 +27,20 @@ export default function NotificationCenter({
 
   return (
     <Dialog label="Notification centre" title="Notification centre" onClose={onClose} className="notif-modal">
-      <label className="settings-check">
-        <input type="checkbox" checked={muteCelebrations} onChange={onToggleMute} />
+      <label className="settings-check" htmlFor="notif-mute-celebrations">
+        <input
+          id="notif-mute-celebrations"
+          name="muteCelebrations"
+          type="checkbox"
+          checked={muteCelebrations}
+          onChange={onToggleMute}
+        />
         <span>Mute celebrations &amp; confetti</span>
       </label>
 
       {(unmarked.length > 0 || recoveryPlans.length > 0) && (
         <div className="notif-insights">
-          <h4>Active suggestions</h4>
+          <h3>Active suggestions</h3>
           {unmarked.length > 0 && (
             <div className="notif-item notif-warn">
               <span className="notif-sev" aria-label="Warning">
@@ -72,7 +78,7 @@ export default function NotificationCenter({
       )}
 
       <div className="notif-head-row">
-        <h4>Recent alerts</h4>
+        <h3>Recent alerts</h3>
         {notifications.length > 0 && (
           <div className="notif-hdr-btns">
             <button type="button" className="ghost" onClick={onMarkAllRead}>
