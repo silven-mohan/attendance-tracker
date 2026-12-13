@@ -312,6 +312,12 @@ export function mergeUserData(base, local, remote) {
   for (const k of new Set([...Object.keys(localPrefs), ...Object.keys(remotePrefs)])) {
     if (k === 'reported') {
       mergedPrefs.reported = { ...(remotePrefs.reported || {}), ...(localPrefs.reported || {}) }
+    } else if (k === 'shownEvents') {
+      const mergedShown = { ...(remotePrefs.shownEvents || {}) }
+      for (const [yid, map] of Object.entries(localPrefs.shownEvents || {})) {
+        mergedShown[yid] = { ...(mergedShown[yid] || {}), ...(map || {}) }
+      }
+      mergedPrefs.shownEvents = mergedShown
     } else if (k === 'lastPrompt') {
       mergedPrefs.lastPrompt = [localPrefs.lastPrompt, remotePrefs.lastPrompt].filter(Boolean).sort().pop()
     } else if (!eqJson(localPrefs[k], basePrefs[k])) {
