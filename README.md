@@ -108,10 +108,10 @@ Attendance Tracker is a responsive academic attendance planner built with React 
 The app tracks **14 automatic events** plus **3 instant UI action toasts** (see the full **[Events & Notifications Guide](docs/events.md)** for exact triggers and keys):
 
 - **On Save (`evaluateSaveEvents`)**: `first_class` (confetti), `target_reached` per subject & overall (confetti), `streak_milestone` at `5 / 10 / 25 / 50` days, `perfect_week`, `below_target`, `recovery_plan` (with expected date), `low_buffer` (`<= 2` spare), `unreachable`, and `backfill_summary` (collapses rapid multi-day backfills without confetti spam).
-- **While App Is Open (`evaluateDailyChecks` + 60s foreground timer)**: `tomorrow_tip` (evening warning before risky classes tomorrow), `unmarked_days` (once daily reminder linking to the earliest unmarked date), **Evening Check-In Prompt** at your chosen reminder hour, and **Monthly Report Ready** at the start of a new month.
+- **While App Is Open or Scheduled Daily via GitHub Actions (`evaluateDailyChecks` + [`scripts/send-notifications.mjs`](scripts/send-notifications.mjs))**: `daily_checkin` ("How was today?"), `tomorrow_tip` (evening warning before risky classes tomorrow), `unmarked_days` (once-daily reminder linking to the earliest unmarked date), `recovery_plan` & `low_buffer` alerts, and `monthly_report` ("Month report is ready").
 - **Instant Action Toasts**: **Saved / Cleared day** (with 1-click **Undo**), **Preview summary alert**, and **Backup restored**.
 
-> **Note:** Reminders and evening prompts only run while the app is open in a browser tab or installed PWA window—closed-app push notifications are not supported.
+> **Background Push:** Enabling push alerts in **Settings** registers your browser/PWA service worker for scheduled daily Web Push notifications at `18:30 IST` (`13:00 UTC`) via GitHub Actions, even when the app is closed. See [Deployment](docs/deployment.md) for VAPID secret setup.
 
 ---
 
@@ -146,6 +146,7 @@ Fill in `.env` from your Firebase Web App ([Firebase setup guide](docs/firebase-
 | `VITE_FIREBASE_MESSAGING_SENDER_ID`  | Yes         | Firebase sender ID                                                             |
 | `VITE_FIREBASE_APP_ID`               | Yes         | Firebase Web App ID                                                            |
 | `VITE_SITE_URL`                      | Recommended | Canonical URL injected into HTML, `robots.txt`, `sitemap.xml`, and share links |
+| `VITE_VAPID_PUBLIC_KEY`              | Optional    | Public VAPID key enabling background Web Push subscriptions                    |
 | `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` | Optional    | Enables Firebase App Check with reCAPTCHA Enterprise                           |
 | `VITE_APPCHECK_DEBUG_TOKEN`          | Dev only    | Optional debug token (or `true`) for local Vite dev App Check                  |
 

@@ -39,6 +39,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.2",
     "vite": "^7.3.8",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "web-push": "^4.0.0"
   }
 }

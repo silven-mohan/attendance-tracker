@@ -39,12 +39,12 @@ function siteUrlPlugin() {
 export default defineConfig({
   plugins: [react(), siteUrlPlugin()],
   test: {
-    include: ['src/**/*.test.js', 'api/**/*.test.js'],
+    include: ['src/**/*.test.js', 'api/**/*.test.js', 'scripts/**/*.test.js'],
     exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      include: ['src/domain/**/*.js', 'src/services/**/*.js', 'api/**/*.js'],
+      include: ['src/domain/**/*.js', 'src/services/**/*.js', 'api/**/*.js', 'scripts/send-notifications.mjs'],
     },
   },
   build: {

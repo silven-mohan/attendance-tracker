@@ -48,8 +48,16 @@ function AppInner() {
     prepareDeleteAccount,
   } = useUserSync()
 
-  const [tab, setTab] = useState('overview')
-  const [date, setDate] = useState(iso(new Date()))
+  const [tab, setTab] = useState(() => {
+    if (typeof window === 'undefined') return 'overview'
+    const t = new URLSearchParams(window.location.search).get('tab')
+    return t === 'log' || t === 'reports' || t === 'overview' ? t : 'overview'
+  })
+  const [date, setDate] = useState(() => {
+    if (typeof window === 'undefined') return iso(new Date())
+    const d = new URLSearchParams(window.location.search).get('date')
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : iso(new Date())
+  })
   const [setup, setSetup] = useState(null)
   const [importDraft, setImportDraft] = useState(null)
   const [shareModalOpen, setShareModalOpen] = useState(false)
@@ -153,15 +161,51 @@ function AppInner() {
     setEffects,
   } = usePreferences({ data: activeData, patch: activePatch, appEl, user: user || demoMode, showSetup, tab, year })
 
-  const { toasts, dismissToast, srAlert, confettiKey, recentPastSavesRef, notify, recordEvents, askPerm } =
-    useNotifications({
-      user,
-      loadState,
-      dataRef: activeDataRef,
-      patch: activePatch,
-      setDate,
-      setTab,
-    })
+  const {
+    toasts,
+    dismissToast,
+    srAlert,
+    confettiKey,
+    recentPastSavesRef,
+    notify,
+    recordEvents,
+    askPerm,
+    disablePush,
+    pushSubscribed,
+    pushBusy,
+    pushSupported,
+    hasVapidKey,
+  } = useNotifications({
+    user,
+    loadState,
+    dataRef: activeDataRef,
+    patch: activePatch,
+    setDate,
+    setTab,
+  })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const params = new URLSearchParams(window.location.search)
+    if (params.has('tab') || params.has('date')) {
+      params.delete('tab')
+      params.delete('date')
+      const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`
+      window.history.replaceState(null, '', clean)
+    }
+    const onSwMessage = (event) => {
+      if (event.data?.type !== 'ATT_NAVIGATE' || !event.data?.url) return
+      try {
+        const u = new URL(event.data.url, window.location.origin)
+        const nextTab = u.searchParams.get('tab')
+        const nextDate = u.searchParams.get('date')
+        if (nextDate && /^\d{4}-\d{2}-\d{2}$/.test(nextDate)) setDate(nextDate)
+        if (nextTab === 'log' || nextTab === 'reports' || nextTab === 'overview') setTab(nextTab)
+      } catch {}
+    }
+    navigator.serviceWorker?.addEventListener?.('message', onSwMessage)
+    return () => navigator.serviceWorker?.removeEventListener?.('message', onSwMessage)
+  }, [])
 
   const goLog = useCallback((targetDate) => {
     if (targetDate) setDate(targetDate)
@@ -520,6 +564,11 @@ function AppInner() {
               muteCelebrations={muteCelebrations}
               onToggleMute={toggleMuteCelebrations}
               askPerm={askPerm}
+              disablePush={disablePush}
+              pushSubscribed={pushSubscribed}
+              pushBusy={pushBusy}
+              pushSupported={pushSupported}
+              hasVapidKey={hasVapidKey}
               onSwitchYear={(id) =>
                 activePatch((d) => {
                   d.activeId = id

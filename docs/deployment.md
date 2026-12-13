@@ -29,6 +29,7 @@ Set these in **Vercel Project Settings → Environment Variables**:
 - `VITE_FIREBASE_MESSAGING_SENDER_ID`
 - `VITE_FIREBASE_APP_ID`
 - `VITE_SITE_URL` (recommended for canonical links and share URLs)
+- `VITE_VAPID_PUBLIC_KEY` (optional, enables background Web Push subscriptions in browser/PWA)
 - `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` (optional, enables App Check)
 - `FIREBASE_SERVICE_ACCOUNT_JSON` (optional server-only secret; required only if Firestore App Check enforcement is enabled and you want dynamic OG previews on `/s/:shareId`)
 
@@ -51,6 +52,18 @@ Do **not** set `VITE_APPCHECK_DEBUG_TOKEN` in Vercel production environments.
 2. **Manual Deploy ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml))**:
    Triggered via `workflow_dispatch` (`production` or `preview`). It first runs the full CI verification workflow (`needs: verify`) before pulling Vercel env, building prebuilt artifacts, and deploying via Vercel CLI.
    Required GitHub Repository Secrets for manual deploy: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
+
+3. **Scheduled Push Notifications ([`.github/workflows/notifications.yml`](../.github/workflows/notifications.yml))**:
+   Runs daily at `13:00 UTC` (`18:30 IST`) and via `workflow_dispatch` (with optional `dry_run` and `target_uid` inputs) to evaluate and send Web Push notifications to opted-in users via [`scripts/send-notifications.mjs`](../scripts/send-notifications.mjs).
+   - Generate a VAPID key pair once: `npx web-push generate-vapid-keys`
+   - Set `VITE_VAPID_PUBLIC_KEY` in **Vercel Environment Variables** (and GitHub Secret `VITE_VAPID_PUBLIC_KEY` if deploying via Actions).
+   - Set these **GitHub Repository Secrets**:
+     - `FIREBASE_SERVICE_ACCOUNT_JSON`
+     - `VITE_FIREBASE_PROJECT_ID`
+     - `VAPID_PUBLIC_KEY`
+     - `VAPID_PRIVATE_KEY`
+     - `VAPID_SUBJECT` _(optional, e.g. `mailto:you@example.com`)_
+     - `VITE_SITE_URL` _(e.g. `https://attendance-tracker-rho-one.vercel.app`)_
 
 ## Post-Deploy Checklist
 

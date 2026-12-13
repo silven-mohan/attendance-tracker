@@ -23,6 +23,11 @@ export default function SettingsModal({
   muteCelebrations,
   onToggleMute,
   askPerm,
+  disablePush,
+  pushSubscribed,
+  pushBusy,
+  pushSupported,
+  hasVapidKey,
   onSwitchYear,
   onToggleArchiveYear,
   onDeleteYear,
@@ -212,11 +217,25 @@ export default function SettingsModal({
               ))}
             </select>
           </label>
-          {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
-            <button type="button" className="ghost" onClick={askPerm}>
-              Enable browser alerts
-            </button>
-          )}
+          {typeof window !== 'undefined' &&
+            'Notification' in window &&
+            (Notification.permission === 'denied' ? (
+              <span className="status-pill warn">Alerts blocked in browser</span>
+            ) : pushSubscribed ? (
+              <button type="button" className="ghost" disabled={pushBusy} onClick={disablePush}>
+                {pushBusy ? 'Updating…' : 'Pause push alerts'}
+              </button>
+            ) : Notification.permission !== 'granted' || (pushSupported && hasVapidKey && !demoMode) ? (
+              <button type="button" className="ghost" disabled={pushBusy} onClick={askPerm}>
+                {pushBusy
+                  ? 'Enabling…'
+                  : pushSupported && hasVapidKey && !demoMode
+                    ? 'Enable push alerts'
+                    : 'Enable browser alerts'}
+              </button>
+            ) : (
+              <span className="status-pill good">Browser alerts active</span>
+            ))}
         </div>
       </div>
 

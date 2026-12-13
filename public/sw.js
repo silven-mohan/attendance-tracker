@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-const CACHE_NAME = 'att-shell-v1'
+const CACHE_NAME = 'att-shell-v2'
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -63,12 +63,36 @@ self.addEventListener('fetch', (event) => {
   )
 })
 
+self.addEventListener('push', (event) => {
+  let payload = {}
+  try {
+    payload = event.data ? event.data.json() : {}
+  } catch {
+    payload = { body: event.data?.text?.() || '' }
+  }
+  const title = payload.title || 'Attendance Tracker'
+  const options = {
+    body: payload.body || 'Open Attendance Tracker to check your classes.',
+    icon: payload.icon || '/icon-192.png',
+    badge: payload.badge || '/icon-192.png',
+    tag: payload.tag || 'att-reminder',
+    data: { url: payload.url || '/' },
+  }
+  event.waitUntil(self.registration.showNotification(title, options))
+})
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
+  const targetUrl = event.notification.data?.url || '/'
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      if (clients.length > 0) return clients[0].focus()
-      return self.clients.openWindow('/')
+      for (const client of clients) {
+        if ('focus' in client) {
+          client.postMessage?.({ type: 'ATT_NAVIGATE', url: targetUrl })
+          return client.focus()
+        }
+      }
+      return self.clients.openWindow(targetUrl)
     })
   )
 })

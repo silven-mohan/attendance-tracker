@@ -344,4 +344,38 @@ describe('Phase 1 calculation and data invariants', () => {
     expect(clean.activeId).toBe('y1')
     expect(clean.prefs.tone).toBe('dark')
   })
+
+  it('merges pushSubscriptions across devices without dropping either endpoint', () => {
+    const base = {
+      rev: 1,
+      activeId: 'y1',
+      prefs: {
+        pushSubscriptions: [{ endpoint: 'https://push/dev1', keys: { p256dh: 'a', auth: 'b' }, updatedAt: 100 }],
+      },
+      years: [],
+    }
+    const local = {
+      ...base,
+      prefs: {
+        pushSubscriptions: [
+          { endpoint: 'https://push/dev1', keys: { p256dh: 'a', auth: 'b' }, updatedAt: 100 },
+          { endpoint: 'https://push/dev2', keys: { p256dh: 'c', auth: 'd' }, updatedAt: 200 },
+        ],
+      },
+    }
+    const remote = {
+      ...base,
+      prefs: {
+        pushSubscriptions: [
+          { endpoint: 'https://push/dev1', keys: { p256dh: 'a', auth: 'b' }, updatedAt: 100 },
+          { endpoint: 'https://push/dev3', keys: { p256dh: 'e', auth: 'f' }, updatedAt: 300 },
+        ],
+      },
+    }
+    const merged = mergeUserData(base, local, remote)
+    const endpoints = merged.prefs.pushSubscriptions.map((s) => s.endpoint)
+    expect(endpoints).toContain('https://push/dev1')
+    expect(endpoints).toContain('https://push/dev2')
+    expect(endpoints).toContain('https://push/dev3')
+  })
 })

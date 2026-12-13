@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Scheduled GitHub Actions Web Push notifications ([`.github/workflows/notifications.yml`](.github/workflows/notifications.yml) + [`scripts/send-notifications.mjs`](scripts/send-notifications.mjs)), `push` / deep-link `notificationclick` support in `public/sw.js`, and device push subscription opt-in/opt-out in `Settings & Account`.
 - Plain-English feature guide ([`docs/features.md`](docs/features.md)), complete events & notifications reference ([`docs/events.md`](docs/events.md)), and real desktop/mobile screenshots in [`docs/screenshots/`](docs/screenshots/).
 - Accessible modal focus trap hook (`useDialogFocusTrap`) with `inert` background isolation, sticky modal headers, and `Escape` focus restoration.
 - Design tokens (`--surface-modal`, `--surface-sticky`, `--backdrop-scrim`, `--badge-danger-*`, `--touch-min`, typography/spacing/motion tokens) in `src/styles/tokens.css`.

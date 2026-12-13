@@ -4,6 +4,16 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { conducted, iso, logged, tally, uid } from '../domain/calc'
 import { evaluateDailyChecks } from '../domain/events'
 import { monthName } from '../constants'
+import {
+  ensurePushSubscription,
+  getActivePushEndpoint,
+  getBrowserTimezone,
+  getVapidPublicKey,
+  isPushSupported,
+  removePushSubscription,
+  unsubscribeCurrentPush,
+  upsertPushSubscription,
+} from '../services/push'
 
 async function showSystemNotification(title, body) {
   if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return
@@ -29,6 +39,8 @@ export function useNotifications({ user, loadState, dataRef, patch, setDate, set
   const [toasts, setToasts] = useState([])
   const [srAlert, setSrAlert] = useState('')
   const [confettiKey, setConfettiKey] = useState(0)
+  const [pushSubscribed, setPushSubscribed] = useState(false)
+  const [pushBusy, setPushBusy] = useState(false)
   const recentPastSavesRef = useRef([])
 
   const dismissToast = useCallback((id) => {
@@ -102,12 +114,130 @@ export function useNotifications({ user, loadState, dataRef, patch, setDate, set
     [dataRef, notify, patch, setDate, setTab]
   )
 
-  const askPerm = useCallback(() => {
+  const syncPushSubscription = useCallback(async () => {
+    if (!user || !isPushSupported() || !getVapidPublicKey()) return false
+    if (Notification.permission !== 'granted') return false
+    const serialized = await ensurePushSubscription()
+    if (!serialized) return false
+    const tz = getBrowserTimezone()
+    const existing = dataRef.current?.prefs?.pushSubscriptions || []
+    const alreadySaved = existing.some(
+      (s) =>
+        s?.endpoint === serialized.endpoint &&
+        s?.keys?.p256dh === serialized.keys.p256dh &&
+        s?.keys?.auth === serialized.keys.auth
+    )
+    const needsTzUpdate = dataRef.current?.prefs?.timezone !== tz
+    if (!alreadySaved || needsTzUpdate || dataRef.current?.prefs?.pushEnabled === false) {
+      patch((n) => {
+        const prefs = (n.prefs ||= {})
+        prefs.pushEnabled = true
+        prefs.timezone = tz
+        prefs.pushSubscriptions = upsertPushSubscription(prefs.pushSubscriptions, serialized)
+        return n
+      })
+    }
+    setPushSubscribed(true)
+    return true
+  }, [user, dataRef, patch])
+
+  useEffect(() => {
+    if (!user || loadState !== 'ready') {
+      setPushSubscribed(false)
+      return
+    }
+    const tz = getBrowserTimezone()
+    if (dataRef.current?.prefs && dataRef.current.prefs.timezone !== tz) {
+      patch((n) => {
+        ;(n.prefs ||= {}).timezone = tz
+        return n
+      })
+    }
+    if (!isPushSupported() || !getVapidPublicKey()) return
+    let cancelled = false
+    void getActivePushEndpoint().then((ep) => {
+      if (cancelled) return
+      const saved = (dataRef.current?.prefs?.pushSubscriptions || []).some((s) => s?.endpoint === ep)
+      setPushSubscribed(Boolean(ep && saved && Notification.permission === 'granted'))
+      if (Notification.permission === 'granted' && dataRef.current?.prefs?.pushEnabled !== false && (!ep || !saved)) {
+        void syncPushSubscription().catch(() => {})
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [user, loadState, dataRef, patch, syncPushSubscription])
+
+  const askPerm = useCallback(async () => {
     if (typeof window === 'undefined' || !('Notification' in window)) return
-    Promise.resolve(Notification.requestPermission())
-      .then(() => setToasts((t) => [...t]))
-      .catch(() => {})
-  }, [])
+    setPushBusy(true)
+    try {
+      const perm = await Promise.resolve(Notification.requestPermission())
+      if (perm === 'granted' && user && getVapidPublicKey() && isPushSupported()) {
+        const ok = await syncPushSubscription()
+        if (ok) {
+          notify(
+            'Push alerts enabled',
+            'You will receive daily attendance reminders even when the app is closed.',
+            undefined,
+            {
+              severity: 'good',
+              icon: '✓',
+              skipSystem: true,
+            }
+          )
+        }
+      } else if (perm === 'granted') {
+        notify('Browser alerts enabled', 'Reminders will show while Attendance Tracker is open.', undefined, {
+          severity: 'good',
+          icon: '✓',
+          skipSystem: true,
+        })
+      } else if (perm === 'denied') {
+        notify(
+          'Notifications blocked',
+          'Enable notifications in your browser site settings to receive alerts.',
+          undefined,
+          {
+            severity: 'warn',
+            icon: '!',
+            skipSystem: true,
+          }
+        )
+      }
+    } catch {
+      notify('Could not enable alerts', 'Check your browser notification permissions and try again.', undefined, {
+        severity: 'warn',
+        icon: '!',
+        skipSystem: true,
+      })
+    } finally {
+      setPushBusy(false)
+      setToasts((t) => [...t])
+    }
+  }, [user, syncPushSubscription, notify])
+
+  const disablePush = useCallback(async () => {
+    setPushBusy(true)
+    try {
+      const endpoint = await unsubscribeCurrentPush()
+      patch((n) => {
+        const prefs = (n.prefs ||= {})
+        const nextList = removePushSubscription(prefs.pushSubscriptions, endpoint)
+        prefs.pushSubscriptions = nextList
+        if (nextList.length === 0) prefs.pushEnabled = false
+        return n
+      })
+      setPushSubscribed(false)
+      notify('Push alerts paused', 'This device will no longer receive background push reminders.', undefined, {
+        severity: 'info',
+        icon: 'ℹ',
+        skipSystem: true,
+      })
+    } finally {
+      setPushBusy(false)
+    }
+  }, [patch, notify])
 
   // Evening prompt, tomorrow tip, unmarked-days reminder, and monthly report (runs only while app is open).
   useEffect(() => {
@@ -191,5 +321,10 @@ export function useNotifications({ user, loadState, dataRef, patch, setDate, set
     notify,
     recordEvents,
     askPerm,
+    disablePush,
+    pushSubscribed,
+    pushBusy,
+    pushSupported: isPushSupported(),
+    hasVapidKey: Boolean(getVapidPublicKey()),
   }
 }

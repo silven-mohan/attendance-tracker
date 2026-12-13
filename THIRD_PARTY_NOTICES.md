@@ -25,6 +25,7 @@ This project is licensed under the [MIT License](LICENSE) (© 2026 Nakka Silvan 
 | `prettier`                     | 3.10.2  | MIT        |
 | `vite`                         | 7.3.8   | MIT        |
 | `vitest`                       | 4.1.12  | MIT        |
+| `web-push`                     | 4.0.0   | MPL-2.0    |
 
 Transitive packages in `package-lock.json` are distributed under `MIT`, `Apache-2.0`, `ISC`, `BSD-3-Clause`, `BSD-2-Clause`, `BlueOak-1.0.0`, `CC-BY-4.0`, and `0BSD`.
 

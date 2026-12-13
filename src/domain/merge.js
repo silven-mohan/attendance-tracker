@@ -70,6 +70,16 @@ export function mergeUserData(base, local, remote) {
       mergedPrefs.shownEvents = mergedShown
     } else if (k === 'lastPrompt') {
       mergedPrefs.lastPrompt = [localPrefs.lastPrompt, remotePrefs.lastPrompt].filter(Boolean).sort().pop()
+    } else if (k === 'pushSubscriptions') {
+      const byEndpoint = new Map()
+      for (const s of [...(remotePrefs.pushSubscriptions || []), ...(localPrefs.pushSubscriptions || [])]) {
+        if (!s?.endpoint) continue
+        const prev = byEndpoint.get(s.endpoint)
+        if (!prev || (s.updatedAt || 0) >= (prev.updatedAt || 0)) {
+          byEndpoint.set(s.endpoint, s)
+        }
+      }
+      mergedPrefs.pushSubscriptions = [...byEndpoint.values()].slice(-5)
     } else if (!eqJson(localPrefs[k], basePrefs[k])) {
       mergedPrefs[k] = localPrefs[k]
     }

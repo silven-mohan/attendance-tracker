@@ -14,8 +14,9 @@ This document describes what data Attendance Tracker processes based directly on
 1. **Account Data (Firebase Authentication)**:
    - Email address, Firebase `uid`, and authentication provider metadata (Email/Password or Google OAuth) used to sign in, send password-reset emails, and reauthenticate prior to account deletion.
 2. **Attendance & Preferences Data (Cloud Firestore `users/{uid}`)**:
-   - Academic year configurations (names, start/end dates, target percentages, subjects, opening balances, weekly schedules, holidays), daily attendance logs (`records`), and UI preferences (`season`, `tone`, `effects`, `reminderHour`, `muteCelebrations`, in-app `notifications`, `shownEvents`, `reported`, `lastPrompt`).
+   - Academic year configurations (names, start/end dates, target percentages, subjects, opening balances, weekly schedules, holidays), daily attendance logs (`records`), and UI preferences (`season`, `tone`, `effects`, `reminderHour`, `timezone`, `muteCelebrations`, `pushEnabled`, optional Web Push `pushSubscriptions`, in-app `notifications`, `shownEvents`, `reported`, `lastPrompt`).
    - Protected by [`firestore.rules`](firestore.rules) so only the signed-in owner (`request.auth.uid == uid`) can read or write their document.
+   - When you opt in to push notifications, a scheduled GitHub Actions workflow reads opted-in `users/{uid}` documents via a Firebase service account to deliver Web Push alerts and remove expired endpoints (`404`/`410`).
 3. **Browser Local Storage & Offline Cache**:
    - Firestore multi-tab `persistentLocalCache` (IndexedDB) caches your workspace locally for offline use and syncs when online.
    - `localStorage` stores `att-effects` (selected visual effects mode).

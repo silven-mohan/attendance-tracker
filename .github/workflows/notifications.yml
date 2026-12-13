@@ -1,0 +1,52 @@
+name: Daily Attendance Push Notifications
+
+on:
+  schedule:
+    # 13:00 UTC = 18:30 IST daily
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview notifications without sending pushes or updating Firestore
+        required: false
+        default: false
+        type: boolean
+      target_uid:
+        description: Optional Firebase UID to test for a single user
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: daily-notifications
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    name: Send Scheduled Web Push Notifications
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Evaluate & send attendance push notifications
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY || secrets.VITE_VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT || 'mailto:silven667@gmail.com' }}
+          VITE_SITE_URL: ${{ secrets.VITE_SITE_URL || 'https://attendance-tracker-rho-one.vercel.app' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          TARGET_UID: ${{ inputs.target_uid || '' }}
+        run: node scripts/send-notifications.mjs
