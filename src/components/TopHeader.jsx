@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import { SEASONS } from '../domain/calc'
-import { SEASON_META, TONE_LABEL } from '../constants'
+import { SEASON_META } from '../constants'
 import { BrandMark } from './BrandMark'
 
 export function SeasonControls({ prefSeason, setSeason }) {
@@ -52,12 +52,6 @@ export function EffectsControls({ effectsMode, setEffects }) {
 export function TopHeader({
   season,
   effectiveTone,
-  prefSeason,
-  setSeason,
-  prefTone,
-  cycleTone,
-  effectsMode,
-  setEffects,
   isMobileNav,
   year,
   years,
@@ -71,7 +65,6 @@ export function TopHeader({
   onOpenNotif,
   settingsOpen,
   onOpenSettings,
-  askPerm,
 }) {
   const notifButton = (
     <button
@@ -79,11 +72,15 @@ export function TopHeader({
       className="ghost notif-btn"
       aria-expanded={notifOpen}
       aria-haspopup="dialog"
-      aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+      aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
       onClick={onOpenNotif}
     >
       <span aria-hidden="true">🔔</span>
-      {unreadCount > 0 && <span className="notif-badge mono">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+      {unreadCount > 0 && (
+        <span className="notif-badge mono" aria-hidden="true">
+          {unreadCount > 9 ? '9+' : unreadCount}
+        </span>
+      )}
     </button>
   )
 
@@ -122,7 +119,7 @@ export function TopHeader({
         <BrandMark />
         <div className="brand-copy">
           <h1>Attendance</h1>
-          <span className="brand-sub">
+          <span className="brand-sub header-subtitle">
             {SEASON_META[season]?.label} · {effectiveTone}
             {year ? ` · ${year.name}` : ''}
           </span>
@@ -141,13 +138,15 @@ export function TopHeader({
             aria-label="Settings menu"
             onClick={onOpenSettings}
           >
-            ⚙
+            <span aria-hidden="true">⚙</span>
           </button>
         </div>
       ) : (
         <div className="top-controls">
           {year && !demoMode && (
             <select
+              id="header-year-select"
+              name="academicYear"
               className="year-sel"
               aria-label="Academic year"
               value={year.id}
@@ -160,21 +159,8 @@ export function TopHeader({
               ))}
             </select>
           )}
-          <SeasonControls prefSeason={prefSeason} setSeason={setSeason} />
-          <button type="button" className="ghost tone-btn" onClick={cycleTone} title="Switch light / dark surface">
-            {effectiveTone === 'light' ? '☀' : '☾'} {TONE_LABEL[prefTone]}
-          </button>
-          <EffectsControls effectsMode={effectsMode} setEffects={setEffects} />
-          {!demoMode &&
-            typeof window !== 'undefined' &&
-            'Notification' in window &&
-            Notification.permission !== 'granted' && (
-              <button type="button" className="ghost" onClick={askPerm}>
-                Reminders
-              </button>
-            )}
-          {notifButton}
           {syncPill}
+          {notifButton}
           <button
             type="button"
             className="ghost settings-btn settings-btn-wide"
@@ -184,7 +170,7 @@ export function TopHeader({
             onClick={onOpenSettings}
           >
             <span aria-hidden="true">⚙</span>
-            <span>Settings</span>
+            <span className="settings-lbl">Settings</span>
           </button>
         </div>
       )}

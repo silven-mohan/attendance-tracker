@@ -3,12 +3,12 @@
 /* ---------- Top Header ---------- */
 .top {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
+  gap: 10px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
 }
 
 .brand {
@@ -52,10 +52,11 @@
 
 .top-controls {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .year-sel {
@@ -170,8 +171,27 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 18px;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .shell {
+    padding-top: 8px;
+  }
+
+  .top {
+    padding: 6px 12px;
+    margin-bottom: 8px;
+  }
+
+  .header-subtitle {
+    display: none;
+  }
+
+  .tabs {
+    margin-bottom: 10px;
+  }
 }
 
 .tab-pills {

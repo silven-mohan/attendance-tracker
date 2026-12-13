@@ -348,12 +348,6 @@ function AppInner() {
         <TopHeader
           season={season}
           effectiveTone={effectiveTone}
-          prefSeason={prefSeason}
-          setSeason={setSeason}
-          prefTone={prefTone}
-          cycleTone={cycleTone}
-          effectsMode={effectsMode}
-          setEffects={setEffects}
           isMobileNav={isMobileNav}
           year={year}
           years={activeData.years}
@@ -372,7 +366,6 @@ function AppInner() {
           onOpenNotif={() => setNotifOpen(true)}
           settingsOpen={settingsOpen}
           onOpenSettings={() => setSettingsOpen(true)}
-          askPerm={askPerm}
         />
 
         {demoMode && (
