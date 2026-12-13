@@ -37,30 +37,38 @@
   /* 44px minimum touch targets across interactive mobile controls */
   button,
   select,
-  input,
+  input:not([type='checkbox']),
   .icon-btn,
   .step button,
   .cal button,
   .tab-pills button,
-  .wizard-step {
-    min-height: 44px;
+  .wizard-step,
+  .settings-btn,
+  .notif-btn,
+  .quick-mark-btns button {
+    min-height: var(--touch-min);
   }
 
-  input,
+  input:not([type='checkbox']),
   select,
   textarea,
+  .year-sel,
   .dur-sel,
   .sub-sel,
   .min-inline input {
-    font-size: 16px;
+    font-size: 16px !important;
+    min-height: var(--touch-min);
   }
 
   .icon-btn,
   .step button,
   .rm-btn,
-  .dur-pill button {
-    min-width: 44px;
-    min-height: 44px;
+  .dur-pill button,
+  .settings-btn,
+  .notif-btn,
+  .quick-mark-btns button {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
     display: inline-grid;
     place-items: center;
   }
@@ -307,20 +315,24 @@
   .rm-btn,
   .dur-pill button,
   .icon-btn,
-  .step button {
-    min-width: 44px;
-    min-height: 44px;
+  .step button,
+  .settings-btn,
+  .notif-btn,
+  .quick-mark-btns button {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
     display: inline-grid;
     place-items: center;
   }
 
-  input,
+  input:not([type='checkbox']),
   select,
   textarea,
+  .year-sel,
   .dur-sel,
   .sub-sel,
   .min-inline input {
-    font-size: 16px;
+    font-size: 16px !important;
   }
 }
 

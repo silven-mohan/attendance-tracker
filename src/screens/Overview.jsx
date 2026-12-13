@@ -14,7 +14,6 @@ import {
 } from '../domain/calc'
 import { computeRecoveryPlan } from '../domain/events'
 import { pct } from '../constants'
-import { useInViewPause } from '../hooks/useMediaQuery'
 import LightDial from '../components/LightDial'
 import SubjectCard from '../components/SubjectCard'
 import { Step } from '../components/Step'
@@ -82,8 +81,6 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
   const p = displayPct ?? 0
   const realP = all.pct ?? 0
   const statusIcon = statusTone === 'good' ? '✓' : statusTone === 'bad' ? '✕' : statusTone === 'warn' ? '!' : '•'
-
-  const gridRef = useInViewPause()
 
   const markTodaySubject = (sid, attVal, btnEl) => {
     const nextCond = { ...(todayRec?.cond || {}) }
@@ -367,7 +364,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
         )}
       </div>
 
-      <div ref={gridRef} className="grid">
+      <div className="grid">
         {filteredRows.map((s) => {
           const origIdx = rows.indexOf(s)
           return (

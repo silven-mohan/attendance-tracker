@@ -48,9 +48,46 @@
 }
 
 :root {
+  /* Typography */
+  --font-display: 'Sora', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --leading-body: 1.5;
+  --leading-tight: 1.2;
+
+  /* 4px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Layout & Touch Targets */
+  --container-max: 1180px;
+  --container-pad: 16px;
+  --container-pad-sm: 12px;
+  --touch-min: 44px;
+  --touch-wcag-min: 24px;
+  --bottom-nav-clearance: calc(88px + env(safe-area-inset-bottom, 0px));
+
+  /* Motion */
   --ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-feedback: 120ms;
+  --dur-menu: 180ms;
+  --dur-modal: 240ms;
   --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -91,19 +128,30 @@
 [data-tone='light'] {
   --ink: #131d30;
   --mut: #334155;
-  --card: rgba(255, 253, 246, 0.87);
-  --card-2: rgba(252, 247, 236, 0.9);
-  --line: rgba(15, 23, 42, 0.14);
-  --line-strong: rgba(15, 23, 42, 0.28);
-  --input-bg: rgba(255, 255, 255, 0.78);
+  --card: rgba(255, 253, 246, 0.9);
+  --card-2: rgba(252, 247, 236, 0.94);
+  --surface-modal: rgba(255, 253, 248, 0.97);
+  --surface-sticky: rgba(255, 253, 248, 0.95);
+  --backdrop-scrim: rgba(15, 23, 42, 0.48);
+  --line: rgba(19, 29, 48, 0.14);
+  --line-strong: rgba(19, 29, 48, 0.28);
+  --input-bg: rgba(19, 29, 48, 0.05);
+  --input-bg-hover: rgba(19, 29, 48, 0.09);
   --acc: #9a3412;
   --on: #ffffff;
   --good: #166534;
   --bad: #9f1239;
   --warn: #92400e;
+  --badge-danger-bg: #9f1239;
+  --badge-danger-ink: #ffffff;
+  --badge-warn-bg: rgba(146, 64, 14, 0.12);
+  --badge-warn-ink: #92400e;
+  --badge-good-bg: rgba(22, 101, 52, 0.12);
+  --badge-good-ink: #166534;
   --shadow: 0 18px 44px rgba(14, 48, 76, 0.14);
   --shadow-sm: 0 2px 8px rgba(14, 48, 76, 0.08);
   --shadow-lg: 0 22px 52px rgba(14, 48, 76, 0.22);
+  --shadow-modal: 0 20px 56px rgba(15, 23, 42, 0.24);
   --bg-subtle: rgba(255, 255, 255, 0.56);
   --panel: rgba(255, 255, 255, 0.66);
   --acc-soft: color-mix(in srgb, var(--acc) 12%, transparent);
@@ -119,19 +167,30 @@
 [data-tone='dark'] {
   --ink: #f1f8ff;
   --mut: #bfd8ef;
-  --card: rgba(10, 24, 44, 0.82);
-  --card-2: rgba(17, 39, 68, 0.84);
+  --card: rgba(10, 24, 44, 0.86);
+  --card-2: rgba(17, 39, 68, 0.9);
+  --surface-modal: rgba(9, 21, 40, 0.96);
+  --surface-sticky: rgba(9, 21, 40, 0.94);
+  --backdrop-scrim: rgba(4, 10, 20, 0.72);
   --line: rgba(208, 236, 255, 0.18);
   --line-strong: rgba(208, 236, 255, 0.36);
   --input-bg: rgba(255, 255, 255, 0.08);
+  --input-bg-hover: rgba(255, 255, 255, 0.12);
   --acc: #7dd3fc;
   --on: #062134;
   --good: #5eead4;
   --bad: #fecdd3;
   --warn: #fde047;
+  --badge-danger-bg: #be123c;
+  --badge-danger-ink: #ffffff;
+  --badge-warn-bg: rgba(253, 224, 71, 0.14);
+  --badge-warn-ink: #fde047;
+  --badge-good-bg: rgba(94, 234, 212, 0.14);
+  --badge-good-ink: #5eead4;
   --shadow: 0 18px 44px rgba(4, 14, 28, 0.44);
   --shadow-sm: 0 2px 10px rgba(4, 14, 28, 0.24);
   --shadow-lg: 0 24px 56px rgba(4, 14, 28, 0.58);
+  --shadow-modal: 0 24px 64px rgba(2, 6, 16, 0.68);
   --bg-subtle: rgba(255, 255, 255, 0.06);
   --panel: rgba(255, 255, 255, 0.07);
   --acc-soft: color-mix(in srgb, var(--acc) 14%, transparent);

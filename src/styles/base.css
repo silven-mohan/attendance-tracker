@@ -16,11 +16,7 @@ body {
 }
 
 body {
-  font-family:
-    'Space Grotesk',
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -32,7 +28,7 @@ h3,
 .big-n,
 .num,
 .facts dd {
-  font-family: 'Sora', system-ui, sans-serif;
+  font-family: var(--font-display);
   margin: 0;
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -46,7 +42,7 @@ h3,
 .cal button,
 .sec-num,
 .num {
-  font-family: 'Space Mono', ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 

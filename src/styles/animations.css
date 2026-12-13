@@ -64,6 +64,34 @@
     transform: translateY(0);
   }
 }
+@keyframes uiFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 10px), 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+}
+@keyframes backdropEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @keyframes pulseDue {
   0%,
   100% {
@@ -241,6 +269,9 @@
   .festival-lights span,
   .page-enter,
   .interactive-card,
+  .card.sub,
+  .modal-backdrop,
+  .modal-dialog,
   .cal button.due,
   .dial-shimmer,
   .dial-comet,
@@ -248,11 +279,24 @@
   .att-shimmer {
     animation: none !important;
   }
+  .card.sub,
+  .modal-backdrop,
+  .modal-dialog {
+    opacity: 1 !important;
+  }
+  .modal-dialog {
+    transform: translate(-50%, -50%) !important;
+  }
   .login-preview,
   .dial-stage {
     transform: none !important;
   }
-  * {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -22,13 +22,15 @@
     0 0 0 1px color-mix(in srgb, var(--bad) 36%, transparent);
 }
 
-.interactive-card {
-  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--stagger, 0ms);
+.interactive-card,
+.card.sub {
+  opacity: 1;
+  animation: uiFadeSlideUp var(--dur-menu) var(--ease-out) both;
+  animation-delay: min(var(--stagger, 0ms), 120ms);
+  animation-play-state: running;
   transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    transform var(--dur-feedback) var(--ease-out),
+    border-color var(--dur-feedback) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
