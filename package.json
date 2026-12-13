@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint src api",
+    "lint": "eslint src api scripts",
+    "audit:contrast": "node scripts/contrast-audit.mjs",
+    "test:ssr": "node scripts/ssr-check.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
