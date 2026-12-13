@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { deleteUser, sendPasswordResetEmail } from 'firebase/auth'
-import { auth, deleteUserData } from '../firebase'
+import { sendPasswordResetEmail } from 'firebase/auth'
+import { auth, deleteAccountCompletely } from '../firebase'
 import { iso, validateBackupPayload } from '../calc'
 import { TONE_LABEL } from '../constants'
 
@@ -22,12 +22,15 @@ export default function SettingsModal({
   onDeleteYear,
   onRestoreBackup,
   onSetReminderHour,
+  onPrepareDeleteAccount,
   onSignOut,
   onClose,
 }) {
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const [confirmDeleteAcct, setConfirmDeleteAcct] = useState(false)
+  const [deletePassword, setDeletePassword] = useState('')
+  const [deletingAcct, setDeletingAcct] = useState(false)
   const [confirmDeleteYearId, setConfirmDeleteYearId] = useState(null)
 
   useEffect(() => {
@@ -93,19 +96,33 @@ export default function SettingsModal({
     }
   }
 
+  const providerIds = (auth.currentUser?.providerData || user?.providerData || []).map((p) => p?.providerId).filter(Boolean)
+  const hasPasswordProvider = providerIds.includes('password') && Boolean(user?.email)
+  const hasGoogleProvider = providerIds.includes('google.com')
+
   const handleDeleteAccount = async () => {
     setErr('')
     setMsg('')
+    setDeletingAcct(true)
     try {
-      await deleteUserData(user.uid)
-      await deleteUser(auth.currentUser)
+      await deleteAccountCompletely({
+        currentUser: auth.currentUser,
+        password: deletePassword,
+        prepareDelete: onPrepareDeleteAccount,
+      })
       onClose()
     } catch (ex) {
       if (ex?.code === 'auth/requires-recent-login') {
         setErr('For security, please sign out and sign back in right before deleting your account.')
+      } else if (ex?.code === 'auth/wrong-password' || ex?.code === 'auth/invalid-credential') {
+        setErr('Incorrect password. Your account and data were not deleted.')
+      } else if (ex?.code === 'auth/popup-closed-by-user') {
+        setErr('Google verification was cancelled. Your account and data were not deleted.')
       } else {
         setErr(ex?.message || 'Could not delete account.')
       }
+    } finally {
+      setDeletingAcct(false)
     }
   }
 
@@ -217,9 +234,39 @@ export default function SettingsModal({
         <div className="settings-actions">
           <button type="button" className="big alt" onClick={() => { onClose(); void onSignOut() }}>Sign out</button>
           {confirmDeleteAcct ? (
-            <div className="acts" style={{ marginTop: 4 }}>
-              <button type="button" className="ghost share-del" onClick={handleDeleteAccount}>Permanently delete account</button>
-              <button type="button" className="ghost" onClick={() => setConfirmDeleteAcct(false)}>Cancel</button>
+            <div className="settings-section" style={{ marginTop: 4 }}>
+              <p className="mut small-note">
+                This permanently deletes your account, attendance records, and all shared timetable links.
+              </p>
+              {hasPasswordProvider && !hasGoogleProvider && (
+                <label style={{ marginTop: 8 }}>
+                  Current password
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    placeholder="Enter password to confirm"
+                  />
+                </label>
+              )}
+              <div className="acts" style={{ marginTop: 8 }}>
+                <button type="button" className="ghost share-del" disabled={deletingAcct} onClick={handleDeleteAccount}>
+                  {deletingAcct
+                    ? 'Deleting account…'
+                    : hasGoogleProvider && !hasPasswordProvider
+                      ? 'Verify with Google & delete'
+                      : 'Permanently delete account'}
+                </button>
+                <button
+                  type="button"
+                  className="ghost"
+                  disabled={deletingAcct}
+                  onClick={() => { setConfirmDeleteAcct(false); setDeletePassword('') }}
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           ) : (
             <button type="button" className="ghost share-del" onClick={() => setConfirmDeleteAcct(true)}>Delete account</button>

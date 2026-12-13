@@ -564,6 +564,20 @@ function AppInner() {
     await signOut(auth)
   }
 
+  const prepareDeleteAccount = async () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    dirtyRef.current = false
+    saveGenRef.current += 1
+    if (inFlightRef.current) {
+      try {
+        await inFlightRef.current
+      } catch {}
+    }
+  }
+
   const setSeason = (s) => runTransition(() => patch((d) => { d.prefs.season = s; return d }))
   const cycleTone = () => {
     const next = TONE_CYCLE[(TONE_CYCLE.indexOf(prefTone) + 1) % TONE_CYCLE.length]
@@ -906,6 +920,7 @@ function AppInner() {
             notify('Backup restored', `Loaded ${restored.years.length} academic ${restored.years.length === 1 ? 'year' : 'years'}.`, undefined, { severity: 'good', icon: '✓', skipSystem: true })
           }}
           onSetReminderHour={(hour) => patch((d) => { d.prefs.reminderHour = hour; return d })}
+          onPrepareDeleteAccount={prepareDeleteAccount}
           onSignOut={handleSignOut}
           onClose={() => setSettingsOpen(false)}
         />,

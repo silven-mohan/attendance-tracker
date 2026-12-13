@@ -1,6 +1,13 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
-import { getAuth, GoogleAuthProvider } from 'firebase/auth'
+import {
+  EmailAuthProvider,
+  deleteUser,
+  getAuth,
+  GoogleAuthProvider,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+} from 'firebase/auth'
 import {
   getFirestore,
   initializeFirestore,
@@ -172,5 +179,56 @@ export const listMyShares = async (uid) => {
 /** Permanently delete an owner's share link. */
 export const deleteShare = (shareId) => deleteDoc(doc(db, 'shares', shareId))
 
+/** Permanently delete all share links owned by a user. */
+export const deleteUserShares = async (uid) => {
+  const q = query(collection(db, 'shares'), where('ownerUid', '==', uid))
+  const snaps = await getDocs(q)
+  await Promise.all(snaps.docs.map((d) => deleteDoc(d.ref)))
+  return snaps.size
+}
+
 /** Permanently delete the signed-in user's Firestore workspace document. */
 export const deleteUserData = (uid) => deleteDoc(doc(db, 'users', uid))
+
+/**
+ * Reauthenticate the current user first, then delete all owned shares,
+ * the Firestore user document, and finally the Firebase Auth user.
+ */
+export async function deleteAccountCompletely({
+  currentUser = auth.currentUser,
+  password = '',
+  prepareDelete = null,
+  deps = {},
+} = {}) {
+  if (!currentUser) throw new Error('No signed-in user found.')
+  const providers = (currentUser.providerData || []).map((p) => p?.providerId).filter(Boolean)
+  const hasPassword = providers.includes('password') && Boolean(currentUser.email)
+  const hasGoogle = providers.includes('google.com')
+
+  const reauthCredential = deps.reauthenticateWithCredential || reauthenticateWithCredential
+  const reauthPopup = deps.reauthenticateWithPopup || reauthenticateWithPopup
+  const deleteSharesFn = deps.deleteUserShares || deleteUserShares
+  const deleteDataFn = deps.deleteUserData || deleteUserData
+  const deleteAuthUserFn = deps.deleteUser || deleteUser
+
+  if (hasPassword && (!hasGoogle || password)) {
+    if (!password) {
+      const err = new Error('Enter your current password to confirm account deletion.')
+      err.code = 'auth/missing-password'
+      throw err
+    }
+    const cred = EmailAuthProvider.credential(currentUser.email, password)
+    await reauthCredential(currentUser, cred)
+  } else if (hasGoogle) {
+    await reauthPopup(currentUser, google)
+  } else {
+    const err = new Error('Please sign out and sign back in right before deleting your account.')
+    err.code = 'auth/requires-recent-login'
+    throw err
+  }
+
+  if (prepareDelete) await prepareDelete()
+  await deleteSharesFn(currentUser.uid)
+  await deleteDataFn(currentUser.uid)
+  await deleteAuthUserFn(currentUser)
+}
