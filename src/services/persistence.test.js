@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 
 import { describe, it, expect, vi } from 'vitest'
+
+vi.mock('./firebase', () => ({ auth: {}, db: {}, google: {} }))
+
 import { deleteAccountCompletely } from './persistence'
 
 describe('Phase 1 account deletion & share cleanup', () => {
