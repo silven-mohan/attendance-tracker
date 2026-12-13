@@ -66,6 +66,14 @@ export async function getActivePushEndpoint() {
   }
 }
 
+function bytesEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false
+  }
+  return true
+}
+
 export async function ensurePushSubscription() {
   if (!isPushSupported()) return null
   const vapidKey = getVapidPublicKey()
@@ -76,11 +84,19 @@ export async function ensurePushSubscription() {
     await navigator.serviceWorker.register('/sw.js')
   }
   const readyReg = await navigator.serviceWorker.ready
+  const expectedKey = urlBase64ToUint8Array(vapidKey)
   let sub = await readyReg.pushManager.getSubscription()
+  if (sub && sub.options?.applicationServerKey) {
+    const existingKey = new Uint8Array(sub.options.applicationServerKey)
+    if (!bytesEqual(existingKey, expectedKey)) {
+      await sub.unsubscribe().catch(() => {})
+      sub = null
+    }
+  }
   if (!sub) {
     sub = await readyReg.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapidKey),
+      applicationServerKey: expectedKey,
     })
   }
   return serializeSubscription(sub)

@@ -193,4 +193,61 @@ describe('Scheduled notification runner', () => {
     expect(patchedPrefs.pushSubscriptions).toHaveLength(1)
     expect(patchedPrefs.pushSubscriptions[0].endpoint).toBe('https://push.example.test/live')
   })
+
+  it('supports sendTest without mutating user attendance notification prefs and reports diagnostics', async () => {
+    const { privateKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+    })
+    const fakeServiceAccount = JSON.stringify({
+      client_email: 'bot@test-proj.iam.gserviceaccount.com',
+      private_key: privateKey,
+    })
+    const optedIn = makeBaseUser()
+    const notOptedIn = makeBaseUser({ prefs: { pushSubscriptions: [] } })
+
+    const jsonRes = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body })
+    const fakeFetch = vi.fn(async (url, init = {}) => {
+      if (url === 'https://oauth2.googleapis.com/token') {
+        return jsonRes({ access_token: 'tok-123', expires_in: 3600 })
+      }
+      if (init.method === 'PATCH') {
+        throw new Error('Should not patch prefs on clean sendTest run')
+      }
+      return jsonRes({
+        documents: [
+          {
+            name: 'projects/test-proj/databases/(default)/documents/users/u-sub',
+            fields: toFirestoreValue(optedIn).mapValue.fields,
+          },
+          {
+            name: 'projects/test-proj/databases/(default)/documents/users/u-nosub',
+            fields: toFirestoreValue(notOptedIn).mapValue.fields,
+          },
+        ],
+      })
+    })
+
+    const sent = []
+    const sendPush = vi.fn(async (sub, payload) => {
+      sent.push({ sub, payload })
+    })
+    const vapidKeys = generateVAPIDKeys()
+    const summary = await runNotificationJob({
+      projectId: 'test-proj',
+      serviceAccountJson: fakeServiceAccount,
+      vapidPublicKey: vapidKeys.publicKey,
+      vapidPrivateKey: vapidKeys.privateKey,
+      sendTest: true,
+      fetchImpl: fakeFetch,
+      sendPush,
+    })
+
+    expect(summary.usersScanned).toBe(2)
+    expect(summary.optedInUsers).toBe(1)
+    expect(summary.noPushSubUsers).toBe(1)
+    expect(summary.pushesSent).toBe(1)
+    expect(sent[0].payload.tag).toBe('att-push-test')
+  })
 })

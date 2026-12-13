@@ -308,6 +308,7 @@ export async function runNotificationJob({
   siteUrl = process.env.VITE_SITE_URL || 'https://attendance-tracker-rho-one.vercel.app',
   targetUid = process.env.TARGET_UID || '',
   dryRun = process.env.DRY_RUN === 'true',
+  sendTest = process.env.SEND_TEST === 'true',
   now = new Date(),
   fetchImpl = fetch,
   sendPush = (sub, payload) => sendNotification(sub, JSON.stringify(payload)),
@@ -336,18 +337,56 @@ export async function runNotificationJob({
   }
 
   const users = await listAllUserDocs({ projectId, accessToken, targetUid, fetchImpl })
-  const summary = { usersScanned: users.length, optedInUsers: 0, pushesSent: 0, deadEndpointsRemoved: 0, dryRun }
+  const summary = {
+    usersScanned: users.length,
+    optedInUsers: 0,
+    noPushSubUsers: 0,
+    usersWithDueEvents: 0,
+    alreadyUpToDateUsers: 0,
+    pushesSent: 0,
+    pushFailures: 0,
+    deadEndpointsRemoved: 0,
+    dryRun,
+    sendTest,
+  }
+  const base = siteUrl ? siteUrl.replace(/\/$/, '') : ''
 
   for (const { uid: userId, data } of users) {
     const subs = (data?.prefs?.pushSubscriptions || []).filter((s) => s?.endpoint && s?.keys?.p256dh && s?.keys?.auth)
-    if (data?.prefs?.pushEnabled === false || subs.length === 0) continue
+    if (data?.prefs?.pushEnabled === false || subs.length === 0) {
+      summary.noPushSubUsers++
+      continue
+    }
     summary.optedInUsers++
 
-    const { pushes, nextPrefs, changed } = evaluateUserPushNotifications({ userData: data, now, siteUrl })
-    if (!changed || pushes.length === 0) continue
+    let outboundPushes
+    let nextPrefs = structuredClone(data.prefs || {})
+    let shouldPatchPrefs = false
+
+    if (sendTest) {
+      outboundPushes = [
+        {
+          title: 'Attendance Tracker — Push Test',
+          body: 'Background push alerts are working on this device.',
+          url: base ? `${base}/?tab=overview` : '/?tab=overview',
+          tag: 'att-push-test',
+        },
+      ]
+      summary.usersWithDueEvents++
+    } else {
+      const evaluated = evaluateUserPushNotifications({ userData: data, now, siteUrl })
+      if (!evaluated.changed || evaluated.pushes.length === 0) {
+        summary.alreadyUpToDateUsers++
+        continue
+      }
+      summary.usersWithDueEvents++
+      outboundPushes = evaluated.pushes
+      nextPrefs = evaluated.nextPrefs
+      shouldPatchPrefs = true
+    }
 
     const deadEndpoints = new Set()
-    for (const pushPayload of pushes) {
+    for (const pushPayload of outboundPushes) {
       if (dryRun) {
         console.log(`[dry-run] uid=${userId} tag=${pushPayload.tag} title="${pushPayload.title}"`)
         summary.pushesSent++
@@ -362,7 +401,10 @@ export async function runNotificationJob({
           if (err?.statusCode === 404 || err?.statusCode === 410) {
             deadEndpoints.add(sub.endpoint)
           } else {
-            console.warn(`Push failed for uid=${userId}: ${err?.message || err}`)
+            summary.pushFailures++
+            console.warn(
+              `Push failed for uid=${userId} status=${err?.statusCode || 'unknown'}: ${err?.body || err?.message || err}`
+            )
           }
         }
       }
@@ -371,9 +413,10 @@ export async function runNotificationJob({
     if (deadEndpoints.size > 0) {
       nextPrefs.pushSubscriptions = (nextPrefs.pushSubscriptions || []).filter((s) => !deadEndpoints.has(s.endpoint))
       summary.deadEndpointsRemoved += deadEndpoints.size
+      shouldPatchPrefs = true
     }
 
-    if (!dryRun) {
+    if (!dryRun && shouldPatchPrefs) {
       await patchUserPrefs({ projectId, uid: userId, prefs: nextPrefs, accessToken, fetchImpl })
     }
   }

@@ -16,6 +16,11 @@ on:
         required: false
         default: ''
         type: string
+      send_test:
+        description: Send a one-off test push to verify device delivery (bypasses daily schedule)
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: daily-notifications
@@ -49,4 +54,5 @@ jobs:
           VITE_SITE_URL: ${{ secrets.VITE_SITE_URL || 'https://attendance-tracker-rho-one.vercel.app' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           TARGET_UID: ${{ inputs.target_uid || '' }}
+          SEND_TEST: ${{ inputs.send_test || 'false' }}
         run: node scripts/send-notifications.mjs

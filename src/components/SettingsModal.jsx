@@ -248,6 +248,11 @@ export default function SettingsModal({
             Push alerts active on this device — daily reminders arrive even when the app is closed.
           </p>
         )}
+        {!demoMode && pushSupported && !hasVapidKey && (
+          <p className="mut small-note">
+            Background push alerts are inactive because <code>VITE_VAPID_PUBLIC_KEY</code> is missing from this build.
+          </p>
+        )}
       </div>
 
       {!demoMode && data.years.length > 0 && (

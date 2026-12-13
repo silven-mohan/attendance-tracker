@@ -84,7 +84,7 @@ These short-lived toast notifications appear for immediate feedback and auto-dis
 
 - **Background Web Push**: [`public/sw.js`](../public/sw.js) handles incoming `push` events and deep-links `notificationclick` directly to `/?tab=log&date=...`, `/?tab=reports`, or `/?tab=overview`.
 - **Foreground Fallback**: When the app is open, `useNotifications` prefers `ServiceWorkerRegistration.showNotification(...)` and falls back to `new Notification(...)` or the in-app toast stack.
-- **Manual Test Run**: In GitHub → **Actions → Daily Attendance Push Notifications → Run workflow**, use `dry_run: true` (and optional `target_uid`) to verify notifications before sending live pushes.
+- **Manual Test Run**: In GitHub → **Actions → Daily Attendance Push Notifications → Run workflow**, use `dry_run: true` to preview, or enable `send_test: true` (with `dry_run` unchecked and optional `target_uid`) to send an immediate test push bypassing today's schedule/already-notified checks. Check the `Notification run complete:` summary (`optedInUsers`, `noPushSubUsers`, `alreadyUpToDateUsers`, `pushesSent`, `pushFailures`) in the job log.
 - **Setup**: See [Deployment](deployment.md#scheduled-push-notifications-github-actions) for generating VAPID keys and adding the GitHub Secrets (`FIREBASE_SERVICE_ACCOUNT_JSON`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`).
 - **If Settings shows `Alerts blocked in browser`**:
   - **Chrome / Edge**: Click the site settings icon next to the URL bar, change **Notifications** from **Block** to **Allow**, and reload.
