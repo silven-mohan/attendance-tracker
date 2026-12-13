@@ -92,22 +92,24 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
       >
         {mode === 'in' ? 'Sign in' : 'Create account'}
       </button>
-      {mode === 'in' && (
-        <button type="button" className="ghost full-btn" onClick={handleReset}>
-          Forgot password?
+      <div className="auth-secondary-links">
+        {mode === 'in' && (
+          <button type="button" className="auth-link-btn" onClick={handleReset}>
+            Forgot password?
+          </button>
+        )}
+        <button
+          type="button"
+          className="auth-link-btn"
+          onClick={() => {
+            setErr('')
+            setInfo('')
+            setMode(mode === 'in' ? 'up' : 'in')
+          }}
+        >
+          {mode === 'in' ? 'New here? Create an account' : 'Already have an account? Sign in'}
         </button>
-      )}
-      <button
-        type="button"
-        className="ghost full-btn"
-        onClick={() => {
-          setErr('')
-          setInfo('')
-          setMode(mode === 'in' ? 'up' : 'in')
-        }}
-      >
-        {mode === 'in' ? 'New here? Create an account' : 'Already have an account? Sign in'}
-      </button>
+      </div>
     </>
   )
 }

@@ -10,6 +10,8 @@ html,
 body {
   margin: 0;
   padding: 0;
+  background: var(--ground, #061322);
+  color: var(--ink, #f1f8ff);
   -webkit-text-size-adjust: 100%;
 }
 

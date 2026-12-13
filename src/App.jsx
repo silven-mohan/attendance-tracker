@@ -1,23 +1,25 @@
 // SPDX-License-Identifier: MIT
 
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { signOut } from 'firebase/auth'
 import { auth } from './services/firebase'
 import { iso, migrateRecordsBeforeScheduleEdit, snapshotRecord } from './domain/calc'
+import { buildSampleWorkspace } from './domain/sampleData'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useUserSync } from './hooks/useUserSync'
 import { usePreferences } from './hooks/usePreferences'
 import { useNotifications } from './hooks/useNotifications'
+import { spawnSparkles } from './components/sparkles'
 import ErrorBoundary from './components/ErrorBoundary'
 import { SkeletonLoader } from './components/SkeletonLoader'
 import { EffectsControls, SeasonControls, TopHeader } from './components/TopHeader'
 import { ToastStack } from './components/ToastStack'
-import { spawnSparkles } from './components/sparkles'
 import ConfettiBurst from './components/ConfettiBurst'
 import NotificationCenter from './components/NotificationCenter'
 import ShareModal from './components/ShareModal'
 import SettingsModal from './components/SettingsModal'
+import { StatusBadge } from './components/ui/Primitives'
 import Login from './screens/Login'
 import Overview from './screens/Overview'
 import Log from './screens/Log'
@@ -33,47 +35,88 @@ const WeatherFooter = lazy(() => import('./scene/core/WeatherFooter'))
 function AppInner() {
   const {
     user,
-    data,
-    dataRef,
+    data: userData,
+    dataRef: userDataRef,
     loadState,
     loadError,
     syncState,
     syncError,
     loadUserDoc,
     commitSave,
-    patch,
+    patch: userPatch,
     handleSignOut,
     prepareDeleteAccount,
   } = useUserSync()
 
   const [tab, setTab] = useState('overview')
   const [date, setDate] = useState(iso(new Date()))
-  const [setup, setSetup] = useState(null) // null | 'new' | 'edit' | 'import'
+  const [setup, setSetup] = useState(null)
   const [importDraft, setImportDraft] = useState(null)
   const [shareModalOpen, setShareModalOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [appEl, setAppEl] = useState(null)
-  const isMobileNav = useMediaQuery('(max-width: 640px)')
+  const isMobileNav = useMediaQuery('(max-width: 767px)')
+
+  const [demoMode, setDemoMode] = useState(false)
+  const [demoData, setDemoData] = useState(null)
+  const demoDataRef = useRef(demoData)
+  useEffect(() => {
+    demoDataRef.current = demoData
+  }, [demoData])
+
+  const activeData = demoMode ? demoData : userData
+  const activeDataRef = demoMode ? demoDataRef : userDataRef
+  const activePatch = useCallback(
+    (fn) => {
+      if (demoMode) {
+        setDemoData((d) => (d ? fn(structuredClone(d)) : d))
+      } else {
+        userPatch(fn)
+      }
+    },
+    [demoMode, userPatch]
+  )
+
+  const toggleDemoMode = useCallback(() => {
+    setDemoMode((prev) => {
+      const next = !prev
+      if (next) {
+        setDemoData(buildSampleWorkspace(iso(new Date())))
+        setSetup(null)
+        setTab('overview')
+        setDate(iso(new Date()))
+      } else {
+        setSetup(null)
+        setTab('overview')
+      }
+      return next
+    })
+  }, [])
+
+  const resetDemoData = useCallback(() => {
+    setDemoData(buildSampleWorkspace(iso(new Date())))
+    setDate(iso(new Date()))
+  }, [])
 
   const [shareRoute, setShareRoute] = useState(() => {
     if (typeof window === 'undefined') return null
-    const fromPath = extractShareRoute(window.location.pathname)
-    if (fromPath) {
-      try {
-        if (fromPath.valid) sessionStorage.setItem('att-pending-share', fromPath.id)
-      } catch {}
-      return fromPath
-    }
-    try {
-      const pending = sessionStorage.getItem('att-pending-share')
-      if (pending) return { id: pending, valid: isValidShareId(pending) }
-    } catch {}
-    return null
+    const id = extractShareRoute(window.location.pathname)
+    return id ? { id, valid: isValidShareId(id) } : null
   })
 
-  const year = data?.years.find((y) => y.id === data.activeId) || data?.years.find((y) => !y.archived) || data?.years[0]
-  const showSetup = Boolean(user && data && (setup || !year))
+  const dismissShareRoute = useCallback(() => {
+    setShareRoute(null)
+    if (typeof window !== 'undefined' && extractShareRoute(window.location.pathname)) {
+      window.history.replaceState(null, '', '/')
+    }
+  }, [])
+
+  const year =
+    activeData?.years.find((y) => y.id === activeData.activeId) ||
+    activeData?.years.find((y) => !y.archived) ||
+    activeData?.years[0]
+  const showSetup = Boolean((user || demoMode) && activeData && (setup || !year))
 
   const {
     prefSeason,
@@ -87,25 +130,22 @@ function AppInner() {
     setSeason,
     cycleTone,
     setEffects,
-  } = usePreferences({ data, patch, appEl, user, showSetup, tab, year })
+  } = usePreferences({ data: activeData, patch: activePatch, appEl, user: user || demoMode, showSetup, tab, year })
 
   const { toasts, dismissToast, srAlert, confettiKey, recentPastSavesRef, notify, recordEvents, askPerm } =
-    useNotifications({ user, loadState, dataRef, patch, setDate, setTab })
+    useNotifications({
+      user,
+      loadState,
+      dataRef: activeDataRef,
+      patch: activePatch,
+      setDate,
+      setTab,
+    })
 
   const goLog = useCallback((targetDate) => {
     if (targetDate) setDate(targetDate)
     setTab('log')
   }, [])
-
-  const dismissShareRoute = () => {
-    setShareRoute(null)
-    try {
-      sessionStorage.removeItem('att-pending-share')
-    } catch {}
-    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/s/')) {
-      window.history.replaceState(null, '', '/')
-    }
-  }
 
   const renderScene = (sceneProps) =>
     effectsMode !== 'off' && (
@@ -114,7 +154,7 @@ function AppInner() {
       </Suspense>
     )
 
-  if (shareRoute && user !== undefined) {
+  if (shareRoute && user !== undefined && !demoMode) {
     return (
       <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
         {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
@@ -140,7 +180,7 @@ function AppInner() {
     )
   }
 
-  if (user === undefined) {
+  if (user === undefined && !demoMode) {
     return (
       <div className="app" ref={setAppEl} data-season="winter" data-tone="dark" data-tod="night">
         {renderScene({ name: 'winter', tod: 'night', todayMd, fixedMinutes: 0, effectsMode, onMeasuredLowPower })}
@@ -149,11 +189,11 @@ function AppInner() {
     )
   }
 
-  if (!user) {
+  if (!user && !demoMode) {
     return (
       <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
         {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
-        <Login season={season} tone={effectiveTone} />
+        <Login season={season} tone={effectiveTone} onStartDemo={toggleDemoMode} />
         {effectsMode !== 'off' && (
           <Suspense fallback={null}>
             <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
@@ -163,7 +203,7 @@ function AppInner() {
     )
   }
 
-  if (user && loadState === 'error') {
+  if (!demoMode && user && loadState === 'error') {
     return (
       <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
         {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
@@ -185,7 +225,7 @@ function AppInner() {
     )
   }
 
-  if (!data) {
+  if (!activeData) {
     return (
       <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
         {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
@@ -195,13 +235,13 @@ function AppInner() {
   }
 
   const handleArchiveToggle = (yearId) =>
-    patch((d) => {
+    activePatch((d) => {
       d.years = d.years.map((x) => (x.id === yearId ? { ...x, archived: !x.archived } : x))
       return d
     })
 
   const handleDeleteYear = (yearId) => {
-    patch((d) => {
+    activePatch((d) => {
       const remaining = d.years.filter((x) => x.id !== yearId)
       d.years = remaining
       if (d.activeId === yearId) d.activeId = remaining.find((x) => !x.archived)?.id || remaining[0]?.id || null
@@ -210,11 +250,11 @@ function AppInner() {
     setSetup(null)
   }
 
-  const muteCelebrations = Boolean(data?.prefs?.muteCelebrations)
-  const notifications = data?.prefs?.notifications || []
+  const muteCelebrations = Boolean(activeData?.prefs?.muteCelebrations)
+  const notifications = activeData?.prefs?.notifications || []
   const unreadCount = notifications.filter((n) => !n.read).length
   const toggleMuteCelebrations = () =>
-    patch((d) => {
+    activePatch((d) => {
       const p = (d.prefs ||= {})
       p.muteCelebrations = !p.muteCelebrations
       return d
@@ -237,7 +277,7 @@ function AppInner() {
         { d, ts: nowMs },
       ]
     }
-    const shownMap = data.prefs?.shownEvents?.[year.id] || {}
+    const shownMap = activeData.prefs?.shownEvents?.[year.id] || {}
     const evalRes = evaluateSaveEvents({
       prevYear: year,
       nextYear: previewYear,
@@ -247,7 +287,7 @@ function AppInner() {
       isBulkBackfill: recentPastSavesRef.current.length >= 3,
     })
 
-    patch((n) => {
+    activePatch((n) => {
       const yObj = n.years.find((q) => q.id === year.id)
       if (!yObj) return n
       const nextClean = r ? snapshotRecord(yObj, d, r, today) : null
@@ -272,7 +312,7 @@ function AppInner() {
         skipSystem: true,
         actionLabel: 'Undo',
         actionFn: () =>
-          patch((n) => {
+          activePatch((n) => {
             const yObj = n.years.find((q) => q.id === year.id)
             if (!yObj) return n
             if (prevRec) yObj.records[d] = prevRec
@@ -316,13 +356,14 @@ function AppInner() {
           setEffects={setEffects}
           isMobileNav={isMobileNav}
           year={year}
-          years={data.years}
+          years={activeData.years}
           onSelectYear={(id) =>
-            patch((d) => {
+            activePatch((d) => {
               d.activeId = id
               return d
             })
           }
+          demoMode={demoMode}
           syncState={syncState}
           syncError={syncError}
           onRetrySave={() => void commitSave()}
@@ -333,6 +374,23 @@ function AppInner() {
           onOpenSettings={() => setSettingsOpen(true)}
           askPerm={askPerm}
         />
+
+        {demoMode && (
+          <div className="card demo-banner" role="region" aria-label="Sample Demo Mode notice">
+            <div className="demo-banner-copy">
+              <StatusBadge tone="warn">Demo Mode</StatusBadge>
+              <span>Exploring sample B.Tech CSE Semester 4 workspace. Changes remain local.</span>
+            </div>
+            <div className="demo-banner-actions">
+              <button type="button" className="ghost" onClick={resetDemoData}>
+                Reset sample
+              </button>
+              <button type="button" className="big" onClick={toggleDemoMode}>
+                Exit Demo
+              </button>
+            </div>
+          </div>
+        )}
 
         <main className="page-enter" key={showSetup ? 'setup' : tab}>
           {showSetup ? (
@@ -357,7 +415,7 @@ function AppInner() {
                 const finalYear = baseYear
                   ? { ...savedYear, records: { ...baseYear.records, ...(savedYear.records || {}) } }
                   : savedYear
-                patch((d) => {
+                activePatch((d) => {
                   d.years = [...d.years.filter((x) => x.id !== finalYear.id), finalYear]
                   d.activeId = finalYear.id
                   return d
@@ -377,7 +435,7 @@ function AppInner() {
                   <button type="button" className="ghost" onClick={() => setSetup('edit')}>
                     Edit year
                   </button>
-                  <button type="button" className="ghost" onClick={() => setSetup('new')}>
+                  <button type="button" className="primary-outline" onClick={() => setSetup('new')}>
                     + New year
                   </button>
                 </div>
@@ -403,7 +461,9 @@ function AppInner() {
                   onSave={saveDateAttendance}
                 />
               )}
-              {tab === 'reports' && <Reports y={year} season={season} tone={effectiveTone} notify={notify} />}
+              {tab === 'reports' && (
+                <Reports y={year} season={season} tone={effectiveTone} notify={notify} goLog={goLog} />
+              )}
             </>
           )}
         </main>
@@ -418,7 +478,7 @@ function AppInner() {
         isMobileNav &&
         appEl &&
         createPortal(
-          <nav className="tab-pills tab-pills-mobile" aria-label="Workspace sections">
+          <nav className="tab-pills tab-pills-mobile" aria-label="Primary sections">
             {tabButtons}
           </nav>,
           appEl
@@ -429,8 +489,10 @@ function AppInner() {
         createPortal(
           <SettingsModal
             user={user}
-            data={data}
+            data={activeData}
             year={year}
+            demoMode={demoMode}
+            onToggleDemo={toggleDemoMode}
             isMobileNav={isMobileNav}
             seasonControls={<SeasonControls prefSeason={prefSeason} setSeason={setSeason} />}
             effectsControls={<EffectsControls effectsMode={effectsMode} setEffects={setEffects} />}
@@ -441,7 +503,7 @@ function AppInner() {
             onToggleMute={toggleMuteCelebrations}
             askPerm={askPerm}
             onSwitchYear={(id) =>
-              patch((d) => {
+              activePatch((d) => {
                 d.activeId = id
                 return d
               })
@@ -449,7 +511,7 @@ function AppInner() {
             onToggleArchiveYear={handleArchiveToggle}
             onDeleteYear={handleDeleteYear}
             onRestoreBackup={(restored) => {
-              patch((d) => ({ ...d, ...restored }))
+              userPatch((d) => ({ ...d, ...restored }))
               notify(
                 'Backup restored',
                 `Loaded ${restored.years.length} academic ${restored.years.length === 1 ? 'year' : 'years'}.`,
@@ -458,7 +520,7 @@ function AppInner() {
               )
             }}
             onSetReminderHour={(hour) =>
-              patch((d) => {
+              activePatch((d) => {
                 ;(d.prefs ||= {}).reminderHour = hour
                 return d
               })
@@ -473,7 +535,16 @@ function AppInner() {
       {shareModalOpen &&
         year &&
         appEl &&
-        createPortal(<ShareModal user={user} year={year} onClose={() => setShareModalOpen(false)} />, appEl)}
+        createPortal(
+          <ShareModal
+            user={user}
+            year={year}
+            demoMode={demoMode}
+            onExitDemo={toggleDemoMode}
+            onClose={() => setShareModalOpen(false)}
+          />,
+          appEl
+        )}
 
       {notifOpen &&
         appEl &&
@@ -484,42 +555,42 @@ function AppInner() {
             muteCelebrations={muteCelebrations}
             onToggleMute={toggleMuteCelebrations}
             onMarkAllRead={() =>
-              patch((d) => {
+              activePatch((d) => {
                 const p = (d.prefs ||= {})
                 p.notifications = (p.notifications || []).map((x) => ({ ...x, read: true }))
                 return d
               })
             }
             onClear={() =>
-              patch((d) => {
+              activePatch((d) => {
                 ;(d.prefs ||= {}).notifications = []
                 return d
               })
             }
-            onOpenDate={(targetDate) => {
+            onOpenDate={(d) => {
               setNotifOpen(false)
-              setDate(targetDate)
-              setTab('log')
+              goLog(d)
             }}
             onClose={() => setNotifOpen(false)}
           />,
           appEl
         )}
 
-      {appEl &&
-        createPortal(<ConfettiBurst burstKey={confettiKey} muted={muteCelebrations || effectsMode === 'off'} />, appEl)}
-      <div className="sr-only" role="alert" aria-live="assertive">
+      <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
         {srAlert}
       </div>
+      {!muteCelebrations && <ConfettiBurst triggerKey={confettiKey} />}
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   )
 }
 
-export default function App() {
+export function App() {
   return (
     <ErrorBoundary>
       <AppInner />
     </ErrorBoundary>
   )
 }
+
+export default App

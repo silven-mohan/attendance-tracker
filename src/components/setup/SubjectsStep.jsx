@@ -5,6 +5,8 @@ import { COLORS, scheduleSid, subjectColor, uid } from '../../domain/calc'
 
 export function SubjectsStep({ f, season, tone, set, setF }) {
   const [sub, setSub] = useState('')
+  const [subCode, setSubCode] = useState('')
+  const [subType, setSubType] = useState('Theory')
   const [subMin, setSubMin] = useState('')
 
   const addSubject = () => {
@@ -13,10 +15,33 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
     const minPct = Number.isFinite(parsedMin) && parsedMin >= 1 && parsedMin <= 100 ? parsedMin : null
     set('subjects', [
       ...f.subjects,
-      { id: uid(), name: sub.trim(), color: COLORS[f.subjects.length % COLORS.length], ...(minPct ? { minPct } : {}) },
+      {
+        id: uid(),
+        name: sub.trim(),
+        ...(subCode.trim() ? { code: subCode.trim().toUpperCase() } : {}),
+        ...(subType ? { type: subType } : {}),
+        color: COLORS[f.subjects.length % COLORS.length],
+        ...(minPct ? { minPct } : {}),
+      },
     ])
     setSub('')
+    setSubCode('')
     setSubMin('')
+  }
+
+  const updateSubjectField = (sid, field, val) => {
+    set(
+      'subjects',
+      f.subjects.map((s) => {
+        if (s.id !== sid) return s
+        if (!val) {
+          const next = { ...s }
+          delete next[field]
+          return next
+        }
+        return { ...s, [field]: val }
+      })
+    )
   }
 
   const updateSubjectMin = (sid, raw) => {
@@ -70,72 +95,100 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
       <div className="sec-head">
         <span className="sec-num">02</span>
         <div>
-          <h3>Subjects, Min % &amp; Opening Balance</h3>
+          <h3>Subjects, Targets &amp; Opening Balance</h3>
           <p className="mut">
-            Add courses, optional minimum %, and prior held/attended counts if starting mid-term (defaults to 0).
+            Configure course codes, Theory/Lab types, custom minimum %, and prior attended/held counts if joining
+            mid-term.
           </p>
         </div>
       </div>
-      <div className="chips subject-chips">
-        {f.subjects.map((s, idx) => (
-          <span key={s.id} className="chip subject-chip">
-            <i style={{ background: subjectColor(s, idx, season, tone) }} />
-            <span className="chip-name">{s.name}</span>
-            <label className="min-inline">
-              <span>Min</span>
+
+      {f.subjects.length > 0 && (
+        <div className="subject-rows">
+          {f.subjects.map((s, idx) => (
+            <div key={s.id} className="subject-row">
+              <i style={{ background: subjectColor(s, idx, season, tone) }} />
+              <div className="subject-row-title">{s.name}</div>
               <input
-                type="number"
-                min="1"
-                max="100"
-                aria-label={`Minimum percentage for ${s.name}`}
-                value={s.minPct ?? ''}
-                placeholder={String(f.target || 75)}
-                onChange={(e) => updateSubjectMin(s.id, e.target.value)}
+                aria-label={`Course code for ${s.name}`}
+                value={s.code || ''}
+                placeholder="Code"
+                onChange={(e) => updateSubjectField(s.id, 'code', e.target.value.toUpperCase())}
               />
-              <span>%</span>
-            </label>
-            <label className="min-inline" title="Opening balance if joining mid-term">
-              <span>Prior</span>
-              <input
-                type="number"
-                min="0"
-                max="999"
-                aria-label={`Prior attended for ${s.name}`}
-                value={s.initialAttended ?? ''}
-                placeholder="0"
-                onChange={(e) => updateOpeningBalance(s.id, 'initialAttended', e.target.value)}
-              />
-              <span>/</span>
-              <input
-                type="number"
-                min="0"
-                max="999"
-                aria-label={`Prior held for ${s.name}`}
-                value={s.initialHeld ?? ''}
-                placeholder="0"
-                onChange={(e) => updateOpeningBalance(s.id, 'initialHeld', e.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              className="rm-btn"
-              aria-label={`Remove ${s.name}`}
-              onClick={() => removeSubject(s.id)}
-            >
-              ×
-            </button>
-          </span>
-        ))}
-      </div>
-      <div className="acts subject-add-acts">
+              <select
+                aria-label={`Type for ${s.name}`}
+                value={s.type || 'Theory'}
+                onChange={(e) => updateSubjectField(s.id, 'type', e.target.value)}
+              >
+                <option value="Theory">Theory</option>
+                <option value="Laboratory">Laboratory</option>
+              </select>
+              <label className="min-inline">
+                <span>Min</span>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  aria-label={`Minimum percentage for ${s.name}`}
+                  value={s.minPct ?? ''}
+                  placeholder={String(f.target || 75)}
+                  onChange={(e) => updateSubjectMin(s.id, e.target.value)}
+                />
+                <span>%</span>
+              </label>
+              <label className="min-inline" title="Prior attended / held classes if joining mid-term">
+                <span>Prior</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="999"
+                  aria-label={`Prior attended for ${s.name}`}
+                  value={s.initialAttended ?? ''}
+                  placeholder="0"
+                  onChange={(e) => updateOpeningBalance(s.id, 'initialAttended', e.target.value)}
+                />
+                <span>/</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="999"
+                  aria-label={`Prior held for ${s.name}`}
+                  value={s.initialHeld ?? ''}
+                  placeholder="0"
+                  onChange={(e) => updateOpeningBalance(s.id, 'initialHeld', e.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                className="rm-btn"
+                aria-label={`Remove ${s.name}`}
+                onClick={() => removeSubject(s.id)}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="subject-add-acts">
         <input
           value={sub}
           onChange={(e) => setSub(e.target.value)}
-          placeholder="Subject name (e.g. Data Structures)"
+          placeholder="Subject name (e.g. Database Management Systems)"
           onKeyDown={(e) => e.key === 'Enter' && addSubject()}
         />
         <input
-          className="min-pct-input"
+          value={subCode}
+          onChange={(e) => setSubCode(e.target.value)}
+          placeholder="Code (e.g. CS401)"
+          onKeyDown={(e) => e.key === 'Enter' && addSubject()}
+        />
+        <select aria-label="New subject type" value={subType} onChange={(e) => setSubType(e.target.value)}>
+          <option value="Theory">Theory</option>
+          <option value="Laboratory">Laboratory</option>
+        </select>
+        <input
           type="number"
           min="1"
           max="100"
@@ -145,7 +198,7 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
           placeholder={`Min % (${f.target || 75})`}
           onKeyDown={(e) => e.key === 'Enter' && addSubject()}
         />
-        <button type="button" disabled={!sub.trim()} onClick={addSubject}>
+        <button type="button" className="big" disabled={!sub.trim()} onClick={addSubject}>
           Add subject
         </button>
       </div>

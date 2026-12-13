@@ -12,6 +12,7 @@ export function SeasonControls({ prefSeason, setSeason }) {
           key={s}
           type="button"
           className={prefSeason === s ? 'on' : ''}
+          aria-pressed={prefSeason === s}
           onClick={() => setSeason(s)}
           title={SEASON_META[s].label}
         >
@@ -34,7 +35,13 @@ export function EffectsControls({ effectsMode, setEffects }) {
         ['lite', 'Lite'],
         ['off', 'Off'],
       ].map(([mode, label]) => (
-        <button key={mode} type="button" className={effectsMode === mode ? 'on' : ''} onClick={() => setEffects(mode)}>
+        <button
+          key={mode}
+          type="button"
+          className={effectsMode === mode ? 'on' : ''}
+          aria-pressed={effectsMode === mode}
+          onClick={() => setEffects(mode)}
+        >
           {label}
         </button>
       ))}
@@ -55,6 +62,7 @@ export function TopHeader({
   year,
   years,
   onSelectYear,
+  demoMode,
   syncState,
   syncError,
   onRetrySave,
@@ -79,7 +87,15 @@ export function TopHeader({
     </button>
   )
 
-  const syncPill = (
+  const syncPill = demoMode ? (
+    <span
+      className="sync-pill sync-demo"
+      role="status"
+      title="Local sample data — changes are not saved to your account"
+    >
+      Demo · Local
+    </span>
+  ) : (
     <span
       className={`sync-pill sync-${syncState}`}
       role={syncState === 'error' ? 'alert' : 'status'}
@@ -104,10 +120,11 @@ export function TopHeader({
     <header className="top card-bar">
       <div className="brand">
         <BrandMark />
-        <div>
+        <div className="brand-copy">
           <h1>Attendance</h1>
           <span className="brand-sub">
             {SEASON_META[season]?.label} · {effectiveTone}
+            {year ? ` · ${year.name}` : ''}
           </span>
         </div>
       </div>
@@ -129,7 +146,7 @@ export function TopHeader({
         </div>
       ) : (
         <div className="top-controls">
-          {year && (
+          {year && !demoMode && (
             <select
               className="year-sel"
               aria-label="Academic year"
@@ -148,22 +165,26 @@ export function TopHeader({
             {effectiveTone === 'light' ? '☀' : '☾'} {TONE_LABEL[prefTone]}
           </button>
           <EffectsControls effectsMode={effectsMode} setEffects={setEffects} />
-          {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
-            <button type="button" className="ghost" onClick={askPerm}>
-              Reminders
-            </button>
-          )}
+          {!demoMode &&
+            typeof window !== 'undefined' &&
+            'Notification' in window &&
+            Notification.permission !== 'granted' && (
+              <button type="button" className="ghost" onClick={askPerm}>
+                Reminders
+              </button>
+            )}
           {notifButton}
           {syncPill}
           <button
             type="button"
-            className="ghost settings-btn"
+            className="ghost settings-btn settings-btn-wide"
             aria-expanded={settingsOpen}
             aria-haspopup="dialog"
             aria-label="Settings and account"
             onClick={onOpenSettings}
           >
-            ⚙ Settings
+            <span aria-hidden="true">⚙</span>
+            <span>Settings</span>
           </button>
         </div>
       )}

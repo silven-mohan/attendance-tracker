@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   conducted,
@@ -16,6 +16,7 @@ import { monthName } from '../constants'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { spawnSparkles } from '../components/sparkles'
 import { Step } from '../components/Step'
+import { StatusBadge } from '../components/ui/Primitives'
 
 function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
   const today = iso(new Date())
@@ -36,6 +37,7 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
   const noScheduledSubjects = isUnscheduledHoliday(y, date)
   const weekdayLong = parse(date).toLocaleDateString('en', { weekday: 'long' })
   const a = (s, c) => Math.min(att[s.id] ?? c, c)
+
   const commit = (e) => {
     if (isFuture) {
       if (status === 'holiday') {
@@ -66,9 +68,9 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
       <div className="day-head">
         <h3>{parse(date).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
         <div className="day-head-badges">
-          {hol && <span className="status-pill neutral">Public holiday: {hol.name}</span>}
+          {hol && <StatusBadge tone="neutral">Public holiday: {hol.name}</StatusBadge>}
           {!hol && noScheduledSubjects && status !== 'holiday' && (
-            <span className="status-pill neutral">Off day · Holiday</span>
+            <StatusBadge tone="neutral">Off day · Holiday</StatusBadge>
           )}
           <button type="button" className="ghost sheet-close" onClick={onCloseSheet} aria-label="Close day editor">
             Done
@@ -76,63 +78,101 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
         </div>
       </div>
 
-      <div className="seg day-seg">
+      <div className="seg day-seg" role="group" aria-label="Day type">
         {[
           ['normal', 'Regular day'],
           ['holiday', 'Holiday'],
           ['working', 'Working day'],
         ].map(([k, l]) => (
-          <button key={k} type="button" className={status === k ? 'on' : ''} onClick={() => setStatus(k)}>
+          <button
+            key={k}
+            type="button"
+            className={status === k ? 'on' : ''}
+            aria-pressed={status === k}
+            onClick={() => setStatus(k)}
+          >
             {l}
           </button>
         ))}
       </div>
 
       {isFuture && (
-        <p className="mut">
+        <p className="mut small-note">
           Future date — you can mark it as a holiday or working day, and log attendance once the day arrives.
         </p>
       )}
-      {status === 'holiday' && <p className="mut">Marked as a holiday — 0 classes counted for this date.</p>}
+      {status === 'holiday' && <p className="mut small-note">Marked as a holiday — 0 classes counted for this date.</p>}
       {status !== 'holiday' && rows.length === 0 && noScheduledSubjects && (
-        <p className="mut">
-          No subjects are scheduled on {weekdayLong}s, so this day is treated as a holiday (like weekends). Add an extra
-          session below if a makeup class took place.
+        <p className="mut small-note">
+          No subjects are scheduled on {weekdayLong}s, so this day is treated as a holiday. Add an extra session below
+          if a makeup class took place.
         </p>
       )}
       {status !== 'holiday' && rows.length === 0 && !noScheduledSubjects && hol && (
-        <p className="mut">Public holiday ({hol.name}). Switch to “Working day” above if classes were held.</p>
+        <p className="mut small-note">
+          Public holiday ({hol.name}). Switch to “Working day” above if classes were held.
+        </p>
       )}
 
-      {rows.map(({ s, idx, c }) => (
-        <div className="row day-row" key={s.id}>
-          <span className="sub-label">
-            <i style={{ background: subjectColor(s, idx, season, tone) }} />
-            {s.name}
-          </span>
-          <div className="steppers">
-            <label>
-              Held
-              <Step
-                v={c}
-                min={0}
-                max={12}
-                label="held"
-                set={(v) => {
-                  setCond({ ...cond, [s.id]: v })
-                  setAtt({ ...att, [s.id]: Math.min(a(s, c), v) })
-                }}
-              />
-            </label>
-            {!isFuture && (
+      {rows.map(({ s, idx, c }) => {
+        const curAtt = a(s, c)
+        return (
+          <div className="row day-row" key={s.id}>
+            <span className="sub-label">
+              <i style={{ background: subjectColor(s, idx, season, tone) }} />
+              <span className="sub-label-meta">
+                <span>{s.name}</span>
+                {(s.code || s.type) && (
+                  <span className="sub-label-code mono">{[s.code, s.type].filter(Boolean).join(' · ')}</span>
+                )}
+              </span>
+            </span>
+            <div className="steppers">
               <label>
-                Attended
-                <Step v={a(s, c)} min={0} max={c} label="attended" set={(v) => setAtt({ ...att, [s.id]: v })} />
+                Held
+                <Step
+                  v={c}
+                  min={0}
+                  max={12}
+                  label="held"
+                  set={(v) => {
+                    setCond({ ...cond, [s.id]: v })
+                    setAtt({ ...att, [s.id]: Math.min(curAtt, v) })
+                  }}
+                />
               </label>
-            )}
+              {!isFuture && (
+                <>
+                  <label>
+                    Attended
+                    <Step v={curAtt} min={0} max={c} label="attended" set={(v) => setAtt({ ...att, [s.id]: v })} />
+                  </label>
+                  {c > 0 && (
+                    <div className="quick-mark-btns">
+                      <button
+                        type="button"
+                        className={curAtt === c ? 'is-present' : 'ghost'}
+                        onClick={() => setAtt({ ...att, [s.id]: c })}
+                        title={`Mark all ${c} attended`}
+                      >
+                        ✓ Full
+                      </button>
+                      <button
+                        type="button"
+                        className={curAtt === 0 ? 'is-absent' : 'ghost'}
+                        onClick={() => setAtt({ ...att, [s.id]: 0 })}
+                        title="Mark absent (0 attended)"
+                      >
+                        ✕ 0
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
 
       {status !== 'holiday' && (
         <div className="extra-row">
@@ -146,7 +186,7 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
             <option value="">+ Add extra class / hour…</option>
             {y.subjects.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {s.code ? `${s.code} · ${s.name}` : s.name}
               </option>
             ))}
           </select>
@@ -241,6 +281,26 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave }) {
     return held > 0 && d <= today ? 'due' : ''
   }
 
+  const monthHistory = useMemo(() => {
+    const startOfMonth = parse(ym + '-01')
+    const daysInMonth = new Date(startOfMonth.getFullYear(), startOfMonth.getMonth() + 1, 0).getDate()
+    const items = []
+    for (let i = daysInMonth; i >= 1; i--) {
+      const d = iso(new Date(startOfMonth.getFullYear(), startOfMonth.getMonth(), i))
+      if (d < y.start || d > y.end || d > today) continue
+      const r = y.records[d]
+      const info = daySummary(y, d)
+      if (r?.status === 'holiday') {
+        items.push({ d, type: 'holiday', label: 'Marked holiday' })
+      } else if (logged(r) && info.held > 0) {
+        items.push({ d, type: 'logged', label: `${info.att}/${info.held} attended` })
+      } else if (info.held > 0 && d < today) {
+        items.push({ d, type: 'unmarked', label: `${info.held} unmarked` })
+      }
+    }
+    return items.slice(0, 14)
+  }, [ym, today, y])
+
   const sheetNodes = (
     <>
       {sheetOpen && <div className="sheet-backdrop" onClick={() => setSheetOpen(false)} aria-hidden="true" />}
@@ -259,70 +319,119 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave }) {
 
   return (
     <section className="log">
-      <div className="card cal-card">
-        <div className="mhead">
-          <button type="button" className="ghost icon-btn" onClick={() => shift(-1)} aria-label="Previous month">
-            ‹
-          </button>
-          <div className="mhead-mid">
-            <b>{monthName(ym)}</b>
-            {ym !== today.slice(0, 7) && today >= y.start && today <= y.end && (
-              <button type="button" className="today-btn" onClick={jumpToday}>
-                Today
-              </button>
-            )}
+      <div className="log-left">
+        <div className="card cal-card">
+          <div className="mhead">
+            <button type="button" className="ghost icon-btn" onClick={() => shift(-1)} aria-label="Previous month">
+              ‹
+            </button>
+            <div className="mhead-mid">
+              <b>{monthName(ym)}</b>
+              {ym !== today.slice(0, 7) && today >= y.start && today <= y.end && (
+                <button type="button" className="today-btn" onClick={jumpToday}>
+                  Today
+                </button>
+              )}
+            </div>
+            <button type="button" className="ghost icon-btn" onClick={() => shift(1)} aria-label="Next month">
+              ›
+            </button>
           </div>
-          <button type="button" className="ghost icon-btn" onClick={() => shift(1)} aria-label="Next month">
-            ›
-          </button>
+          <div className={`cal ${calDir > 0 ? 'cal-next' : 'cal-prev'}`} key={ym}>
+            {'SMTWTFS'.split('').map((c, i) => (
+              <span key={i} className="dh">
+                {c}
+              </span>
+            ))}
+            {cells.map((d, i) => {
+              if (!d) return <span key={'e' + i} />
+              const st = cls(d)
+              const info = st === 'out' ? { held: 0, ratio: null, dots: [] } : daySummary(y, d)
+              const style = info.ratio != null ? { '--heat': `${Math.round(14 + info.ratio * 34)}%` } : undefined
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  disabled={st === 'out'}
+                  style={style}
+                  className={`${st} ${d === date ? 'sel' : ''} ${d === today ? 'is-today' : ''}`}
+                  onClick={() => {
+                    setDate(d)
+                    setSheetOpen(true)
+                  }}
+                  title={info.held > 0 ? `${info.held} classes` : 'Holiday / Off'}
+                >
+                  <span>{+d.slice(8)}</span>
+                  {info.dots.length > 0 && st !== 'hol' && (
+                    <span className="cal-dots" aria-hidden="true">
+                      {info.dots.map((s) => (
+                        <em key={s.id} style={{ background: subjectColor(s, y.subjects.indexOf(s), season, tone) }} />
+                      ))}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+          <div className="cal-foot">
+            <p className="legend mut">
+              <span className="legend-item">
+                <i className="done" /> Logged
+              </span>
+              <span className="legend-item">
+                <i className="due" /> Needs log
+              </span>
+              <span className="legend-item">
+                <i className="hol" /> Holiday / Off
+              </span>
+            </p>
+            <button type="button" className="ghost sheet-fab" onClick={() => setSheetOpen(true)}>
+              Edit {parse(date).toLocaleDateString('en', { day: 'numeric', month: 'short' })}
+            </button>
+          </div>
         </div>
-        <div className={`cal ${calDir > 0 ? 'cal-next' : 'cal-prev'}`} key={ym}>
-          {'SMTWTFS'.split('').map((c, i) => (
-            <span key={i} className="dh">
-              {c}
-            </span>
-          ))}
-          {cells.map((d, i) => {
-            if (!d) return <span key={'e' + i} />
-            const st = cls(d)
-            const info = st === 'out' ? { held: 0, ratio: null, dots: [] } : daySummary(y, d)
-            const style = info.ratio != null ? { '--heat': `${Math.round(14 + info.ratio * 34)}%` } : undefined
-            return (
-              <button
-                key={d}
-                type="button"
-                disabled={st === 'out'}
-                style={style}
-                className={`${st} ${d === date ? 'sel' : ''} ${d === today ? 'is-today' : ''}`}
-                onClick={() => {
-                  setDate(d)
-                  setSheetOpen(true)
-                }}
-                title={info.held > 0 ? `${info.held} classes` : 'Holiday / Off'}
-              >
-                <span>{+d.slice(8)}</span>
-                {info.dots.length > 0 && st !== 'hol' && (
-                  <span className="cal-dots" aria-hidden="true">
-                    {info.dots.map((s) => (
-                      <em key={s.id} style={{ background: subjectColor(s, y.subjects.indexOf(s), season, tone) }} />
-                    ))}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-        <div className="cal-foot">
-          <p className="legend mut">
-            <i className="done" /> Logged <i className="due" /> Needs log <i className="hol" /> Holiday / Off
-          </p>
-          <button type="button" className="ghost sheet-fab" onClick={() => setSheetOpen(true)}>
-            Edit {parse(date).toLocaleDateString('en', { day: 'numeric', month: 'short' })}
-          </button>
+
+        <div className="card history-card">
+          <h4>Recent activity · {monthName(ym)}</h4>
+          {monthHistory.length === 0 ? (
+            <p className="mut small-note">No logged or scheduled past days in this month yet.</p>
+          ) : (
+            <div className="history-list">
+              {monthHistory.map((item) => (
+                <button
+                  key={item.d}
+                  type="button"
+                  className={`history-item ${item.d === date ? 'is-selected' : ''}`}
+                  onClick={() => {
+                    setDate(item.d)
+                    setSheetOpen(true)
+                  }}
+                >
+                  <span className="history-date mono">{item.d}</span>
+                  <StatusBadge tone={item.type === 'unmarked' ? 'warn' : item.type === 'holiday' ? 'neutral' : 'good'}>
+                    {item.label}
+                  </StatusBadge>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {isSheetMode && appEl ? createPortal(sheetNodes, appEl) : sheetNodes}
+      {isSheetMode && sheetOpen && appEl ? (
+        createPortal(sheetNodes, appEl)
+      ) : (
+        <DayEditor
+          key={date + JSON.stringify(y.records[date] || 0)}
+          y={y}
+          season={season}
+          tone={tone}
+          date={date}
+          onSave={onSave}
+          sheetOpen={false}
+          onCloseSheet={() => setSheetOpen(false)}
+        />
+      )}
     </section>
   )
 }

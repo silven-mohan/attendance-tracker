@@ -352,6 +352,19 @@ export const SEASON_KEYFRAMES = {
       cloudLit: '#d0dce8',
       cloudShadow: '#394054',
       fog: 'rgba(164, 182, 198, 0.34)',
+      lightSky: {
+        skyTop: '#96aab9',
+        skyMid: '#bccad6',
+        skyBot: '#dfe8ef',
+        glow: 'rgba(241, 247, 252, 0.50)',
+        ridge1: '#8ba0b0',
+        ridge2: '#5b6f7f',
+        ridge3: '#314250',
+        ground: '#19242e',
+        cloudLit: '#eef4f8',
+        cloudShadow: '#8ea0b0',
+        fog: 'rgba(214, 226, 236, 0.45)',
+      },
       uiDark: UI_DARK.monsoon,
       uiLight: UI_LIGHT.monsoon,
     },
@@ -522,6 +535,19 @@ export const SEASON_KEYFRAMES = {
       cloudLit: '#ebeef8',
       cloudShadow: '#5e6b91',
       fog: 'rgba(205, 216, 240, 0.36)',
+      lightSky: {
+        skyTop: '#a9c4e4',
+        skyMid: '#d5e4f5',
+        skyBot: '#eef4fc',
+        glow: 'rgba(255, 245, 214, 0.55)',
+        ridge1: '#9aaec9',
+        ridge2: '#687e9e',
+        ridge3: '#364a6b',
+        ground: '#1b2942',
+        cloudLit: '#ffffff',
+        cloudShadow: '#adc0db',
+        fog: 'rgba(232, 241, 252, 0.45)',
+      },
       uiDark: UI_DARK.winter,
       uiLight: UI_LIGHT.winter,
     },
@@ -538,6 +564,19 @@ export const SEASON_KEYFRAMES = {
       cloudLit: '#f5f7fc',
       cloudShadow: '#8797b8',
       fog: 'rgba(218, 227, 245, 0.38)',
+      lightSky: {
+        skyTop: '#b7d2ed',
+        skyMid: '#dce9f7',
+        skyBot: '#f4f8fd',
+        glow: 'rgba(255, 248, 220, 0.65)',
+        ridge1: '#a2b7d1',
+        ridge2: '#6d83a6',
+        ridge3: '#384c6e',
+        ground: '#1c2b47',
+        cloudLit: '#ffffff',
+        cloudShadow: '#b4c6de',
+        fog: 'rgba(238, 245, 253, 0.50)',
+      },
       uiDark: UI_DARK.winter,
       uiLight: UI_LIGHT.winter,
     },
@@ -650,7 +689,7 @@ export function computePalette(season, minutes, tone = 'dark') {
   // - light tone on winter/monsoon at night shifts into the day family; autumn uses its warm-cream lightSky
   // - dark tone on summer during bright day shifts into the dusk/night family
   const resolveFrame = (kfKey) => {
-    if (tone === 'light' && season !== 'summer' && season !== 'autumn' && kfKey === 'night') {
+    if (tone === 'light' && season !== 'summer' && season !== 'autumn' && (kfKey === 'night' || kfKey === 'dusk')) {
       return kfSet.day
     }
     if (tone === 'dark' && season === 'summer' && (kfKey === 'day' || kfKey === 'dawn')) {

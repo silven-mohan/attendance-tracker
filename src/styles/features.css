@@ -101,6 +101,19 @@
   margin-bottom: 20px;
 }
 
+.leave-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.leave-controls input[type='date'] {
+  width: auto;
+  min-width: 170px;
+}
+
 .leave-results {
   margin-top: 14px;
   padding-top: 14px;
@@ -108,6 +121,10 @@
 }
 
 .leave-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   margin: 0 0 12px;
 }
 
@@ -210,26 +227,6 @@
 .error-card {
   max-width: 520px;
   margin: 48px auto;
-}
-
-@media (max-width: 640px) {
-  .share-modal,
-  .notif-modal {
-    left: 0;
-    right: 0;
-    top: auto;
-    bottom: 0;
-    transform: none;
-    width: 100%;
-    max-height: 86dvh;
-    border-radius: 24px 24px 0 0;
-    padding-bottom: calc(22px + env(safe-area-inset-bottom));
-  }
-
-  .share-modal .sheet-handle,
-  .notif-modal .sheet-handle {
-    display: block;
-  }
 }
 
 .sim-bar {

@@ -12,11 +12,13 @@ import {
   subjectSparklines,
   unmarkedDays,
 } from '../domain/calc'
+import { computeRecoveryPlan } from '../domain/events'
 import { pct } from '../constants'
 import { useInViewPause } from '../hooks/useMediaQuery'
 import LightDial from '../components/LightDial'
 import SubjectCard from '../components/SubjectCard'
 import { Step } from '../components/Step'
+import { StatusBadge } from '../components/ui/Primitives'
 
 export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
   const today = iso(new Date())
@@ -31,6 +33,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
   const [simMiss, setSimMiss] = useState(0)
   const [openSub, setOpenSub] = useState(null)
   const [subSims, setSubSims] = useState({})
+  const [subFilter, setSubFilter] = useState('all')
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [leaveDateInput, setLeaveDateInput] = useState(today)
   const [leaveDates, setLeaveDates] = useState([])
@@ -49,10 +52,30 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
 
   const summary = useMemo(() => overallSummary(st, { a: simAtt, m: simMiss }), [st, simAtt, simMiss])
   const { isSim, pct: displayPct, tone: statusTone, statusText, msg } = summary
+
+  const recoveryBySub = useMemo(() => {
+    const map = {}
+    for (const r of rows) {
+      if (r.cond > 0 && r.pct < r.target && r.need > 0 && r.need <= r.remaining) {
+        map[r.id] = computeRecoveryPlan(y, r, today)
+      }
+    }
+    return map
+  }, [y, rows, today])
+
   const leavePlan = useMemo(
     () => (leaveOpen && leaveDates.length > 0 ? simulateLeavePlan(y, leaveDates, today) : null),
     [leaveOpen, leaveDates, y, today]
   )
+
+  const hasTypes = rows.some((r) => r.type === 'Theory' || r.type === 'Laboratory')
+  const hasLow = rows.some((r) => r.cond > 0 && r.pct < r.target)
+  const filteredRows = useMemo(() => {
+    if (subFilter === 'low') return rows.filter((r) => r.cond > 0 && r.pct < r.target)
+    if (subFilter === 'theory') return rows.filter((r) => r.type === 'Theory')
+    if (subFilter === 'lab') return rows.filter((r) => r.type === 'Laboratory')
+    return rows
+  }, [rows, subFilter])
 
   const R = 78
   const C = 2 * Math.PI * R
@@ -90,17 +113,19 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
 
         <div className="hero-body">
           <div className="hero-top">
-            <span className={`status-pill ${statusTone}`}>
-              {statusIcon} {statusText}
-            </span>
-            {streak > 0 && <span className="status-pill streak">🔥 {streak}-day streak</span>}
-            {y.archived && <span className="status-pill neutral">Archived</span>}
+            <StatusBadge tone={statusTone} icon={statusIcon}>
+              {statusText}
+            </StatusBadge>
+            {streak > 0 && <StatusBadge tone="streak">🔥 {streak}-day streak</StatusBadge>}
+            {y.archived && <StatusBadge tone="neutral">Archived</StatusBadge>}
             <span className="mut mono-tag">
               {greet} · {todayClasses > 0 ? `${todayClasses} classes today` : 'Off day today'}
             </span>
           </div>
+
           <h2 className="hero-title">{y.name}</h2>
           <p className="lead">{msg}</p>
+
           <dl className="facts">
             <div>
               <dt>Attended</dt>
@@ -111,32 +136,32 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
               <dd className="mono">{all.cond}</dd>
             </div>
             <div>
-              <dt>Left in year</dt>
+              <dt>Left in term</dt>
               <dd className="mono">{all.remaining}</dd>
             </div>
             <div>
-              <dt>Year total</dt>
+              <dt>Term total</dt>
               <dd className="mono">{all.total}</dd>
             </div>
           </dl>
 
           {all.unmarked > 0 && (
             <div className="unmarked-warn" role="status">
-              <span className="status-pill warn">
-                ! {all.unmarked} unmarked {all.unmarked === 1 ? 'class' : 'classes'}
-              </span>
+              <StatusBadge tone="warn" icon="!">
+                {all.unmarked} unmarked {all.unmarked === 1 ? 'class' : 'classes'}
+              </StatusBadge>
               <span className="mut">
                 {unmarkedList.length} past {unmarkedList.length === 1 ? 'day has' : 'days have'} no log and{' '}
                 {unmarkedList.length === 1 ? 'is' : 'are'} excluded from percentages.
               </span>
-              <button type="button" className="ghost" onClick={() => goLog(unmarkedList[0])}>
+              <button type="button" onClick={() => goLog(unmarkedList[0])}>
                 Fill {unmarkedList[0]} →
               </button>
             </div>
           )}
 
           <div className="sim-bar">
-            <span className="sim-title">What-if simulator:</span>
+            <span className="sim-title">What-if simulator</span>
             <div className="sim-ctrls">
               <label>
                 Attend
@@ -160,7 +185,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
               )}
               <button
                 type="button"
-                className="ghost sim-reset"
+                className={`sim-reset ${leaveOpen ? 'big' : 'ghost'}`}
                 onClick={() => setLeaveOpen((v) => !v)}
                 aria-expanded={leaveOpen}
               >
@@ -200,6 +225,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
                   <span className="sub-label">
                     <i style={{ background: subjectColor(s, idx, season, tone) }} />
                     <span>{s.name}</span>
+                    {s.code && <span className="sub-code mono">{s.code}</span>}
                     <span className="mut mono small-note">({c}h)</span>
                   </span>
                   <div className="today-btns">
@@ -231,7 +257,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
             <div>
               <h3>Leave planner</h3>
               <p className="mut small-note">
-                Pick future dates to see the impact of missing all classes on those days.
+                Pick future dates to preview the impact of missing all scheduled classes on those days.
               </p>
             </div>
             {leaveDates.length > 0 && (
@@ -240,7 +266,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
               </button>
             )}
           </div>
-          <div className="acts" style={{ marginTop: 8 }}>
+          <div className="leave-controls">
             <input
               type="date"
               aria-label="Planned leave date"
@@ -251,6 +277,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
             />
             <button
               type="button"
+              className="big"
               disabled={
                 !leaveDateInput ||
                 leaveDateInput < today ||
@@ -282,14 +309,17 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
           {leavePlan && (
             <div className="leave-results">
               <div className="leave-summary">
-                <span className={`status-pill ${leavePlan.summary.tone}`}>{leavePlan.summary.statusText}</span>
+                <StatusBadge tone={leavePlan.summary.tone}>{leavePlan.summary.statusText}</StatusBadge>
                 <strong>Projected overall: {pct(leavePlan.all.pct)}</strong>
                 <span className="mut small-note">({leavePlan.missedTotal} scheduled classes missed)</span>
               </div>
               <div className="leave-sub-grid">
                 {leavePlan.rows.map((r) => (
                   <div key={r.id} className="leave-sub-row">
-                    <span>{r.name}</span>
+                    <span>
+                      {r.code ? `${r.code} · ` : ''}
+                      {r.name}
+                    </span>
                     <span
                       className="mono"
                       style={{ color: r.pct != null && r.pct < r.target ? 'var(--bad)' : 'var(--good)' }}
@@ -304,21 +334,58 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
         </div>
       )}
 
+      <div className="subjects-header">
+        <div className="subjects-title-row">
+          <h3>Subjects ({filteredRows.length})</h3>
+          <span className="mut small-note">Default target {t}%</span>
+        </div>
+        {(hasTypes || hasLow) && (
+          <div className="filter-pills" role="group" aria-label="Filter subjects">
+            <button type="button" className={subFilter === 'all' ? 'on' : ''} onClick={() => setSubFilter('all')}>
+              All ({rows.length})
+            </button>
+            {hasLow && (
+              <button type="button" className={subFilter === 'low' ? 'on' : ''} onClick={() => setSubFilter('low')}>
+                Below target
+              </button>
+            )}
+            {hasTypes && (
+              <>
+                <button
+                  type="button"
+                  className={subFilter === 'theory' ? 'on' : ''}
+                  onClick={() => setSubFilter('theory')}
+                >
+                  Theory
+                </button>
+                <button type="button" className={subFilter === 'lab' ? 'on' : ''} onClick={() => setSubFilter('lab')}>
+                  Laboratory
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
       <div ref={gridRef} className="grid">
-        {rows.map((s, idx) => (
-          <SubjectCard
-            key={s.id}
-            s={s}
-            idx={idx}
-            color={subjectColor(s, idx, season, tone)}
-            spark={sparks[s.id]}
-            isOpen={openSub === s.id}
-            onToggle={() => setOpenSub(openSub === s.id ? null : s.id)}
-            sim={subSims[s.id] || { a: 0, m: 0 }}
-            onSimChange={(next) => setSubSims({ ...subSims, [s.id]: next })}
-            goLog={goLog}
-          />
-        ))}
+        {filteredRows.map((s) => {
+          const origIdx = rows.indexOf(s)
+          return (
+            <SubjectCard
+              key={s.id}
+              s={s}
+              idx={origIdx}
+              color={subjectColor(s, origIdx, season, tone)}
+              spark={sparks[s.id]}
+              recoveryPlan={recoveryBySub[s.id] || null}
+              isOpen={openSub === s.id}
+              onToggle={() => setOpenSub(openSub === s.id ? null : s.id)}
+              sim={subSims[s.id] || { a: 0, m: 0 }}
+              onSimChange={(next) => setSubSims({ ...subSims, [s.id]: next })}
+              goLog={goLog}
+            />
+          )
+        })}
       </div>
     </section>
   )

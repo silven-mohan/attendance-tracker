@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: MIT
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { sendPasswordResetEmail } from 'firebase/auth'
 import { auth } from '../services/firebase'
 import { deleteAccountCompletely } from '../services/persistence'
 import { iso, validateBackupPayload } from '../domain/calc'
 import { TONE_LABEL } from '../constants'
+import { Dialog } from './ui/Primitives'
 
 export default function SettingsModal({
   user,
   data,
   year,
+  demoMode = false,
+  onToggleDemo,
   isMobileNav,
   seasonControls,
   effectsControls,
@@ -35,22 +38,6 @@ export default function SettingsModal({
   const [deletePassword, setDeletePassword] = useState('')
   const [deletingAcct, setDeletingAcct] = useState(false)
   const [confirmDeleteYearId, setConfirmDeleteYearId] = useState(null)
-
-  useEffect(() => {
-    const prevBodyOverflow = document.body.style.overflow
-    const prevHtmlOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = prevBodyOverflow
-      document.documentElement.style.overflow = prevHtmlOverflow
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [onClose])
 
   const exportBackup = () => {
     setErr('')
@@ -138,132 +125,141 @@ export default function SettingsModal({
   const reminderHour = Number.isFinite(Number(data?.prefs?.reminderHour)) ? Number(data.prefs.reminderHour) : 18
 
   return (
-    <>
-      <div className="sheet-backdrop settings-backdrop" onClick={onClose} aria-hidden="true" />
-      <div className="card settings-menu" role="dialog" aria-modal="true" aria-label="Settings and account">
-        <div className="sheet-handle" aria-hidden="true" />
-        <div className="settings-head">
-          <h3>Settings &amp; Account</h3>
-          <button type="button" className="ghost" onClick={onClose}>
-            Done
+    <Dialog label="Settings and account" title="Settings & Account" onClose={onClose} className="settings-menu">
+      {isMobileNav && year && !demoMode && (
+        <label className="settings-row">
+          <span>Academic year</span>
+          <select
+            className="year-sel"
+            aria-label="Academic year"
+            value={year.id}
+            onChange={(e) => onSwitchYear(e.target.value)}
+          >
+            {data.years.map((y) => (
+              <option key={y.id} value={y.id}>
+                {y.archived ? `${y.name} (Archived)` : y.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {onToggleDemo && (
+        <div className="settings-inline-row">
+          <div>
+            <strong>Sample Demo Workspace</strong>
+            <p className="mut small-note">Explore B.Tech CSE sample data without altering your account.</p>
+          </div>
+          <button
+            type="button"
+            className={demoMode ? 'big' : 'ghost'}
+            onClick={() => {
+              onToggleDemo()
+              onClose()
+            }}
+          >
+            {demoMode ? 'Exit Demo Mode' : 'Launch Demo'}
           </button>
         </div>
+      )}
 
-        {isMobileNav && (
-          <>
-            {year && (
-              <label className="settings-row">
-                <span>Academic year</span>
-                <select
-                  className="year-sel"
-                  aria-label="Academic year"
-                  value={year.id}
-                  onChange={(e) => onSwitchYear(e.target.value)}
-                >
-                  {data.years.map((y) => (
-                    <option key={y.id} value={y.id}>
-                      {y.archived ? `${y.name} (Archived)` : y.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <div className="settings-row">
-              <span>Season</span>
-              {seasonControls}
-            </div>
-            <div className="settings-row">
-              <span>Surface theme</span>
-              <button type="button" className="ghost tone-btn" onClick={cycleTone}>
-                {effectiveTone === 'light' ? '☀' : '☾'} {TONE_LABEL[prefTone]}
-              </button>
-            </div>
-            <div className="settings-row">
-              <span>Visual effects</span>
-              {effectsControls}
-            </div>
-          </>
-        )}
+      <div className="settings-section">
+        <h4>Appearance &amp; Season</h4>
+        <div className="settings-inline-row">
+          <span>Surface theme</span>
+          <button type="button" className="ghost tone-btn" onClick={cycleTone}>
+            {effectiveTone === 'light' ? '☀' : '☾'} {TONE_LABEL[prefTone]}
+          </button>
+        </div>
+        <div className="settings-row">
+          <span>Season diorama</span>
+          {seasonControls}
+        </div>
+        <div className="settings-row">
+          <span>Visual effects</span>
+          {effectsControls}
+        </div>
+      </div>
 
+      <div className="settings-section">
+        <h4>Notifications &amp; Reminders</h4>
         <label className="settings-check">
           <input type="checkbox" checked={muteCelebrations} onChange={onToggleMute} />
           <span>Mute celebrations &amp; confetti</span>
         </label>
+        <div className="settings-inline-row">
+          <label className="inline-hour">
+            <span>Daily reminder hour</span>
+            <select
+              aria-label="Daily reminder hour"
+              value={reminderHour}
+              onChange={(e) => onSetReminderHour(Number(e.target.value))}
+            >
+              {[17, 18, 19, 20, 21].map((h) => (
+                <option key={h} value={h}>
+                  {h}:00
+                </option>
+              ))}
+            </select>
+          </label>
+          {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
+            <button type="button" className="ghost" onClick={askPerm}>
+              Enable browser alerts
+            </button>
+          )}
+        </div>
+      </div>
 
+      {!demoMode && data.years.length > 0 && (
         <div className="settings-section">
-          <h4>Reminders</h4>
-          <div className="acts" style={{ marginTop: 6 }}>
-            {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
-              <button type="button" className="ghost" onClick={askPerm}>
-                Enable browser alerts
-              </button>
-            )}
-            <label className="inline-hour">
-              <span>Hour</span>
-              <select
-                aria-label="Daily reminder hour"
-                value={reminderHour}
-                onChange={(e) => onSetReminderHour(Number(e.target.value))}
-              >
-                {[17, 18, 19, 20, 21].map((h) => (
-                  <option key={h} value={h}>
-                    {h}:00
-                  </option>
-                ))}
-              </select>
-            </label>
+          <h4>Manage academic years</h4>
+          <div className="year-mgr-list">
+            {data.years.map((y) => (
+              <div key={y.id} className="year-mgr-row">
+                <div className="share-item-meta">
+                  <strong>
+                    {y.name} {y.archived && <span className="mut small-note">(Archived)</span>}
+                  </strong>
+                  <span className="mut small-note">
+                    {y.start} → {y.end}
+                  </span>
+                </div>
+                <div className="share-item-btns">
+                  <button type="button" className="ghost" onClick={() => onToggleArchiveYear(y.id)}>
+                    {y.archived ? 'Unarchive' : 'Archive'}
+                  </button>
+                  {confirmDeleteYearId === y.id ? (
+                    <>
+                      <button
+                        type="button"
+                        className="ghost share-del"
+                        onClick={() => {
+                          onDeleteYear(y.id)
+                          setConfirmDeleteYearId(null)
+                        }}
+                      >
+                        Confirm
+                      </button>
+                      <button type="button" className="ghost" onClick={() => setConfirmDeleteYearId(null)}>
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="ghost share-del" onClick={() => setConfirmDeleteYearId(y.id)}>
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
+      )}
 
-        {data.years.length > 0 && (
-          <div className="settings-section">
-            <h4>Manage academic years</h4>
-            <div className="year-mgr-list">
-              {data.years.map((y) => (
-                <div key={y.id} className="year-mgr-row">
-                  <div className="share-item-meta">
-                    <strong>
-                      {y.name} {y.archived && <span className="mut small-note">(Archived)</span>}
-                    </strong>
-                    <span className="mut small-note">
-                      {y.start} → {y.end}
-                    </span>
-                  </div>
-                  <div className="share-item-btns">
-                    <button type="button" className="ghost" onClick={() => onToggleArchiveYear(y.id)}>
-                      {y.archived ? 'Unarchive' : 'Archive'}
-                    </button>
-                    {confirmDeleteYearId === y.id ? (
-                      <>
-                        <button
-                          type="button"
-                          className="ghost share-del"
-                          onClick={() => {
-                            onDeleteYear(y.id)
-                            setConfirmDeleteYearId(null)
-                          }}
-                        >
-                          Confirm
-                        </button>
-                        <button type="button" className="ghost" onClick={() => setConfirmDeleteYearId(null)}>
-                          Cancel
-                        </button>
-                      </>
-                    ) : (
-                      <button type="button" className="ghost share-del" onClick={() => setConfirmDeleteYearId(y.id)}>
-                        Delete
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
+      {!demoMode && (
         <div className="settings-section">
-          <h4>Backup &amp; account</h4>
-          <div className="acts" style={{ marginTop: 6 }}>
+          <h4>Backup &amp; Account</h4>
+          <div className="acts" style={{ marginTop: 0 }}>
             <button type="button" className="ghost" onClick={exportBackup}>
               Download JSON backup
             </button>
@@ -276,19 +272,21 @@ export default function SettingsModal({
             </button>
           </div>
         </div>
+      )}
 
-        {err && (
-          <p className="err" role="alert">
-            {err}
-          </p>
-        )}
-        {msg && (
-          <p className="ok-note" role="status">
-            {msg}
-          </p>
-        )}
+      {err && (
+        <p className="err" role="alert">
+          {err}
+        </p>
+      )}
+      {msg && (
+        <p className="ok-note" role="status">
+          {msg}
+        </p>
+      )}
 
-        <div className="settings-actions">
+      <div className="settings-actions">
+        {user ? (
           <button
             type="button"
             className="big alt"
@@ -299,13 +297,26 @@ export default function SettingsModal({
           >
             Sign out
           </button>
-          {confirmDeleteAcct ? (
+        ) : (
+          <button
+            type="button"
+            className="big"
+            onClick={() => {
+              onClose()
+              onToggleDemo?.()
+            }}
+          >
+            Sign in / Create account
+          </button>
+        )}
+        {!demoMode &&
+          (confirmDeleteAcct ? (
             <div className="settings-section" style={{ marginTop: 4 }}>
               <p className="mut small-note">
                 This permanently deletes your account, attendance records, and all shared timetable links.
               </p>
               {hasPasswordProvider && !hasGoogleProvider && (
-                <label style={{ marginTop: 8 }}>
+                <label style={{ marginTop: 4 }}>
                   Current password
                   <input
                     type="password"
@@ -316,7 +327,7 @@ export default function SettingsModal({
                   />
                 </label>
               )}
-              <div className="acts" style={{ marginTop: 8 }}>
+              <div className="acts" style={{ marginTop: 4 }}>
                 <button type="button" className="ghost share-del" disabled={deletingAcct} onClick={handleDeleteAccount}>
                   {deletingAcct
                     ? 'Deleting account…'
@@ -341,9 +352,8 @@ export default function SettingsModal({
             <button type="button" className="ghost share-del" onClick={() => setConfirmDeleteAcct(true)}>
               Delete account
             </button>
-          )}
-        </div>
+          ))}
       </div>
-    </>
+    </Dialog>
   )
 }

@@ -15,9 +15,12 @@
 .status-pill {
   display: inline-flex;
   align-items: center;
+  width: fit-content;
+  align-self: flex-start;
+  white-space: nowrap;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 700;
   border: 1px solid var(--line);
@@ -46,6 +49,12 @@
   color: var(--acc);
   border-color: color-mix(in srgb, var(--acc) 40%, transparent);
   background: color-mix(in srgb, var(--acc) 12%, transparent);
+}
+
+.status-pill.info {
+  color: var(--acc);
+  border-color: var(--acc-border);
+  background: var(--acc-soft);
 }
 
 .mono-tag {
@@ -110,4 +119,54 @@
   margin-left: auto;
   padding: 6px 12px;
   font-size: 12.5px;
+}
+
+/* ---------- Subjects Section Header & Filter ---------- */
+.subjects-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.subjects-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.subjects-title-row h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.filter-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-pills button {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--mut);
+}
+
+.filter-pills button.on {
+  background: var(--acc);
+  color: var(--on);
+  border-color: transparent;
 }

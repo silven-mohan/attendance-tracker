@@ -267,6 +267,20 @@
   animation: fadeSlideUp 0.22s ease both;
 }
 
+.sub-recovery-note {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--bad-border);
+  background: var(--bad-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .drawer-row {
   display: flex;
   flex-wrap: wrap;

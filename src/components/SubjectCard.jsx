@@ -7,7 +7,18 @@ import { BunkPips } from './BunkPips'
 import { CountUp } from './CountUp'
 import { Sparkline } from './Sparkline'
 
-const SubjectCard = memo(function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange, goLog }) {
+const SubjectCard = memo(function SubjectCard({
+  s,
+  idx,
+  color,
+  spark,
+  recoveryPlan,
+  isOpen,
+  onToggle,
+  sim,
+  onSimChange,
+  goLog,
+}) {
   const hasSim = sim.a > 0 || sim.m > 0
   const simStats = hasSim ? simulateSubject(s, sim) : s
   const sCond = simStats.cond
@@ -17,30 +28,41 @@ const SubjectCard = memo(function SubjectCard({ s, idx, color, spark, isOpen, on
   const sSpare = simStats.spare
   const activePct = simStats.pct
   const isLow = activePct != null && activePct < s.target
-  const adviceIcon = sNeed > sRemaining ? '✕' : sSpare > 0 ? '✓' : '!'
 
-  const advice =
-    sNeed > sRemaining
-      ? `Can't reach ${s.target}% anymore`
+  const isUnreachable = sNeed > sRemaining
+  const isBelowTarget = sNeed > 0
+  const adviceIcon = isUnreachable ? '✕' : isBelowTarget ? '!' : sSpare > 0 ? '✓' : '!'
+  const adviceTone = isUnreachable ? 'bad' : isBelowTarget ? 'warn' : sSpare > 0 ? 'good' : ''
+
+  const advice = isUnreachable
+    ? `Can't reach ${s.target}% anymore`
+    : isBelowTarget
+      ? `Attend next ${sNeed}`
       : sSpare > 0
         ? `Can miss ${sSpare} more`
         : sRemaining === 0 && sNeed === 0
           ? `Finished at ${activePct != null ? activePct.toFixed(1) : s.target}%`
-          : sNeed === 0
-            ? `Right on ${s.target}% target`
-            : `Attend next ${sNeed}`
+          : `Right on ${s.target}% target`
 
   return (
     <article
       className={`card sub interactive-card ${isOpen ? 'is-open' : ''} ${isLow ? 'is-low' : ''}`}
-      style={{ '--sub-c': color, '--stagger': `${idx * 45}ms` }}
+      style={{ '--sub-c': color, '--stagger': `${idx * 35}ms` }}
     >
       <button type="button" className="sub-toggle" onClick={onToggle} aria-expanded={isOpen}>
         <div className="sub-head">
-          <h3>
-            <i style={{ background: color }} />
-            {s.name}
-          </h3>
+          <div className="sub-title-block">
+            <h3>
+              <i style={{ background: color }} />
+              <span>{s.name}</span>
+            </h3>
+            {(s.code || s.type) && (
+              <div className="sub-badges">
+                {s.code && <span className="sub-code mono">{s.code}</span>}
+                {s.type && <span className="sub-type">{s.type}</span>}
+              </div>
+            )}
+          </div>
           <span
             className="num mono"
             style={{ color: activePct == null ? 'var(--ink)' : isLow ? 'var(--bad)' : 'var(--good)' }}
@@ -48,14 +70,16 @@ const SubjectCard = memo(function SubjectCard({ s, idx, color, spark, isOpen, on
             <CountUp value={activePct} decimals={1} suffix="%" />
           </span>
         </div>
-        <AttBar pct={activePct ?? 0} target={s.target} color={color} size="md" delay={idx * 45} />
+
+        <AttBar pct={activePct ?? 0} target={s.target} color={color} size="md" delay={idx * 35} />
         <Sparkline pts={spark} target={s.target} color={color} />
+
         <div className="sub-meta">
           <span className="mut">
             {sAtt}/{sCond} · min <b className="mono">{s.target}%</b> · {sRemaining} left
             {!hasSim && s.unmarked > 0 ? ` · ${s.unmarked} unmarked` : ''}
           </span>
-          <span className={`advice ${sNeed > sRemaining ? 'bad' : sSpare > 0 ? 'good' : sNeed > 0 ? 'warn' : ''}`}>
+          <span className={`advice ${adviceTone}`}>
             <span aria-hidden="true">{adviceIcon}</span> {advice}
           </span>
         </div>
@@ -64,6 +88,15 @@ const SubjectCard = memo(function SubjectCard({ s, idx, color, spark, isOpen, on
 
       {isOpen && (
         <div className="sub-drawer">
+          {!hasSim && recoveryPlan && (
+            <div className="sub-recovery-note">
+              <span>
+                Recovery: attend next <strong>{recoveryPlan.need}</strong>{' '}
+                {recoveryPlan.need === 1 ? 'class' : 'classes'}
+              </span>
+              {recoveryPlan.expectedDate && <span className="mono">Target by {recoveryPlan.expectedDate}</span>}
+            </div>
+          )}
           <div className="drawer-row">
             <span>Quick simulate:</span>
             <div className="drawer-btns">
@@ -81,7 +114,7 @@ const SubjectCard = memo(function SubjectCard({ s, idx, color, spark, isOpen, on
             </div>
           </div>
           <button type="button" className="ghost drawer-go" onClick={() => goLog()}>
-            Log in calendar →
+            Open Log →
           </button>
         </div>
       )}

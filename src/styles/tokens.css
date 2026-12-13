@@ -49,6 +49,17 @@
 
 :root {
   --ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 9999px;
+  --z-nav: 15;
+  --z-sticky: 18;
+  --z-backdrop: 30;
+  --z-modal: 40;
   --glow-strength: 12px;
   --sky-top: #061121;
   --sky-mid: #102642;
@@ -91,6 +102,18 @@
   --bad: #9f1239;
   --warn: #92400e;
   --shadow: 0 18px 44px rgba(14, 48, 76, 0.14);
+  --shadow-sm: 0 2px 8px rgba(14, 48, 76, 0.08);
+  --shadow-lg: 0 22px 52px rgba(14, 48, 76, 0.22);
+  --bg-subtle: rgba(255, 255, 255, 0.56);
+  --panel: rgba(255, 255, 255, 0.66);
+  --acc-soft: color-mix(in srgb, var(--acc) 12%, transparent);
+  --acc-border: color-mix(in srgb, var(--acc) 32%, transparent);
+  --good-soft: color-mix(in srgb, var(--good) 12%, transparent);
+  --good-border: color-mix(in srgb, var(--good) 34%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, transparent);
+  --warn-border: color-mix(in srgb, var(--warn) 34%, transparent);
+  --bad-soft: color-mix(in srgb, var(--bad) 12%, transparent);
+  --bad-border: color-mix(in srgb, var(--bad) 34%, transparent);
 }
 
 [data-tone='dark'] {
@@ -107,4 +130,16 @@
   --bad: #fecdd3;
   --warn: #fde047;
   --shadow: 0 18px 44px rgba(4, 14, 28, 0.44);
+  --shadow-sm: 0 2px 10px rgba(4, 14, 28, 0.24);
+  --shadow-lg: 0 24px 56px rgba(4, 14, 28, 0.58);
+  --bg-subtle: rgba(255, 255, 255, 0.06);
+  --panel: rgba(255, 255, 255, 0.07);
+  --acc-soft: color-mix(in srgb, var(--acc) 14%, transparent);
+  --acc-border: color-mix(in srgb, var(--acc) 36%, transparent);
+  --good-soft: color-mix(in srgb, var(--good) 14%, transparent);
+  --good-border: color-mix(in srgb, var(--good) 36%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, transparent);
+  --warn-border: color-mix(in srgb, var(--warn) 36%, transparent);
+  --bad-soft: color-mix(in srgb, var(--bad) 14%, transparent);
+  --bad-border: color-mix(in srgb, var(--bad) 36%, transparent);
 }

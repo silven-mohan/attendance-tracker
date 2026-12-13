@@ -3,9 +3,15 @@
 /* ---------- Log, Heatmap & Dots ---------- */
 .log {
   display: grid;
-  grid-template-columns: minmax(290px, 370px) 1fr;
+  grid-template-columns: minmax(290px, 380px) 1fr;
   gap: 16px;
   align-items: start;
+}
+
+.log-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .log .card {
@@ -142,6 +148,13 @@
   margin: 0;
 }
 
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 .legend i.done {
   background: var(--acc);
 }
@@ -157,6 +170,44 @@
 .sheet-close,
 .sheet-fab {
   display: none;
+}
+
+/* ---------- History Card ---------- */
+.history-card h4 {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.history-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--input-bg);
+  text-align: left;
+  font-size: 12.5px;
+}
+
+.history-item.is-selected {
+  border-color: var(--acc);
+  background: var(--acc-soft);
+}
+
+.history-date {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .day-head-badges {
@@ -202,6 +253,19 @@
   flex: 1;
 }
 
+.sub-label-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sub-label-code {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--mut);
+}
+
 .steppers {
   display: flex;
   flex-wrap: wrap;
@@ -236,6 +300,28 @@
   min-width: 24px;
   text-align: center;
   font-weight: 700;
+}
+
+.quick-mark-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.quick-mark-btns button {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.quick-mark-btns button.is-present {
+  background: var(--good-soft);
+  color: var(--good);
+  border-color: var(--good-border);
+}
+
+.quick-mark-btns button.is-absent {
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-color: var(--bad-border);
 }
 
 .extra-row {

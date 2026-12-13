@@ -162,7 +162,7 @@ export default function LightDial({ p, t, R, C, isSim, realP, displayPct, status
 
           <circle cx="100" cy="100" r="57" className="dial-center-disc" />
           <text x="100" y="102" textAnchor="middle" className="big-n">
-            <CountUp value={displayPct} decimals={0} suffix="%" />
+            <CountUp value={displayPct} decimals={1} suffix="%" />
           </text>
           <text x="100" y="123" textAnchor="middle" className="sm">
             {centerSub}

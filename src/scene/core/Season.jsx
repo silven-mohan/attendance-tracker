@@ -119,13 +119,18 @@ export default function Season({
     return () => document.removeEventListener('visibilitychange', syncHidden)
   }, [effectsMode])
 
-  // Write scene & UI variables on .sky (and mirror onto .app so --bg and UI tokens adapt)
+  // Write scene & UI variables on .sky (and mirror onto .app + document ground so --bg and UI tokens adapt seamlessly)
   useLayoutEffect(() => {
     const skyEl = skyRef.current
     if (!skyEl) return
     applySceneVars(skyEl, palette, skyClock)
     const appEl = skyEl.closest('.app')
     if (appEl) applySceneVars(appEl, palette, skyClock)
+    if (palette?.ground) {
+      document.documentElement.style.setProperty('--ground', palette.ground)
+      document.documentElement.style.backgroundColor = palette.ground
+      document.body.style.backgroundColor = palette.ground
+    }
   }, [palette, skyClock])
 
   const incomingOpacity = crossfade ? (crossfade.entering ? 1 : 0) : 1

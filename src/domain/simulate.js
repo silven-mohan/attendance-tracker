@@ -46,7 +46,12 @@ export function overallSummary({ rows, all }, sim = { a: 0, m: 0 }) {
               ? 'warn'
               : 'good'
             : 'warn'
-    statusText = `Simulated ${p != null && p >= t && unreachable.length === 0 && below.length === 0 ? 'Safe' : 'Below Target'}`
+    statusText =
+      p != null && p >= t && unreachable.length === 0 && below.length === 0
+        ? 'Simulated Safe'
+        : p != null && p >= t && unreachable.length === 0
+          ? 'Simulated Needs Focus'
+          : 'Simulated Below Target'
   } else if (all.cond === 0) {
     tone = 'neutral'
     statusText = 'Awaiting First Log'

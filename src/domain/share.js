@@ -48,6 +48,8 @@ export function buildShareSnapshot(year) {
         .slice(0, 80),
       color: String(s.color || '#ff6b6b'),
     }
+    if (s.code) out.code = String(s.code).trim().slice(0, 24)
+    if (s.type) out.type = String(s.type).trim().slice(0, 24)
     const min = Number(s.minPct)
     if (Number.isFinite(min) && min >= 1 && min <= 100) out.minPct = Math.round(min)
     return out
@@ -91,6 +93,8 @@ export function buildImportedYear(sharedYear) {
     const nextId = uid()
     idMap.set(s.id, nextId)
     const next = { id: nextId, name: s.name, color: s.color }
+    if (s.code) next.code = s.code
+    if (s.type) next.type = s.type
     if (s.minPct != null) next.minPct = s.minPct
     return next
   })

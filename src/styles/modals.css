@@ -29,6 +29,12 @@
   border-color: rgba(239, 68, 68, 0.45);
 }
 
+.sync-pill.sync-demo {
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-color: var(--warn-border);
+}
+
 .sync-retry {
   padding: 2px 8px;
   font-size: 11.5px;
@@ -56,24 +62,47 @@
   font-size: 13px;
 }
 
-.share-modal {
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  background: rgba(2, 6, 23, 0.52);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.modal-dialog {
   position: fixed;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(540px, calc(100vw - 24px));
-  max-height: 88dvh;
+  width: min(580px, calc(100vw - 28px));
+  max-height: 86dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  z-index: 24;
+  z-index: var(--z-modal);
   margin: 0;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  box-shadow: var(--shadow-lg);
 }
 
-.share-modal .sheet-handle {
+.modal-dialog .sheet-handle {
   display: none;
+}
+
+.settings-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.share-modal {
+  width: min(560px, calc(100vw - 28px));
 }
 
 .share-active-box {
@@ -247,23 +276,7 @@
 }
 
 .notif-modal {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(560px, calc(100vw - 24px));
-  max-height: 86dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  z-index: 24;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.notif-modal .sheet-handle {
-  display: none;
+  width: min(560px, calc(100vw - 28px));
 }
 
 .notif-insights,

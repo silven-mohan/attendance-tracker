@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .app {
     --toast-bottom: calc(86px + env(safe-area-inset-bottom));
   }
@@ -85,7 +85,7 @@
   }
 
   .brand h1 {
-    font-size: clamp(18px, 5vw, 21px);
+    font-size: clamp(16px, 4.4vw, 19px);
   }
 
   .top-controls {
@@ -193,20 +193,22 @@
   }
 
   /* Bottom tab bar for mobile thumb reach */
-  .tab-pills {
+  .tab-pills,
+  .tab-pills-mobile {
     position: fixed;
     left: 12px;
     right: 12px;
     bottom: max(10px, env(safe-area-inset-bottom));
-    z-index: 15;
+    z-index: var(--z-nav);
     width: auto;
     margin: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-lg);
   }
 
-  .tab-pills button {
+  .tab-pills button,
+  .tab-pills-mobile button {
     justify-content: center;
     padding: 10px 8px;
   }
@@ -214,6 +216,45 @@
   .tab-actions {
     width: 100%;
     justify-content: flex-end;
+  }
+
+  .rep-actions {
+    width: 100%;
+  }
+
+  .rep-actions select {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .rep-progress-cell {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rep-progress-cell .att-bar {
+    width: 140px;
+  }
+
+  .subject-row,
+  .subject-add-acts {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-dialog {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    transform: none;
+    width: 100%;
+    max-height: 88dvh;
+    border-radius: 24px 24px 0 0;
+    padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .modal-dialog .sheet-handle {
+    display: block;
   }
 
   .wizard-steps {

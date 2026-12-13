@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { iso, seasonFor, timeOfDay } from '../domain/calc'
+import { iso, SEASONS, seasonFor, timeOfDay } from '../domain/calc'
 import { TONE_CYCLE } from '../constants'
 import { applySceneVars, isTouchDevice, resolveEffectsMode } from '../scene/core/effects'
 import { computePalette } from '../scene/core/palettes'
@@ -44,10 +44,16 @@ export function usePreferences({ data, patch, appEl, user, showSetup, tab, year 
     }
   }, [])
 
+  const queryParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
+  const querySeason = queryParams?.get('season')
+  const validQuerySeason = querySeason && SEASONS.includes(querySeason) ? querySeason : null
+  const queryTone = queryParams?.get('tone')
+  const validQueryTone = queryTone === 'light' || queryTone === 'dark' ? queryTone : null
+
   const prefSeason = data?.prefs?.season || 'auto'
-  const season = prefSeason === 'auto' ? seasonFor(new Date()) : prefSeason
+  const season = prefSeason === 'auto' ? validQuerySeason || seasonFor(new Date()) : prefSeason
   const prefTone = data?.prefs?.tone || 'auto'
-  const effectiveTone = prefTone === 'auto' ? (season === 'summer' ? 'light' : 'dark') : prefTone
+  const effectiveTone = prefTone === 'auto' ? validQueryTone || (season === 'summer' ? 'light' : 'dark') : prefTone
   const prefEffects = data?.prefs?.effects || localEffects || 'auto'
   const effectsMode = resolveEffectsMode(prefEffects, measuredLowPower)
   const tod = timeOfDay(new Date())
@@ -61,6 +67,11 @@ export function usePreferences({ data, patch, appEl, user, showSetup, tab, year 
       const mins = now.getHours() * 60 + now.getMinutes()
       const pal = computePalette(season, mins, effectiveTone)
       applySceneVars(appEl, pal, { lightPos: { x: 0.52, y: 0.22 } })
+      if (pal?.ground) {
+        document.documentElement.style.setProperty('--ground', pal.ground)
+        document.documentElement.style.backgroundColor = pal.ground
+        document.body.style.backgroundColor = pal.ground
+      }
     }
   }, [appEl, effectsMode, season, effectiveTone])
 
@@ -87,14 +98,19 @@ export function usePreferences({ data, patch, appEl, user, showSetup, tab, year 
   )
 
   const cycleTone = useCallback(() => {
-    const next = TONE_CYCLE[(TONE_CYCLE.indexOf(prefTone) + 1) % TONE_CYCLE.length]
+    const idx = TONE_CYCLE.indexOf(prefTone)
+    let next = TONE_CYCLE[(idx + 1) % TONE_CYCLE.length]
+    const resolved = next === 'auto' ? (season === 'summer' ? 'light' : 'dark') : next
+    if (resolved === effectiveTone) {
+      next = TONE_CYCLE[(idx + 2) % TONE_CYCLE.length]
+    }
     runTransition(() =>
       patch((d) => {
         ;(d.prefs ||= {}).tone = next
         return d
       })
     )
-  }, [patch, prefTone, runTransition])
+  }, [effectiveTone, patch, prefTone, runTransition, season])
 
   const setEffects = useCallback(
     (mode) => {

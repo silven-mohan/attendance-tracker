@@ -30,10 +30,13 @@
   .sky,
   .app::before,
   .site-footer,
+  .demo-banner,
   .top-controls,
   .tabs,
   .tab-pills,
   .sheet-backdrop,
+  .modal-backdrop,
+  .modal-dialog,
   .settings-menu,
   .share-modal,
   .notif-modal,
@@ -41,6 +44,7 @@
   .day.is-sheet-open,
   .toasts,
   .rep-head .acts,
+  .rep-actions,
   .wizard-bar {
     display: none !important;
   }
@@ -51,7 +55,8 @@
   }
 
   .card,
-  .card-bar {
+  .card-bar,
+  .subjects-header {
     background: #ffffff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;

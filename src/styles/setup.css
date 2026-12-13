@@ -141,6 +141,38 @@
   padding: 5px 8px 5px 12px;
 }
 
+.subject-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.subject-row {
+  display: grid;
+  grid-template-columns: auto minmax(140px, 1fr) 88px 116px 104px 140px auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--input-bg);
+}
+
+.subject-row-title {
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subject-add-acts {
+  display: grid;
+  grid-template-columns: minmax(170px, 2fr) minmax(90px, 1fr) minmax(110px, 1fr) 110px auto;
+  gap: 8px;
+  align-items: center;
+}
+
 .min-inline {
   display: inline-flex;
   flex-direction: row;
