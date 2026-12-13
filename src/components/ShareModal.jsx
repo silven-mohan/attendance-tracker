@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: MIT
+
 import { useCallback, useEffect, useState } from 'react'
-import { createShare, deleteShare, listMyShares } from '../firebase'
-import { shareUrlFor } from '../share'
-import { QrCode } from './UiBits'
+import { createShare, deleteShare, listMyShares } from '../services/persistence'
+import { shareUrlFor } from '../domain/share'
+import { QrCode } from './QrCode'
 
 export default function ShareModal({ user, year, onClose }) {
   const [shares, setShares] = useState([])
@@ -31,7 +33,9 @@ export default function ShareModal({ user, year, onClose }) {
     const prevHtmlOverflow = document.documentElement.style.overflow
     document.body.style.overflow = 'hidden'
     document.documentElement.style.overflow = 'hidden'
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = prevBodyOverflow
@@ -97,10 +101,13 @@ export default function ShareModal({ user, year, onClose }) {
         <div className="sheet-handle" aria-hidden="true" />
         <div className="settings-head">
           <h3>Share academic structure</h3>
-          <button type="button" className="ghost" onClick={onClose}>Done</button>
+          <button type="button" className="ghost" onClick={onClose}>
+            Done
+          </button>
         </div>
         <p className="mut small-note">
-          Shares only <b>{year.name}</b>’s term dates, target %, subjects, weekly timetable, and holidays — never your attendance records, email, or preferences.
+          Shares only <b>{year.name}</b>’s term dates, target %, subjects, weekly timetable, and holidays — never your
+          attendance records, email, or preferences.
         </p>
 
         <div className="acts" style={{ marginTop: 0 }}>
@@ -108,7 +115,11 @@ export default function ShareModal({ user, year, onClose }) {
             {creating ? 'Creating link…' : `Create link for ${year.name}`}
           </button>
         </div>
-        {err && <p className="err" role="alert">{err}</p>}
+        {err && (
+          <p className="err" role="alert">
+            {err}
+          </p>
+        )}
 
         {activeShare && (
           <div className="share-active-box">
@@ -121,7 +132,9 @@ export default function ShareModal({ user, year, onClose }) {
                 {copiedId === activeShare.id ? '✓ Copied link' : 'Copy link'}
               </button>
               {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
-                <button type="button" className="ghost" onClick={nativeShare}>Share…</button>
+                <button type="button" className="ghost" onClick={nativeShare}>
+                  Share…
+                </button>
               )}
             </div>
             <QrCode value={activeUrl} />
@@ -140,15 +153,25 @@ export default function ShareModal({ user, year, onClose }) {
                 <div className="share-item-meta">
                   <strong>{s.year?.name || 'Academic year'}</strong>
                   <span className="mut small-note">
-                    {(s.year?.subjects || []).length} subjects · {s.createdAtMs ? new Date(s.createdAtMs).toLocaleDateString() : 'Just now'}
+                    {(s.year?.subjects || []).length} subjects ·{' '}
+                    {s.createdAtMs ? new Date(s.createdAtMs).toLocaleDateString() : 'Just now'}
                   </span>
                 </div>
                 <div className="share-item-btns">
-                  <button type="button" className="ghost" onClick={() => setActiveId(s.id)}>QR / Link</button>
+                  <button type="button" className="ghost" onClick={() => setActiveId(s.id)}>
+                    QR / Link
+                  </button>
                   <button type="button" className="ghost" onClick={() => copyUrl(s.id)}>
                     {copiedId === s.id ? '✓' : 'Copy'}
                   </button>
-                  <button type="button" className="ghost share-del" aria-label={`Delete share link for ${s.year?.name || 'year'}`} onClick={() => onDelete(s.id)}>Delete</button>
+                  <button
+                    type="button"
+                    className="ghost share-del"
+                    aria-label={`Delete share link for ${s.year?.name || 'year'}`}
+                    onClick={() => onDelete(s.id)}
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
             ))

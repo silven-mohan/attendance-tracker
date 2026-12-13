@@ -23,6 +23,7 @@ pnpm-debug.log*
 .eslintcache
 test-results/
 playwright-report/
+coverage/
 
 # Firebase & Vercel local artifacts
 .firebase/

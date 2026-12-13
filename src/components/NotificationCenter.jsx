@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useMemo } from 'react'
-import { iso, stats, unmarkedDays } from '../calc'
-import { computeRecoveryPlan } from '../events'
+import { iso, stats, unmarkedDays } from '../domain/calc'
+import { computeRecoveryPlan } from '../domain/events'
 
 export default function NotificationCenter({
   year,
@@ -17,7 +19,9 @@ export default function NotificationCenter({
     const prevHtmlOverflow = document.documentElement.style.overflow
     document.body.style.overflow = 'hidden'
     document.documentElement.style.overflow = 'hidden'
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = prevBodyOverflow
@@ -43,7 +47,9 @@ export default function NotificationCenter({
         <div className="sheet-handle" aria-hidden="true" />
         <div className="settings-head">
           <h3>Notification centre</h3>
-          <button type="button" className="ghost" onClick={onClose}>Done</button>
+          <button type="button" className="ghost" onClick={onClose}>
+            Done
+          </button>
         </div>
 
         <label className="settings-check">
@@ -56,21 +62,33 @@ export default function NotificationCenter({
             <h4>Active suggestions</h4>
             {unmarked.length > 0 && (
               <div className="notif-item notif-warn">
-                <span className="notif-sev" aria-label="Warning">! Warning</span>
+                <span className="notif-sev" aria-label="Warning">
+                  ! Warning
+                </span>
                 <div className="notif-copy">
-                  <strong>{unmarked.length} unmarked past {unmarked.length === 1 ? 'day' : 'days'}</strong>
+                  <strong>
+                    {unmarked.length} unmarked past {unmarked.length === 1 ? 'day' : 'days'}
+                  </strong>
                   <span className="mut small-note">Start logging at {unmarked[0]} so percentages stay accurate.</span>
                 </div>
-                <button type="button" className="ghost" onClick={() => onOpenDate(unmarked[0])}>Fill {unmarked[0]} →</button>
+                <button type="button" className="ghost" onClick={() => onOpenDate(unmarked[0])}>
+                  Fill {unmarked[0]} →
+                </button>
               </div>
             )}
             {recoveryPlans.map(({ row, plan }) => (
               <div key={row.id} className="notif-item notif-info">
-                <span className="notif-sev" aria-label="Recovery plan">→ Plan</span>
+                <span className="notif-sev" aria-label="Recovery plan">
+                  → Plan
+                </span>
                 <div className="notif-copy">
-                  <strong>{row.name}: attend next {row.need}</strong>
+                  <strong>
+                    {row.name}: attend next {row.need}
+                  </strong>
                   <span className="mut small-note">
-                    {plan?.expectedDate ? `Expected back at ${row.target}% by ${plan.expectedDate}.` : `Need ${row.need} more to reach ${row.target}%.`}
+                    {plan?.expectedDate
+                      ? `Expected back at ${row.target}% by ${plan.expectedDate}.`
+                      : `Need ${row.need} more to reach ${row.target}%.`}
                   </span>
                 </div>
               </div>
@@ -82,8 +100,12 @@ export default function NotificationCenter({
           <h4>Recent alerts</h4>
           {notifications.length > 0 && (
             <div className="notif-hdr-btns">
-              <button type="button" className="ghost" onClick={onMarkAllRead}>Mark all read</button>
-              <button type="button" className="ghost" onClick={onClear}>Clear</button>
+              <button type="button" className="ghost" onClick={onMarkAllRead}>
+                Mark all read
+              </button>
+              <button type="button" className="ghost" onClick={onClear}>
+                Clear
+              </button>
             </div>
           )}
         </div>
@@ -93,15 +115,22 @@ export default function NotificationCenter({
         ) : (
           <div className="notif-list">
             {notifications.map((item) => (
-              <div key={item.id} className={`notif-item notif-${item.severity || 'info'} ${item.read ? 'is-read' : ''}`}>
-                <span className="notif-sev" aria-hidden="true">{item.icon || 'ℹ'}</span>
+              <div
+                key={item.id}
+                className={`notif-item notif-${item.severity || 'info'} ${item.read ? 'is-read' : ''}`}
+              >
+                <span className="notif-sev" aria-hidden="true">
+                  {item.icon || 'ℹ'}
+                </span>
                 <div className="notif-copy">
                   <strong>{item.title}</strong>
                   <span className="mut small-note">{item.body}</span>
                   {item.ts && <span className="mut tiny-ts">{new Date(item.ts).toLocaleString()}</span>}
                 </div>
                 {item.actionDate && (
-                  <button type="button" className="ghost" onClick={() => onOpenDate(item.actionDate)}>Open</button>
+                  <button type="button" className="ghost" onClick={() => onOpenDate(item.actionDate)}>
+                    Open
+                  </button>
                 )}
               </div>
             ))}

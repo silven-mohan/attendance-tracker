@@ -1,12 +1,16 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useRef, useState } from 'react'
 import { pct } from '../constants'
 import { useInViewPause } from '../hooks/useMediaQuery'
-import { CountUp } from './UiBits'
+import { CountUp } from './CountUp'
 
 export default function LightDial({ p, t, R, C, isSim, realP, displayPct, statusTone, summary }) {
   const dialRef = useInViewPause()
   const [phase, setPhase] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'settled' : 'init'
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? 'settled'
+      : 'init'
   )
   const prevPRef = useRef(p)
   const [rippleKey, setRippleKey] = useState(0)
@@ -33,7 +37,7 @@ export default function LightDial({ p, t, R, C, isSim, realP, displayPct, status
   const clampedT = Math.max(1, Math.min(100, t))
   const angleDeg = phase === 'init' ? 0 : clampedP * 3.6
   const targetDeg = clampedT * 3.6
-  const dialState = statusTone === 'bad' ? 'unreachable' : (statusTone === 'warn' || clampedP < clampedT) ? 'low' : 'safe'
+  const dialState = statusTone === 'bad' ? 'unreachable' : statusTone === 'warn' || clampedP < clampedT ? 'low' : 'safe'
 
   const safeStartLen = (C * (100 - clampedT)) / 100
   const simMin = Math.min(clampedReal, clampedP)
@@ -82,11 +86,23 @@ export default function LightDial({ p, t, R, C, isSim, realP, displayPct, status
             <filter id="dial-groove-shadow" x="-15%" y="-15%" width="130%" height="130%">
               <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" floodColor="#000000" floodOpacity="0.45" />
             </filter>
-            <pattern id="dial-hatch-good" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <pattern
+              id="dial-hatch-good"
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
               <rect width="6" height="6" fill="var(--good)" fillOpacity="0.16" />
               <line x1="0" y1="0" x2="0" y2="6" stroke="var(--good)" strokeWidth="2.4" strokeOpacity="0.78" />
             </pattern>
-            <pattern id="dial-hatch-bad" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <pattern
+              id="dial-hatch-bad"
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
               <rect width="6" height="6" fill="var(--bad)" fillOpacity="0.16" />
               <line x1="0" y1="0" x2="0" y2="6" stroke="var(--bad)" strokeWidth="2.4" strokeOpacity="0.78" />
             </pattern>

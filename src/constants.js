@@ -1,4 +1,6 @@
-import { parse } from './calc'
+// SPDX-License-Identifier: MIT
+
+import { parse } from './domain/calc'
 
 export const DOW = [
   [1, 'Mon', 'Monday'],

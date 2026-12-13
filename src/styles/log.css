@@ -1,0 +1,263 @@
+/* SPDX-License-Identifier: MIT */
+
+/* ---------- Log, Heatmap & Dots ---------- */
+.log {
+  display: grid;
+  grid-template-columns: minmax(290px, 370px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.log .card {
+  margin: 0;
+}
+
+.mhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mhead-mid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.today-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 99px;
+  background: var(--input-bg);
+}
+
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.cal.cal-next {
+  animation: calNext 0.24s ease both;
+}
+.cal.cal-prev {
+  animation: calPrev 0.24s ease both;
+}
+
+.cal .dh {
+  text-align: center;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 700;
+  padding-bottom: 4px;
+}
+
+.cal button {
+  aspect-ratio: 1;
+  min-height: 40px;
+  padding: 2px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.cal button.done {
+  background: color-mix(in srgb, var(--acc) var(--heat, 26%), transparent);
+  border-color: color-mix(in srgb, var(--acc) 46%, transparent);
+}
+
+.cal button.due {
+  border-color: var(--bad);
+  color: var(--bad);
+  font-weight: 700;
+  animation: pulseDue 2.4s ease-in-out infinite;
+}
+
+.cal button.hol {
+  background: var(--input-bg);
+  color: var(--mut);
+}
+
+.cal button.out {
+  opacity: 0.22;
+}
+
+.cal button.is-today:not(.sel) {
+  box-shadow: inset 0 -2px 0 var(--acc);
+}
+
+.cal button.sel {
+  outline: 2.5px solid var(--acc);
+  outline-offset: -1px;
+  font-weight: 700;
+}
+
+.cal-dots {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.cal-dots em {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  display: block;
+}
+
+.cal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  font-size: 12.5px;
+  margin: 0;
+}
+
+.legend i.done {
+  background: var(--acc);
+}
+.legend i.due {
+  background: var(--bad);
+}
+.legend i.hol {
+  background: var(--mut);
+}
+
+.sheet-backdrop,
+.sheet-handle,
+.sheet-close,
+.sheet-fab {
+  display: none;
+}
+
+.day-head-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.day h3 {
+  font-size: clamp(19px, 2.4vw, 23px);
+}
+
+.day-seg {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.sub-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  min-width: 130px;
+  flex: 1;
+}
+
+.steppers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.steppers label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--mut);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.step button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.step output {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.extra-row {
+  margin-top: 10px;
+}
+
+.extra-row select {
+  max-width: 100%;
+  width: min(300px, 100%);
+}
+
+.acts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.acts input,
+.acts select {
+  width: auto;
+  max-width: 100%;
+  flex: 1 1 180px;
+}

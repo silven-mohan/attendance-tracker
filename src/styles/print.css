@@ -1,0 +1,73 @@
+/* SPDX-License-Identifier: MIT */
+
+/* ---------- Print-Safe Reports ---------- */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  .app {
+    background: #ffffff !important;
+    color: #111827 !important;
+    min-height: auto !important;
+    --ink: #111827;
+    --mut: #4b5563;
+    --card: #ffffff;
+    --card-2: #f9fafb;
+    --line: #d1d5db;
+    --line-strong: #9ca3af;
+    --input-bg: #f3f4f6;
+    --acc: #111827;
+    --on: #ffffff;
+    --good: #166534;
+    --bad: #9f1239;
+    --warn: #92400e;
+    --shadow: none;
+  }
+
+  .sky,
+  .app::before,
+  .site-footer,
+  .top-controls,
+  .tabs,
+  .tab-pills,
+  .sheet-backdrop,
+  .settings-menu,
+  .share-modal,
+  .notif-modal,
+  .confetti-canvas,
+  .day.is-sheet-open,
+  .toasts,
+  .rep-head .acts,
+  .wizard-bar {
+    display: none !important;
+  }
+
+  .shell {
+    max-width: none;
+    padding: 0;
+  }
+
+  .card,
+  .card-bar {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 8px;
+  }
+
+  .card::before,
+  .card::after {
+    display: none !important;
+  }
+
+  .rep-bars,
+  .kpi-chip {
+    background: #f9fafb !important;
+    border-color: #d1d5db !important;
+  }
+}

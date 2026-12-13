@@ -1,0 +1,113 @@
+/* SPDX-License-Identifier: MIT */
+
+.hero-body {
+  min-width: 0;
+}
+
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--input-bg);
+}
+
+.status-pill.good {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 40%, transparent);
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+}
+
+.status-pill.bad {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 40%, transparent);
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+}
+
+.status-pill.warn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+
+.status-pill.streak {
+  color: var(--acc);
+  border-color: color-mix(in srgb, var(--acc) 40%, transparent);
+  background: color-mix(in srgb, var(--acc) 12%, transparent);
+}
+
+.mono-tag {
+  font-size: 12px;
+}
+
+.hero-title {
+  font-size: clamp(24px, 3.8vw, 33px);
+  line-height: 1.1;
+  background: linear-gradient(120deg, var(--ink) 35%, var(--acc));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  font-size: clamp(15px, 2vw, 17px);
+  max-width: 52ch;
+  margin: 0.45em 0 1em;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(90px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.facts > div {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-size: clamp(20px, 2.3vw, 24px);
+  font-weight: 700;
+}
+
+.unmarked-warn {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: var(--input-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.unmarked-warn button {
+  margin-left: auto;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}

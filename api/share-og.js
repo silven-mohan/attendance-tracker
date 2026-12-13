@@ -1,7 +1,95 @@
+// SPDX-License-Identifier: MIT
+
+import { Buffer } from 'node:buffer'
+import { createSign } from 'node:crypto'
 import { readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const SHARE_ID_RE = /^[A-Za-z0-9_-]{16,64}$/
+const OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token'
+const DATASTORE_SCOPE = 'https://www.googleapis.com/auth/datastore'
+
+let cachedToken = null
+
+function base64Url(input) {
+  return Buffer.from(input).toString('base64url')
+}
+
+export function resetShareOgTokenCache() {
+  cachedToken = null
+}
+
+/**
+ * Exchange a Firebase service account JSON credential for a short-lived Google OAuth2
+ * Bearer token so Firestore reads succeed even when App Check enforcement is enabled.
+ */
+export async function getFirestoreAccessToken(
+  serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
+  fetchImpl = fetch,
+  nowMs = Date.now()
+) {
+  if (!serviceAccountJson) return null
+  if (cachedToken && cachedToken.expiresAt - 60_000 > nowMs) {
+    return cachedToken.token
+  }
+  let creds
+  try {
+    creds = typeof serviceAccountJson === 'string' ? JSON.parse(serviceAccountJson) : serviceAccountJson
+  } catch {
+    return null
+  }
+  if (!creds?.client_email || !creds?.private_key) return null
+
+  const iat = Math.floor(nowMs / 1000)
+  const exp = iat + 3600
+  const header = base64Url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
+  const claims = base64Url(
+    JSON.stringify({
+      iss: creds.client_email,
+      scope: DATASTORE_SCOPE,
+      aud: OAUTH_TOKEN_URL,
+      iat,
+      exp,
+    })
+  )
+  const signingInput = `${header}.${claims}`
+  const signer = createSign('RSA-SHA256')
+  signer.update(signingInput)
+  signer.end()
+  const sig = signer.sign(String(creds.private_key).replace(/\\n/g, '\n')).toString('base64url')
+  const assertion = `${signingInput}.${sig}`
+
+  const res = await fetchImpl(OAUTH_TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=${encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer')}&assertion=${encodeURIComponent(assertion)}`,
+  })
+  if (!res.ok) return null
+  const json = await res.json()
+  if (!json?.access_token) return null
+  const ttlSec = Number(json.expires_in) || 3600
+  cachedToken = { token: json.access_token, expiresAt: nowMs + ttlSec * 1000 }
+  return cachedToken.token
+}
+
+export async function fetchShareMetadata({
+  shareId,
+  projectId,
+  serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
+  fetchImpl = fetch,
+}) {
+  if (!SHARE_ID_RE.test(shareId) || !projectId) return null
+  const apiUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/shares/${encodeURIComponent(shareId)}`
+  const headers = {}
+  const accessToken = await getFirestoreAccessToken(serviceAccountJson, fetchImpl)
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`
+  }
+  const r = await fetchImpl(apiUrl, { headers })
+  if (!r.ok) return null
+  const doc = await r.json()
+  return parseFirestoreShare(doc)
+}
 
 export function escapeHtml(str) {
   return String(str ?? '')
@@ -57,10 +145,16 @@ export function injectShareMeta(html, { shareId, shareMeta, siteUrl }) {
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${u}" />`)
     .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${u}" />`)
     .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${t}" />`)
-    .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${d}" />`)
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:description" content="${d}" />`
+    )
     .replace(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${img}" />`)
     .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${t}" />`)
-    .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${d}" />`)
+    .replace(
+      /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:description" content="${d}" />`
+    )
     .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${img}" />`)
 }
 
@@ -74,12 +168,7 @@ export default async function handler(req, res) {
   const projectId = process.env.VITE_FIREBASE_PROJECT_ID || ''
   if (SHARE_ID_RE.test(shareId) && projectId) {
     try {
-      const apiUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/shares/${encodeURIComponent(shareId)}`
-      const r = await fetch(apiUrl)
-      if (r.ok) {
-        const doc = await r.json()
-        shareMeta = parseFirestoreShare(doc)
-      }
+      shareMeta = await fetchShareMetadata({ shareId, projectId })
     } catch {
       // Fall back to generic share OG tags on transient network errors
     }

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { expect, test } from '@playwright/test'
 
 test.describe('Attendance Tracker public & responsive smoke tests', () => {
@@ -5,7 +7,10 @@ test.describe('Attendance Tracker public & responsive smoke tests', () => {
     await page.goto('/')
 
     await expect(page.locator('h1')).toContainText(/Know exactly how many classes you can miss/i)
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Track subject-wise college and school attendance/i)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      /Track subject-wise college and school attendance/i
+    )
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og-image\.png/)
 
     const forgotBtn = page.getByRole('button', { name: /Forgot password\?/i })

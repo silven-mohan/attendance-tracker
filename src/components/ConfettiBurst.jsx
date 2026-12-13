@@ -1,10 +1,13 @@
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useRef } from 'react'
 
 export default function ConfettiBurst({ burstKey, muted }) {
   const canvasRef = useRef(null)
   useEffect(() => {
     if (!burstKey || muted) return undefined
-    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+      return undefined
     const canvas = canvasRef.current
     if (!canvas) return undefined
     const ctx = canvas.getContext('2d')

@@ -1,0 +1,326 @@
+/* SPDX-License-Identifier: MIT */
+
+/* ---------- Shell & Living Diorama Scene ---------- */
+.app {
+  --toast-bottom: max(76px, calc(68px + env(safe-area-inset-bottom)));
+  --bg:
+    radial-gradient(
+      860px 520px at var(--light-x, 52%) var(--light-y, 18%),
+      var(--glow, rgba(165, 224, 255, 0.24)),
+      transparent 64%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-top, #061121) 0%,
+      var(--sky-mid, #102642) 48%,
+      var(--sky-bot, #23486e) 82%,
+      var(--ground, #061322) 100%
+    );
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  overflow-x: clip;
+  transition:
+    --sky-top 0.9s ease,
+    --sky-mid 0.9s ease,
+    --sky-bot 0.9s ease,
+    --glow 0.9s ease,
+    --ridge-1 0.9s ease,
+    --ridge-2 0.9s ease,
+    --ridge-3 0.9s ease,
+    --ground 0.9s ease,
+    color 0.35s ease;
+}
+
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--bg);
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  --px: 0px;
+  --py: 0px;
+  --cloud-gust-x: 0px;
+  --cloud-gust-y: 0px;
+  --bg:
+    radial-gradient(
+      860px 520px at var(--light-x, 52%) var(--light-y, 18%),
+      var(--glow, rgba(165, 224, 255, 0.24)),
+      transparent 64%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-top, #061121) 0%,
+      var(--sky-mid, #102642) 48%,
+      var(--sky-bot, #23486e) 82%,
+      var(--ground, #061322) 100%
+    );
+  transition:
+    --sky-top 0.9s ease,
+    --sky-mid 0.9s ease,
+    --sky-bot 0.9s ease,
+    --glow 0.9s ease,
+    --ridge-1 0.9s ease,
+    --ridge-2 0.9s ease,
+    --ridge-3 0.9s ease,
+    --ground 0.9s ease;
+}
+
+.sky-gradient-layer,
+.celestials-layer,
+.season-crossfade,
+.cloud-layer,
+.ridges-layer,
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.season-crossfade {
+  transition: opacity 900ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sky-base {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+.sky-scatter {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  transition: opacity 0.6s ease;
+}
+
+.sky-horizon-haze {
+  position: absolute;
+  inset: 0;
+}
+
+.horizon-shimmer {
+  position: absolute;
+  left: -3%;
+  right: -3%;
+  bottom: clamp(130px, 24vh, 260px);
+  width: 106%;
+  height: clamp(72px, 12vh, 130px);
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.shimmer-strip {
+  animation: heatShimmer 4.5s ease-in-out infinite alternate;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.036;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Celestials */
+.starfield {
+  position: absolute;
+  inset: 0 0 34% 0;
+  width: 100%;
+  height: 66%;
+  transition: opacity 0.6s ease;
+}
+
+.star-twinkle {
+  animation: twinkle 4.5s ease-in-out infinite alternate;
+}
+
+.celestial-sun {
+  position: absolute;
+  width: clamp(86px, 11vw, 132px);
+  height: clamp(86px, 11vw, 132px);
+  will-change: transform, opacity;
+}
+
+.sun-corona {
+  position: absolute;
+  inset: -120%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--celestial-core, #fffbeb) 0%,
+    var(--celestial-glow, rgba(254, 243, 199, 0.5)) 32%,
+    transparent 72%
+  );
+}
+
+.sun-rays {
+  position: absolute;
+  inset: -135%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 250, 214, 0.24) 0 4deg, transparent 4deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%);
+  mask: radial-gradient(circle, #000 18%, transparent 66%);
+  animation: spin 110s linear infinite;
+}
+
+.sun-disc {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 36%,
+    #ffffff 0%,
+    var(--celestial-core, #fef08a) 68%,
+    rgba(253, 224, 71, 0.3) 100%
+  );
+  box-shadow: 0 0 48px 12px var(--celestial-glow, rgba(254, 243, 199, 0.55));
+}
+
+.celestial-moon {
+  position: absolute;
+  width: clamp(58px, 7.5vw, 88px);
+  height: clamp(58px, 7.5vw, 88px);
+  will-change: transform, opacity;
+}
+
+.moon-halo {
+  position: absolute;
+  inset: -75%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(224, 242, 254, 0.34) 0%, rgba(147, 197, 253, 0.12) 44%, transparent 72%);
+}
+
+.moon-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 22px rgba(186, 230, 253, 0.36));
+}
+
+.summer-moon-warm .moon-halo {
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.36) 0%, rgba(251, 191, 36, 0.14) 46%, transparent 72%);
+}
+
+.summer-moon-warm .moon-svg {
+  filter: drop-shadow(0 0 24px rgba(253, 224, 71, 0.38));
+}
+
+/* Clouds & Horizon Mist */
+.cloud-track {
+  position: absolute;
+  transform: translate3d(
+    calc(var(--px) * var(--cloud-para, 0.3) + var(--cloud-gust-x, 0px) * var(--cloud-para, 0.3)),
+    calc(var(--py) * var(--cloud-para, 0.3) + var(--cloud-gust-y, 0px) * var(--cloud-para, 0.3)),
+    0
+  );
+}
+
+.cloud-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: cloudDrift 70s ease-in-out infinite alternate;
+}
+
+.horizon-mist {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 12vh;
+  height: clamp(80px, 14vh, 140px);
+  filter: blur(20px);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+/* Procedural Ridges & Foreground */
+.horizon {
+  position: absolute;
+  left: -3%;
+  bottom: 0;
+  width: 106%;
+  height: clamp(190px, 34vh, 360px);
+}
+
+.para-far {
+  transform: translate3d(calc(var(--px) * 0.28), calc(var(--py) * 0.22), 0);
+}
+
+.para-mid {
+  transform: translate3d(calc(var(--px) * 0.55), calc(var(--py) * 0.42), 0);
+}
+
+.para-near {
+  transform: translate3d(calc(var(--px) * 0.88), calc(var(--py) * 0.65), 0);
+}
+
+.para-ground {
+  transform: translate3d(calc(var(--px) * 1.05), calc(var(--py) * 0.8), 0);
+}
+
+.cabin-win {
+  animation: cabinGlow 4s ease-in-out infinite alternate;
+}
+
+.sway-canopy {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: canopySway 6.5s ease-in-out infinite alternate;
+}
+
+.scene-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Festival accents */
+.festival-ribbon.tricolor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #ff9933 0 33%, #ffffff 33% 66%, #138808 66% 100%);
+  opacity: 0.8;
+}
+
+.festival-lights {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+}
+
+.festival-lights span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 10px #fde047;
+  animation: twinkle 1.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * 140ms);
+}
+
+.festival-lights span:nth-child(3n) {
+  background: #fb7185;
+  box-shadow: 0 0 10px #fb7185;
+}
+.festival-lights span:nth-child(3n + 1) {
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
+}

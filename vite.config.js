@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -37,8 +39,13 @@ function siteUrlPlugin() {
 export default defineConfig({
   plugins: [react(), siteUrlPlugin()],
   test: {
-    include: ['src/**/*.test.js'],
+    include: ['src/**/*.test.js', 'api/**/*.test.js'],
     exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'lcov'],
+      include: ['src/domain/**/*.js', 'src/services/**/*.js', 'api/**/*.js'],
+    },
   },
   build: {
     rollupOptions: {

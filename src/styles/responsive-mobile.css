@@ -1,0 +1,321 @@
+/* SPDX-License-Identifier: MIT */
+
+@media (max-width: 640px) {
+  .app {
+    --toast-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .card,
+  .card-bar,
+  .sticky,
+  .toast,
+  .tab-pills {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: color-mix(in srgb, var(--card) 92%, var(--sky-mid, #0c1636));
+  }
+
+  .sheet-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(2, 6, 18, 0.62);
+  }
+
+  .shell {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .site-footer {
+    min-height: calc(92px + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .grid .card {
+    grid-column: span 12;
+  }
+
+  /* 44px minimum touch targets across interactive mobile controls */
+  button,
+  select,
+  input,
+  .icon-btn,
+  .step button,
+  .cal button,
+  .tab-pills button,
+  .wizard-step {
+    min-height: 44px;
+  }
+
+  input,
+  select,
+  textarea,
+  .dur-sel,
+  .sub-sel,
+  .min-inline input {
+    font-size: 16px;
+  }
+
+  .icon-btn,
+  .step button,
+  .rm-btn,
+  .dur-pill button {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .sync-retry,
+  .today-btn,
+  .sim-reset,
+  .unmarked-warn button,
+  .toast button {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
+  .top {
+    padding: 10px 12px;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand h1 {
+    font-size: clamp(18px, 5vw, 21px);
+  }
+
+  .top-controls {
+    width: 100%;
+  }
+
+  .year-sel {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .season-seg {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .season-seg button {
+    justify-content: center;
+    padding: 6px 4px;
+    font-size: 11.5px;
+    min-width: 0;
+  }
+
+  .effects-seg {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  }
+
+  .effects-seg button {
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .chip {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .chip-name {
+    max-width: 100%;
+  }
+
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .rep table,
+  .rep tbody,
+  .rep tr,
+  .rep td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rep thead {
+    display: none;
+  }
+
+  .rep tr {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--input-bg);
+    margin-bottom: 10px;
+  }
+
+  .rep tr.tot {
+    border-color: var(--acc);
+  }
+
+  .rep td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+    border-bottom: 0;
+  }
+
+  .rep td::before {
+    content: attr(data-label);
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .rep td:first-child {
+    justify-content: flex-start;
+    font-size: 15px;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rep td:first-child::before {
+    display: none;
+  }
+
+  .tabs {
+    justify-content: flex-end;
+  }
+
+  /* Bottom tab bar for mobile thumb reach */
+  .tab-pills {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 15;
+    width: auto;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    box-shadow: var(--shadow);
+  }
+
+  .tab-pills button {
+    justify-content: center;
+    padding: 10px 8px;
+  }
+
+  .tab-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .wizard-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rep-bar-row {
+    grid-template-columns: 1fr 48px;
+  }
+
+  .rep-bar-lbl {
+    grid-column: 1 / -1;
+  }
+
+  .day-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .steppers {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .min-pct-input {
+    max-width: none;
+    flex: 1 1 100% !important;
+  }
+
+  .sticky {
+    position: static;
+    margin-top: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .sticky .sp {
+    display: none;
+  }
+
+  .toasts {
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .rm-btn,
+  .dur-pill button,
+  .icon-btn,
+  .step button {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  input,
+  select,
+  textarea,
+  .dur-sel,
+  .sub-sel,
+  .min-inline input {
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 620px) {
+  .sticky {
+    position: static;
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .season-seg .s-lbl {
+    font-size: 10.5px;
+  }
+
+  .season-seg button {
+    gap: 2px;
+    padding: 6px 2px;
+  }
+
+  .cal {
+    gap: 3px;
+  }
+
+  .cal button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .sched-add {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dur-sel,
+  .sub-sel {
+    width: 100%;
+  }
+}

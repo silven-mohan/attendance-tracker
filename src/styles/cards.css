@@ -1,0 +1,78 @@
+/* SPDX-License-Identifier: MIT */
+
+.grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.grid .card {
+  grid-column: span 4;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-top: 3px solid var(--sub-c, var(--acc));
+}
+
+.grid .card.is-low {
+  box-shadow:
+    var(--shadow),
+    0 0 0 1px color-mix(in srgb, var(--bad) 36%, transparent);
+}
+
+.interactive-card {
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--stagger, 0ms);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .interactive-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+  }
+}
+
+.sub-toggle {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: clamp(16px, 2.5vw, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sub-toggle:hover:not(:disabled) {
+  transform: none;
+}
+
+.sub-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sub h3 {
+  font-size: 16.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.num {
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
