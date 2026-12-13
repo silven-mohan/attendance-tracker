@@ -1,7 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
-import { getMessaging, getToken, isSupported as isMessagingSupported } from 'firebase/messaging'
 import {
   getFirestore,
   initializeFirestore,
@@ -35,7 +34,7 @@ const appConfig = {
 // 1. Initialize Firebase App (guard against duplicate initialization during HMR/SSR).
 const app = getApps().length ? getApp() : initializeApp(appConfig)
 
-// 2. Initialize Firebase App Check before any Firebase service (Auth, Firestore, Messaging).
+// 2. Initialize Firebase App Check before any Firebase service (Auth, Firestore).
 const recaptchaEnterpriseSiteKey = e.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY
 if (typeof window !== 'undefined' && recaptchaEnterpriseSiteKey) {
   // Use Firebase App Check Debug Provider in local Vite dev only (stripped from production builds).
@@ -175,20 +174,3 @@ export const deleteShare = (shareId) => deleteDoc(doc(db, 'shares', shareId))
 
 /** Permanently delete the signed-in user's Firestore workspace document. */
 export const deleteUserData = (uid) => deleteDoc(doc(db, 'users', uid))
-
-/** Register an FCM push token using the active service worker when VAPID key is configured. */
-export const registerPushToken = async () => {
-  if (typeof window === 'undefined') return { supported: false, reason: 'SSR' }
-  const vapidKey = e.VITE_FIREBASE_VAPID_KEY
-  if (!vapidKey) return { supported: false, reason: 'Push VAPID key not configured.' }
-  const supported = await isMessagingSupported().catch(() => false)
-  if (!supported || !('Notification' in window) || !('serviceWorker' in navigator)) {
-    return { supported: false, reason: 'Push messaging is not supported in this browser.' }
-  }
-  const perm = await Notification.requestPermission()
-  if (perm !== 'granted') return { supported: true, granted: false, reason: 'Notification permission denied.' }
-  const reg = await navigator.serviceWorker.ready
-  const messaging = getMessaging(app)
-  const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: reg })
-  return { supported: true, granted: true, token }
-}

@@ -905,12 +905,6 @@ function AppInner() {
             patch((d) => ({ ...d, ...restored }))
             notify('Backup restored', `Loaded ${restored.years.length} academic ${restored.years.length === 1 ? 'year' : 'years'}.`, undefined, { severity: 'good', icon: '✓', skipSystem: true })
           }}
-          onEnablePush={(token) => patch((d) => {
-            const tokens = Array.isArray(d.prefs.fcmTokens) ? d.prefs.fcmTokens : []
-            d.prefs.pushRemindersEnabled = true
-            if (!tokens.includes(token)) d.prefs.fcmTokens = [...tokens, token].slice(-5)
-            return d
-          })}
           onSetReminderHour={(hour) => patch((d) => { d.prefs.reminderHour = hour; return d })}
           onSignOut={handleSignOut}
           onClose={() => setSettingsOpen(false)}

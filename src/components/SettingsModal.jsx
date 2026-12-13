@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { deleteUser, sendPasswordResetEmail } from 'firebase/auth'
-import { auth, deleteUserData, registerPushToken } from '../firebase'
+import { auth, deleteUserData } from '../firebase'
 import { iso, validateBackupPayload } from '../calc'
 import { TONE_LABEL } from '../constants'
 
@@ -21,7 +21,6 @@ export default function SettingsModal({
   onToggleArchiveYear,
   onDeleteYear,
   onRestoreBackup,
-  onEnablePush,
   onSetReminderHour,
   onSignOut,
   onClose,
@@ -30,7 +29,6 @@ export default function SettingsModal({
   const [err, setErr] = useState('')
   const [confirmDeleteAcct, setConfirmDeleteAcct] = useState(false)
   const [confirmDeleteYearId, setConfirmDeleteYearId] = useState(null)
-  const [busyPush, setBusyPush] = useState(false)
 
   useEffect(() => {
     const prevBodyOverflow = document.body.style.overflow
@@ -95,27 +93,6 @@ export default function SettingsModal({
     }
   }
 
-  const handleEnablePush = async () => {
-    setErr('')
-    setMsg('')
-    setBusyPush(true)
-    try {
-      const res = await registerPushToken()
-      if (!res.supported) {
-        setErr(res.reason)
-      } else if (!res.granted) {
-        setErr(res.reason)
-      } else if (res.token) {
-        onEnablePush(res.token)
-        setMsg('Background push reminders enabled for this browser.')
-      }
-    } catch (ex) {
-      setErr(ex?.message || 'Could not enable push reminders.')
-    } finally {
-      setBusyPush(false)
-    }
-  }
-
   const handleDeleteAccount = async () => {
     setErr('')
     setMsg('')
@@ -132,7 +109,6 @@ export default function SettingsModal({
     }
   }
 
-  const pushEnabled = Boolean(data?.prefs?.pushRemindersEnabled)
   const reminderHour = Number.isFinite(Number(data?.prefs?.reminderHour)) ? Number(data.prefs.reminderHour) : 18
 
   return (
@@ -183,9 +159,6 @@ export default function SettingsModal({
             {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && (
               <button type="button" className="ghost" onClick={askPerm}>Enable browser alerts</button>
             )}
-            <button type="button" className="ghost" disabled={busyPush} onClick={handleEnablePush}>
-              {busyPush ? 'Enabling…' : pushEnabled ? 'Refresh closed-app push' : 'Enable closed-app push'}
-            </button>
             <label className="inline-hour">
               <span>Hour</span>
               <select aria-label="Daily reminder hour" value={reminderHour} onChange={(e) => onSetReminderHour(Number(e.target.value))}>

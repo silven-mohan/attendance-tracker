@@ -61,26 +61,6 @@ self.addEventListener('fetch', (event) => {
   )
 })
 
-self.addEventListener('push', (event) => {
-  let payload = { title: 'Attendance Tracker', body: 'Check today’s classes and log your attendance.' }
-  try {
-    const data = event.data?.json()
-    const notif = data?.notification || data?.data || data
-    if (notif?.title) payload.title = notif.title
-    if (notif?.body) payload.body = notif.body
-  } catch {
-    const txt = event.data?.text?.()
-    if (txt) payload.body = txt
-  }
-  event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
-    })
-  )
-})
-
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   event.waitUntil(
