@@ -387,10 +387,10 @@
 }
 
 .settings-check input[type='checkbox'] {
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  min-height: 20px;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
   flex-shrink: 0;
   accent-color: var(--acc);
 }

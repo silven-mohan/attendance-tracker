@@ -65,13 +65,20 @@
   .step button,
   .rm-btn,
   .dur-pill button,
-  .settings-btn,
   .notif-btn,
   .quick-mark-btns button {
     min-width: var(--touch-min);
     min-height: var(--touch-min);
     display: inline-grid;
     place-items: center;
+  }
+
+  .settings-btn {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .sync-retry,
@@ -91,10 +98,20 @@
 
   .brand {
     min-width: 0;
+    gap: 8px;
   }
 
   .brand h1 {
-    font-size: clamp(16px, 4.4vw, 19px);
+    font-size: clamp(15px, 4.1vw, 18px);
+  }
+
+  .top-mobile-actions {
+    gap: 4px;
+  }
+
+  .sync-pill {
+    padding: 4px 8px;
+    font-size: 11px;
   }
 
   .top-controls {
@@ -341,13 +358,20 @@
   .dur-pill button,
   .icon-btn,
   .step button,
-  .settings-btn,
   .notif-btn,
   .quick-mark-btns button {
     min-width: var(--touch-min);
     min-height: var(--touch-min);
     display: inline-grid;
     place-items: center;
+  }
+
+  .settings-btn {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   input:not([type='checkbox']),

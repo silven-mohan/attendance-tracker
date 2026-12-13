@@ -17,6 +17,22 @@ export function useDialogFocusTrap(isOpen, dialogRef, onClose) {
     const dialog = dialogRef.current
     if (!dialog) return undefined
 
+    const appRoot = dialog.closest('.app')
+    const inertTargets = []
+    if (appRoot) {
+      for (const child of appRoot.children) {
+        if (
+          child !== dialog &&
+          !child.classList.contains('modal-backdrop') &&
+          !child.classList.contains('toasts') &&
+          child.getAttribute('aria-live') !== 'assertive'
+        ) {
+          inertTargets.push({ el: child, prevInert: child.inert })
+          child.inert = true
+        }
+      }
+    }
+
     const getFocusable = () =>
       Array.from(dialog.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
         (el) => typeof el.focus === 'function' && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
@@ -53,6 +69,9 @@ export function useDialogFocusTrap(isOpen, dialogRef, onClose) {
     document.addEventListener('keydown', handleKeyDown, true)
     return () => {
       document.removeEventListener('keydown', handleKeyDown, true)
+      for (const { el, prevInert } of inertTargets) {
+        el.inert = prevInert
+      }
       if (prevFocused && prevFocused.isConnected) {
         prevFocused.focus({ preventScroll: true })
       }

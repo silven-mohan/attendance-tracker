@@ -16,21 +16,21 @@ import { SkeletonLoader } from './components/SkeletonLoader'
 import { EffectsControls, SeasonControls, TopHeader } from './components/TopHeader'
 import { ToastStack } from './components/ToastStack'
 import ConfettiBurst from './components/ConfettiBurst'
-import NotificationCenter from './components/NotificationCenter'
-import ShareModal from './components/ShareModal'
-import SettingsModal from './components/SettingsModal'
 import { StatusBadge } from './components/ui/Primitives'
 import Login from './screens/Login'
 import Overview from './screens/Overview'
 import Log from './screens/Log'
 import Reports from './screens/Reports'
-import Setup from './screens/Setup'
 import SharePreview from './screens/SharePreview'
 import { buildImportedYear, extractShareRoute, isValidShareId } from './domain/share'
 import { evaluateSaveEvents } from './domain/events'
 
 const Season = lazy(() => import('./scene/core/Season'))
 const WeatherFooter = lazy(() => import('./scene/core/WeatherFooter'))
+const Setup = lazy(() => import('./screens/Setup'))
+const NotificationCenter = lazy(() => import('./components/NotificationCenter'))
+const ShareModal = lazy(() => import('./components/ShareModal'))
+const SettingsModal = lazy(() => import('./components/SettingsModal'))
 
 function AppInner() {
   const {
@@ -56,7 +56,28 @@ function AppInner() {
   const [notifOpen, setNotifOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [appEl, setAppEl] = useState(null)
+  const [sceneReady, setSceneReady] = useState(false)
   const isMobileNav = useMediaQuery('(max-width: 767px)')
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    let cancelled = false
+    const activate = () => {
+      if (!cancelled) setSceneReady(true)
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(activate, { timeout: 200 })
+      return () => {
+        cancelled = true
+        window.cancelIdleCallback?.(id)
+      }
+    }
+    const timer = window.setTimeout(activate, 200)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [])
 
   const [demoMode, setDemoMode] = useState(false)
   const [demoData, setDemoData] = useState(null)
@@ -148,6 +169,7 @@ function AppInner() {
   }, [])
 
   const renderScene = (sceneProps) =>
+    sceneReady &&
     effectsMode !== 'off' && (
       <Suspense fallback={null}>
         <Season {...sceneProps} />
@@ -171,7 +193,7 @@ function AppInner() {
           }}
           onDismiss={dismissShareRoute}
         />
-        {effectsMode !== 'off' && (
+        {sceneReady && effectsMode !== 'off' && (
           <Suspense fallback={null}>
             <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
           </Suspense>
@@ -194,7 +216,7 @@ function AppInner() {
       <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
         {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
         <Login season={season} tone={effectiveTone} onStartDemo={toggleDemoMode} />
-        {effectsMode !== 'off' && (
+        {sceneReady && effectsMode !== 'off' && (
           <Suspense fallback={null}>
             <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
           </Suspense>
@@ -387,36 +409,38 @@ function AppInner() {
 
         <main className="page-enter" key={showSetup ? 'setup' : tab}>
           {showSetup ? (
-            <Setup
-              y={setup === 'new' || setup === 'import' || !year ? null : year}
-              initialDraft={setup === 'import' ? importDraft : null}
-              season={season}
-              tone={effectiveTone}
-              onCancel={
-                year || setup === 'import'
-                  ? () => {
-                      setSetup(null)
-                      setImportDraft(null)
-                    }
-                  : null
-              }
-              onArchiveToggle={setup === 'edit' && year ? () => handleArchiveToggle(year.id) : null}
-              onDeleteYear={setup === 'edit' && year ? () => handleDeleteYear(year.id) : null}
-              onSave={(savedYear) => {
-                navigator.vibrate?.(12)
-                const baseYear = setup === 'edit' && year ? migrateRecordsBeforeScheduleEdit(year) : null
-                const finalYear = baseYear
-                  ? { ...savedYear, records: { ...baseYear.records, ...(savedYear.records || {}) } }
-                  : savedYear
-                activePatch((d) => {
-                  d.years = [...d.years.filter((x) => x.id !== finalYear.id), finalYear]
-                  d.activeId = finalYear.id
-                  return d
-                })
-                setImportDraft(null)
-                setSetup(null)
-              }}
-            />
+            <Suspense fallback={<SkeletonLoader />}>
+              <Setup
+                y={setup === 'new' || setup === 'import' || !year ? null : year}
+                initialDraft={setup === 'import' ? importDraft : null}
+                season={season}
+                tone={effectiveTone}
+                onCancel={
+                  year || setup === 'import'
+                    ? () => {
+                        setSetup(null)
+                        setImportDraft(null)
+                      }
+                    : null
+                }
+                onArchiveToggle={setup === 'edit' && year ? () => handleArchiveToggle(year.id) : null}
+                onDeleteYear={setup === 'edit' && year ? () => handleDeleteYear(year.id) : null}
+                onSave={(savedYear) => {
+                  navigator.vibrate?.(12)
+                  const baseYear = setup === 'edit' && year ? migrateRecordsBeforeScheduleEdit(year) : null
+                  const finalYear = baseYear
+                    ? { ...savedYear, records: { ...baseYear.records, ...(savedYear.records || {}) } }
+                    : savedYear
+                  activePatch((d) => {
+                    d.years = [...d.years.filter((x) => x.id !== finalYear.id), finalYear]
+                    d.activeId = finalYear.id
+                    return d
+                  })
+                  setImportDraft(null)
+                  setSetup(null)
+                }}
+              />
+            </Suspense>
           ) : (
             <>
               <nav className="tabs" aria-label="Workspace sections">
@@ -462,7 +486,7 @@ function AppInner() {
         </main>
       </div>
 
-      {effectsMode !== 'off' && (
+      {sceneReady && effectsMode !== 'off' && (
         <Suspense fallback={null}>
           <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
         </Suspense>
@@ -480,48 +504,50 @@ function AppInner() {
       {settingsOpen &&
         appEl &&
         createPortal(
-          <SettingsModal
-            user={user}
-            data={activeData}
-            year={year}
-            demoMode={demoMode}
-            onToggleDemo={toggleDemoMode}
-            isMobileNav={isMobileNav}
-            seasonControls={<SeasonControls prefSeason={prefSeason} setSeason={setSeason} />}
-            effectsControls={<EffectsControls effectsMode={effectsMode} setEffects={setEffects} />}
-            effectiveTone={effectiveTone}
-            prefTone={prefTone}
-            cycleTone={cycleTone}
-            muteCelebrations={muteCelebrations}
-            onToggleMute={toggleMuteCelebrations}
-            askPerm={askPerm}
-            onSwitchYear={(id) =>
-              activePatch((d) => {
-                d.activeId = id
-                return d
-              })
-            }
-            onToggleArchiveYear={handleArchiveToggle}
-            onDeleteYear={handleDeleteYear}
-            onRestoreBackup={(restored) => {
-              userPatch((d) => ({ ...d, ...restored }))
-              notify(
-                'Backup restored',
-                `Loaded ${restored.years.length} academic ${restored.years.length === 1 ? 'year' : 'years'}.`,
-                undefined,
-                { severity: 'good', icon: '✓', skipSystem: true }
-              )
-            }}
-            onSetReminderHour={(hour) =>
-              activePatch((d) => {
-                ;(d.prefs ||= {}).reminderHour = hour
-                return d
-              })
-            }
-            onPrepareDeleteAccount={prepareDeleteAccount}
-            onSignOut={handleSignOut}
-            onClose={() => setSettingsOpen(false)}
-          />,
+          <Suspense fallback={null}>
+            <SettingsModal
+              user={user}
+              data={activeData}
+              year={year}
+              demoMode={demoMode}
+              onToggleDemo={toggleDemoMode}
+              isMobileNav={isMobileNav}
+              seasonControls={<SeasonControls prefSeason={prefSeason} setSeason={setSeason} />}
+              effectsControls={<EffectsControls effectsMode={effectsMode} setEffects={setEffects} />}
+              effectiveTone={effectiveTone}
+              prefTone={prefTone}
+              cycleTone={cycleTone}
+              muteCelebrations={muteCelebrations}
+              onToggleMute={toggleMuteCelebrations}
+              askPerm={askPerm}
+              onSwitchYear={(id) =>
+                activePatch((d) => {
+                  d.activeId = id
+                  return d
+                })
+              }
+              onToggleArchiveYear={handleArchiveToggle}
+              onDeleteYear={handleDeleteYear}
+              onRestoreBackup={(restored) => {
+                userPatch((d) => ({ ...d, ...restored }))
+                notify(
+                  'Backup restored',
+                  `Loaded ${restored.years.length} academic ${restored.years.length === 1 ? 'year' : 'years'}.`,
+                  undefined,
+                  { severity: 'good', icon: '✓', skipSystem: true }
+                )
+              }}
+              onSetReminderHour={(hour) =>
+                activePatch((d) => {
+                  ;(d.prefs ||= {}).reminderHour = hour
+                  return d
+                })
+              }
+              onPrepareDeleteAccount={prepareDeleteAccount}
+              onSignOut={handleSignOut}
+              onClose={() => setSettingsOpen(false)}
+            />
+          </Suspense>,
           appEl
         )}
 
@@ -529,43 +555,47 @@ function AppInner() {
         year &&
         appEl &&
         createPortal(
-          <ShareModal
-            user={user}
-            year={year}
-            demoMode={demoMode}
-            onExitDemo={toggleDemoMode}
-            onClose={() => setShareModalOpen(false)}
-          />,
+          <Suspense fallback={null}>
+            <ShareModal
+              user={user}
+              year={year}
+              demoMode={demoMode}
+              onExitDemo={toggleDemoMode}
+              onClose={() => setShareModalOpen(false)}
+            />
+          </Suspense>,
           appEl
         )}
 
       {notifOpen &&
         appEl &&
         createPortal(
-          <NotificationCenter
-            year={year}
-            notifications={notifications}
-            muteCelebrations={muteCelebrations}
-            onToggleMute={toggleMuteCelebrations}
-            onMarkAllRead={() =>
-              activePatch((d) => {
-                const p = (d.prefs ||= {})
-                p.notifications = (p.notifications || []).map((x) => ({ ...x, read: true }))
-                return d
-              })
-            }
-            onClear={() =>
-              activePatch((d) => {
-                ;(d.prefs ||= {}).notifications = []
-                return d
-              })
-            }
-            onOpenDate={(d) => {
-              setNotifOpen(false)
-              goLog(d)
-            }}
-            onClose={() => setNotifOpen(false)}
-          />,
+          <Suspense fallback={null}>
+            <NotificationCenter
+              year={year}
+              notifications={notifications}
+              muteCelebrations={muteCelebrations}
+              onToggleMute={toggleMuteCelebrations}
+              onMarkAllRead={() =>
+                activePatch((d) => {
+                  const p = (d.prefs ||= {})
+                  p.notifications = (p.notifications || []).map((x) => ({ ...x, read: true }))
+                  return d
+                })
+              }
+              onClear={() =>
+                activePatch((d) => {
+                  ;(d.prefs ||= {}).notifications = []
+                  return d
+                })
+              }
+              onOpenDate={(d) => {
+                setNotifOpen(false)
+                goLog(d)
+              }}
+              onClose={() => setNotifOpen(false)}
+            />
+          </Suspense>,
           appEl
         )}
 

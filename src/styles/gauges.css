@@ -271,7 +271,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  animation: fadeSlideUp 0.22s ease both;
+  animation: drawerEnter var(--dur-menu) var(--ease-out) both;
 }
 
 .sub-recovery-note {

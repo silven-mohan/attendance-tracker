@@ -24,28 +24,9 @@ export function Dialog({ label, title, onClose, children, className = '' }) {
     document.body.style.overflow = 'hidden'
     document.documentElement.style.overflow = 'hidden'
 
-    const appRoot = dialogRef.current?.closest('.app')
-    const inertTargets = []
-    if (appRoot) {
-      for (const child of appRoot.children) {
-        if (
-          child !== dialogRef.current &&
-          !child.classList.contains('modal-backdrop') &&
-          !child.classList.contains('toasts') &&
-          child.getAttribute('aria-live') !== 'assertive'
-        ) {
-          inertTargets.push({ el: child, prevInert: child.inert })
-          child.inert = true
-        }
-      }
-    }
-
     return () => {
       document.body.style.overflow = prevBodyOverflow
       document.documentElement.style.overflow = prevHtmlOverflow
-      for (const { el, prevInert } of inertTargets) {
-        el.inert = prevInert
-      }
     }
   }, [])
 

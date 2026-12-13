@@ -64,6 +64,26 @@
     transform: translateY(0);
   }
 }
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes drawerEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
 @keyframes uiFadeSlideUp {
   from {
     opacity: 0;
@@ -245,7 +265,7 @@
 }
 
 .page-enter {
-  animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: pageEnter var(--dur-menu) var(--ease-out) both;
 }
 
 .sparkle-dot {

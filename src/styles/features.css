@@ -99,6 +99,7 @@
 
 .leave-card {
   margin-bottom: 20px;
+  animation: drawerEnter var(--dur-menu) var(--ease-out) both;
 }
 
 .leave-controls {

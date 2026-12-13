@@ -1,19 +1,17 @@
 /* SPDX-License-Identifier: MIT */
 
-/* ---------- Skeleton Loading ---------- */
+/* ---------- Static Skeleton Loading (CLS-safe, zero paint churn) ---------- */
 .skel-bar,
 .skel-hero,
 .skel-card {
-  background: linear-gradient(90deg, var(--card) 25%, var(--card-2) 50%, var(--card) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
+  background: var(--card);
 }
 .skel-bar {
-  height: 64px;
-  margin-bottom: 18px;
+  height: 60px;
+  margin-bottom: 14px;
 }
 .skel-hero {
-  height: 220px;
+  height: 240px;
 }
 .skel-card {
   height: 150px;
@@ -109,9 +107,9 @@ button {
   padding: 9px 14px;
   font-weight: 600;
   transition:
-    transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
-    border-color 0.15s ease,
-    background-color 0.15s ease;
+    transform var(--dur-feedback) var(--ease-out),
+    border-color var(--dur-feedback) var(--ease-out),
+    background-color var(--dur-feedback) var(--ease-out);
 }
 
 button:hover:not(:disabled) {
@@ -120,7 +118,7 @@ button:hover:not(:disabled) {
 }
 
 button:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 button:disabled {

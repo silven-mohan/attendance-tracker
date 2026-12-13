@@ -37,16 +37,17 @@
 .toast {
   position: relative;
   overflow: hidden;
-  background: var(--card);
+  background: var(--surface-modal);
   border: 1px solid var(--acc);
   border-radius: 18px;
   padding: 14px 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--shadow);
-  animation: toastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: uiFadeSlideUp var(--dur-menu) var(--ease-out) both;
 }
 
 .toast div {
