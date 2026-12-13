@@ -46,9 +46,13 @@ export function conducted(y, date, sid, holSet = null) {
     .reduce((sum, x) => sum + x.hours, 0)
 }
 
-export function tally(y, pred = () => true, today = iso(new Date())) {
+export function tally(y, pred = () => true, today = iso(new Date()), includeInitial = false) {
   const holSet = holidayDateSet(y)
-  const rows = (y.subjects || []).map((s) => ({ ...s, total: 0, cond: 0, att: 0, remaining: 0, unmarked: 0 }))
+  const rows = (y.subjects || []).map((s) => {
+    const initH = includeInitial ? Math.max(0, Math.round(Number(s.initialHeld) || 0)) : 0
+    const initA = includeInitial ? Math.min(initH, Math.max(0, Math.round(Number(s.initialAttended) || 0))) : 0
+    return { ...s, total: initH, cond: initH, att: initA, remaining: 0, unmarked: 0 }
+  })
   for (const d of days(y)) {
     const r = (y.records || {})[d]
     const isLogged = loggedOnDate(r, d, today)
@@ -90,7 +94,7 @@ export function stats(y, today = iso(new Date())) {
       spare: s.remaining - need,
     }
   }
-  const rows = tally(y, () => true, today).map((s) => fin(s, subjectTarget(y, s)))
+  const rows = tally(y, () => true, today, true).map((s) => fin(s, subjectTarget(y, s)))
   const sum = (k) => rows.reduce((a, r) => a + r[k], 0)
   return {
     rows,
@@ -266,6 +270,82 @@ export function simulateSubject(s, sim = { a: 0, m: 0 }) {
     need,
     spare: remaining - need,
   }
+}
+
+/** Simulate missing every class on a list of future dates (>= today) and return per-subject & overall impact. */
+export function simulateLeavePlan(y, leaveDates = [], today = iso(new Date())) {
+  const uniqueDates = [...new Set((leaveDates || []).filter((d) => d && d >= today && d >= y.start && d <= y.end))].sort()
+  if (uniqueDates.length === 0) {
+    const base = stats(y, today)
+    return { dates: [], missedTotal: 0, ...base, summary: overallSummary(base) }
+  }
+  const holSet = holidayDateSet(y)
+  const simYear = structuredClone(y)
+  simYear.records = { ...(simYear.records || {}) }
+  const missedBySub = Object.fromEntries((y.subjects || []).map((s) => [s.id, 0]))
+  let missedTotal = 0
+
+  for (const d of uniqueDates) {
+    const r = simYear.records[d]
+    if (r?.status === 'holiday') continue
+    for (const s of y.subjects || []) {
+      const c = conducted(y, d, s.id, holSet)
+      if (c > 0) {
+        missedBySub[s.id] += c
+        missedTotal += c
+      }
+    }
+  }
+
+  const base = stats(y, today)
+  const rows = base.rows.map((r) => simulateSubjectWithMeta(r, missedBySub[r.id] || 0))
+  const sum = (k) => rows.reduce((a, r) => a + r[k], 0)
+  const allCond = sum('cond')
+  const allAtt = sum('att')
+  const allRem = sum('remaining')
+  const allTracked = allCond + allRem
+  const allNeed = Math.max(0, Math.ceil((base.all.target * allTracked) / 100) - allAtt)
+  const all = {
+    ...base.all,
+    cond: allCond,
+    att: allAtt,
+    remaining: allRem,
+    pct: allCond > 0 ? (allAtt / allCond) * 100 : null,
+    need: allNeed,
+    spare: allRem - allNeed,
+  }
+  return {
+    dates: uniqueDates,
+    missedTotal,
+    missedBySub,
+    rows,
+    all,
+    summary: overallSummary({ rows, all }),
+  }
+}
+
+function simulateSubjectWithMeta(r, missedClasses) {
+  if (!missedClasses) return r
+  const sim = simulateSubject(r, { a: 0, m: missedClasses })
+  return { ...r, ...sim, missedPlanned: missedClasses }
+}
+
+/** Validate a parsed JSON backup payload before restoring user data. */
+export function validateBackupPayload(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.years)) {
+    throw new Error('Invalid backup file: expected a JSON object with a years array.')
+  }
+  const years = raw.years.filter(
+    (y) => y && typeof y === 'object' && typeof y.id === 'string' && typeof y.name === 'string' && Array.isArray(y.subjects)
+  )
+  if (raw.years.length > 0 && years.length === 0) {
+    throw new Error('Backup contains no valid academic year entries.')
+  }
+  const activeId = typeof raw.activeId === 'string' && years.some((y) => y.id === raw.activeId)
+    ? raw.activeId
+    : (years[0]?.id ?? null)
+  const prefs = raw.prefs && typeof raw.prefs === 'object' ? raw.prefs : { season: 'auto', tone: 'auto' }
+  return { years, activeId, prefs }
 }
 
 /** Escape quotes and neutralize spreadsheet formula prefixes for CSV export. */

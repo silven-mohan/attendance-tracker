@@ -1,0 +1,269 @@
+import { useMemo, useState } from 'react'
+import {
+  attendanceStreak,
+  conducted,
+  iso,
+  overallSummary,
+  simulateLeavePlan,
+  stats,
+  subjectColor,
+  subjectSparklines,
+  unmarkedDays,
+} from '../calc'
+import { pct } from '../constants'
+import { useInViewPause } from '../hooks/useMediaQuery'
+import LightDial from '../components/LightDial'
+import SubjectCard from '../components/SubjectCard'
+import { Step } from '../components/UiBits'
+
+export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
+  const today = iso(new Date())
+  const st = useMemo(() => stats(y, today), [y, today])
+  const { rows, all } = st
+  const t = all.target
+  const sparks = useMemo(() => subjectSparklines(y, today), [y, today])
+  const streak = useMemo(() => attendanceStreak(y, today), [y, today])
+  const unmarkedList = useMemo(() => unmarkedDays(y, today), [y, today])
+
+  const [simAtt, setSimAtt] = useState(0)
+  const [simMiss, setSimMiss] = useState(0)
+  const [openSub, setOpenSub] = useState(null)
+  const [subSims, setSubSims] = useState({})
+  const [leaveOpen, setLeaveOpen] = useState(false)
+  const [leaveDateInput, setLeaveDateInput] = useState(today)
+  const [leaveDates, setLeaveDates] = useState([])
+
+  const todayRows = useMemo(() => {
+    if (today < y.start || today > y.end) return []
+    const r = (y.records || {})[today]
+    if (r?.status === 'holiday') return []
+    return (y.subjects || [])
+      .map((s, idx) => ({ s, idx, c: conducted(y, today, s.id) }))
+      .filter((x) => x.c > 0)
+  }, [y, today])
+
+  const todayClasses = useMemo(() => todayRows.reduce((sum, x) => sum + x.c, 0), [todayRows])
+  const todayRec = (y.records || {})[today]
+  const hr = new Date().getHours()
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'
+
+  const summary = useMemo(() => overallSummary(st, { a: simAtt, m: simMiss }), [st, simAtt, simMiss])
+  const { isSim, pct: displayPct, tone: statusTone, statusText, msg } = summary
+  const leavePlan = useMemo(
+    () => (leaveOpen && leaveDates.length > 0 ? simulateLeavePlan(y, leaveDates, today) : null),
+    [leaveOpen, leaveDates, y, today]
+  )
+
+  const R = 78
+  const C = 2 * Math.PI * R
+  const p = displayPct ?? 0
+  const realP = all.pct ?? 0
+  const statusIcon = statusTone === 'good' ? '✓' : statusTone === 'bad' ? '✕' : statusTone === 'warn' ? '!' : '•'
+
+  const gridRef = useInViewPause()
+
+  const markTodaySubject = (sid, attVal, btnEl) => {
+    const nextCond = { ...(todayRec?.cond || {}) }
+    const nextAtt = { ...(todayRec?.att || {}) }
+    for (const { s, c } of todayRows) {
+      nextCond[s.id] = c
+      if (nextAtt[s.id] == null) nextAtt[s.id] = c
+    }
+    nextAtt[sid] = attVal
+    onQuickSaveToday(today, { status: todayRec?.status || 'normal', cond: nextCond, att: nextAtt }, btnEl)
+  }
+
+  return (
+    <section className="overview">
+      <div className="hero card">
+        <LightDial
+          p={p}
+          t={t}
+          R={R}
+          C={C}
+          isSim={isSim}
+          realP={realP}
+          displayPct={displayPct}
+          statusTone={statusTone}
+          summary={summary}
+        />
+
+        <div className="hero-body">
+          <div className="hero-top">
+            <span className={`status-pill ${statusTone}`}>{statusIcon} {statusText}</span>
+            {streak > 0 && <span className="status-pill streak">🔥 {streak}-day streak</span>}
+            {y.archived && <span className="status-pill neutral">Archived</span>}
+            <span className="mut mono-tag">{greet} · {todayClasses > 0 ? `${todayClasses} classes today` : 'Off day today'}</span>
+          </div>
+          <h2 className="hero-title">{y.name}</h2>
+          <p className="lead">{msg}</p>
+          <dl className="facts">
+            <div><dt>Attended</dt><dd className="mono">{all.att}</dd></div>
+            <div><dt>Held so far</dt><dd className="mono">{all.cond}</dd></div>
+            <div><dt>Left in year</dt><dd className="mono">{all.remaining}</dd></div>
+            <div><dt>Year total</dt><dd className="mono">{all.total}</dd></div>
+          </dl>
+
+          {all.unmarked > 0 && (
+            <div className="unmarked-warn" role="status">
+              <span className="status-pill warn">! {all.unmarked} unmarked {all.unmarked === 1 ? 'class' : 'classes'}</span>
+              <span className="mut">
+                {unmarkedList.length} past {unmarkedList.length === 1 ? 'day has' : 'days have'} no log and {unmarkedList.length === 1 ? 'is' : 'are'} excluded from percentages.
+              </span>
+              <button type="button" className="ghost" onClick={() => goLog(unmarkedList[0])}>
+                Fill {unmarkedList[0]} →
+              </button>
+            </div>
+          )}
+
+          <div className="sim-bar">
+            <span className="sim-title">What-if simulator:</span>
+            <div className="sim-ctrls">
+              <label>
+                Attend
+                <Step v={simAtt} min={0} max={Math.max(20, all.remaining)} label="simulate attend" set={setSimAtt} />
+              </label>
+              <label>
+                Miss
+                <Step v={simMiss} min={0} max={Math.max(20, all.remaining)} label="simulate miss" set={setSimMiss} />
+              </label>
+              {isSim && (
+                <button type="button" className="ghost sim-reset" onClick={() => { setSimAtt(0); setSimMiss(0) }}>Reset</button>
+              )}
+              <button type="button" className="ghost sim-reset" onClick={() => setLeaveOpen((v) => !v)} aria-expanded={leaveOpen}>
+                {leaveOpen ? 'Hide leave planner' : 'Leave planner'}
+              </button>
+            </div>
+          </div>
+
+          {all.cond === 0 && (
+            <div className="acts">
+              <button type="button" className="big" onClick={() => goLog()}>Log today’s classes</button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {todayRows.length > 0 && (
+        <div className="card today-card">
+          <div className="today-head">
+            <div>
+              <h3>Today’s classes ({today})</h3>
+              <p className="mut small-note">One-tap check-in for today’s scheduled sessions.</p>
+            </div>
+            <button type="button" className="ghost" onClick={() => goLog(today)}>Edit in Log →</button>
+          </div>
+          <div className="today-list">
+            {todayRows.map(({ s, idx, c }) => {
+              const savedAtt = todayRec?.att?.[s.id]
+              const isPresent = savedAtt === c
+              const isAbsent = savedAtt === 0
+              return (
+                <div key={s.id} className="today-row">
+                  <span className="sub-label">
+                    <i style={{ background: subjectColor(s, idx, season, tone) }} />
+                    <span>{s.name}</span>
+                    <span className="mut mono small-note">({c}h)</span>
+                  </span>
+                  <div className="today-btns">
+                    <button
+                      type="button"
+                      className={isPresent ? 'on-good' : 'ghost'}
+                      onClick={(e) => markTodaySubject(s.id, c, e.currentTarget)}
+                    >
+                      ✓ Present
+                    </button>
+                    <button
+                      type="button"
+                      className={isAbsent ? 'on-bad' : 'ghost'}
+                      onClick={(e) => markTodaySubject(s.id, 0, e.currentTarget)}
+                    >
+                      ✕ Absent
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {leaveOpen && (
+        <div className="card leave-card">
+          <div className="today-head">
+            <div>
+              <h3>Leave planner</h3>
+              <p className="mut small-note">Pick future dates to see the impact of missing all classes on those days.</p>
+            </div>
+            {leaveDates.length > 0 && (
+              <button type="button" className="ghost" onClick={() => setLeaveDates([])}>Clear all</button>
+            )}
+          </div>
+          <div className="acts" style={{ marginTop: 8 }}>
+            <input
+              type="date"
+              aria-label="Planned leave date"
+              min={today}
+              max={y.end}
+              value={leaveDateInput}
+              onChange={(e) => setLeaveDateInput(e.target.value)}
+            />
+            <button
+              type="button"
+              disabled={!leaveDateInput || leaveDateInput < today || leaveDateInput > y.end || leaveDates.includes(leaveDateInput)}
+              onClick={() => setLeaveDates((prev) => [...prev, leaveDateInput].sort())}
+            >
+              Add leave date
+            </button>
+          </div>
+          {leaveDates.length > 0 && (
+            <div className="chips">
+              {leaveDates.map((d) => (
+                <span key={d} className="chip">
+                  <span className="mono">{d}</span>
+                  <button type="button" className="rm-btn" aria-label={`Remove planned leave ${d}`} onClick={() => setLeaveDates((prev) => prev.filter((x) => x !== d))}>×</button>
+                </span>
+              ))}
+            </div>
+          )}
+          {leavePlan && (
+            <div className="leave-results">
+              <div className="leave-summary">
+                <span className={`status-pill ${leavePlan.summary.tone}`}>{leavePlan.summary.statusText}</span>
+                <strong>Projected overall: {pct(leavePlan.all.pct)}</strong>
+                <span className="mut small-note">({leavePlan.missedTotal} scheduled classes missed)</span>
+              </div>
+              <div className="leave-sub-grid">
+                {leavePlan.rows.map((r) => (
+                  <div key={r.id} className="leave-sub-row">
+                    <span>{r.name}</span>
+                    <span className="mono" style={{ color: r.pct != null && r.pct < r.target ? 'var(--bad)' : 'var(--good)' }}>
+                      {pct(r.pct)} · {r.spare >= 0 ? `${r.spare} spare` : `${Math.abs(r.spare)} short`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div ref={gridRef} className="grid">
+        {rows.map((s, idx) => (
+          <SubjectCard
+            key={s.id}
+            s={s}
+            idx={idx}
+            color={subjectColor(s, idx, season, tone)}
+            spark={sparks[s.id]}
+            isOpen={openSub === s.id}
+            onToggle={() => setOpenSub(openSub === s.id ? null : s.id)}
+            sim={subSims[s.id] || { a: 0, m: 0 }}
+            onSimChange={(next) => setSubSims({ ...subSims, [s.id]: next })}
+            goLog={goLog}
+          />
+        ))}
+      </div>
+    </section>
+  )
+}

@@ -1,5 +1,7 @@
 import { initializeApp } from 'firebase/app'
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
+import { getMessaging, getToken, isSupported as isMessagingSupported } from 'firebase/messaging'
 import {
   getFirestore,
   initializeFirestore,
@@ -29,6 +31,17 @@ const app = initializeApp({
   messagingSenderId: e.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: e.VITE_FIREBASE_APP_ID,
 })
+
+if (typeof window !== 'undefined' && e.VITE_RECAPTCHA_SITE_KEY) {
+  try {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(e.VITE_RECAPTCHA_SITE_KEY),
+      isTokenAutoRefreshEnabled: true,
+    })
+  } catch {
+    // Ignore duplicate App Check init in HMR
+  }
+}
 export const auth = getAuth(app)
 export const google = new GoogleAuthProvider()
 
@@ -148,3 +161,23 @@ export const listMyShares = async (uid) => {
 
 /** Permanently delete an owner's share link. */
 export const deleteShare = (shareId) => deleteDoc(doc(db, 'shares', shareId))
+
+/** Permanently delete the signed-in user's Firestore workspace document. */
+export const deleteUserData = (uid) => deleteDoc(doc(db, 'users', uid))
+
+/** Register an FCM push token using the active service worker when VAPID key is configured. */
+export const registerPushToken = async () => {
+  if (typeof window === 'undefined') return { supported: false, reason: 'SSR' }
+  const vapidKey = e.VITE_FIREBASE_VAPID_KEY
+  if (!vapidKey) return { supported: false, reason: 'Push VAPID key not configured.' }
+  const supported = await isMessagingSupported().catch(() => false)
+  if (!supported || !('Notification' in window) || !('serviceWorker' in navigator)) {
+    return { supported: false, reason: 'Push messaging is not supported in this browser.' }
+  }
+  const perm = await Notification.requestPermission()
+  if (perm !== 'granted') return { supported: true, granted: false, reason: 'Notification permission denied.' }
+  const reg = await navigator.serviceWorker.ready
+  const messaging = getMessaging(app)
+  const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: reg })
+  return { supported: true, granted: true, token }
+}

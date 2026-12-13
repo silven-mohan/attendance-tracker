@@ -10,6 +10,8 @@ import {
   simulateSubject,
   csvCell,
   mergeUserData,
+  simulateLeavePlan,
+  validateBackupPayload,
 } from './calc'
 
 function makeYear(overrides = {}) {
@@ -254,5 +256,43 @@ describe('Phase 1 calculation and data invariants', () => {
     expect(merged.prefs.tone).toBe('dark')
     expect(merged.years[0].records['2026-07-06']).toBeDefined()
     expect(merged.years[0].records['2026-07-07']).toBeDefined()
+  })
+
+  it('includes subject opening balances in stats() for mid-term starters', () => {
+    const y = makeYear({
+      start: '2026-07-06',
+      end: '2026-07-10',
+      subjects: [{ id: 's1', name: 'Math', color: '#ff6b6b', initialHeld: 10, initialAttended: 8 }],
+      records: {
+        '2026-07-06': { status: 'normal', cond: { s1: 1 }, att: { s1: 1 }, condSnapshot: true },
+      },
+    })
+    const st = stats(y, '2026-07-07')
+    expect(st.all.cond).toBe(11)
+    expect(st.all.att).toBe(9)
+    expect(st.all.remaining).toBe(4)
+    expect(st.all.total).toBe(15)
+  })
+
+  it('simulates planned future leave dates without mutating records', () => {
+    const y = makeYear({
+      start: '2026-07-06',
+      end: '2026-07-10',
+      records: {
+        '2026-07-06': { status: 'normal', cond: { s1: 1 }, att: { s1: 1 }, condSnapshot: true },
+      },
+    })
+    const plan = simulateLeavePlan(y, ['2026-07-08', '2026-07-09'], '2026-07-07')
+    expect(plan.missedTotal).toBe(2)
+    expect(plan.all.cond).toBe(3)
+    expect(plan.all.att).toBe(1)
+    expect(plan.all.remaining).toBe(2)
+  })
+
+  it('validates JSON backup payloads before restoring', () => {
+    expect(() => validateBackupPayload(null)).toThrow()
+    const clean = validateBackupPayload({ years: [makeYear()], activeId: 'missing', prefs: { tone: 'dark' } })
+    expect(clean.activeId).toBe('y1')
+    expect(clean.prefs.tone).toBe('dark')
   })
 })

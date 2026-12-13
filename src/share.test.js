@@ -39,8 +39,8 @@ describe('Phase 5 structure sharing helpers', () => {
       displayName: 'Alice',
       prefs: { season: 'winter' },
       subjects: [
-        { id: 's1', name: 'Compilers', color: '#ff6b6b', minPct: 85 },
-        { id: 's2', name: 'Networks', color: '#4dabf7' },
+        { id: 's1', name: 'Compilers', color: '#ff6b6b', minPct: 85, initialHeld: 12, initialAttended: 10 },
+        { id: 's2', name: 'Networks', color: '#4dabf7', initialHeld: 5, initialAttended: 4 },
       ],
       schedule: {
         1: [{ id: 's1', hours: 2 }, { id: 's2', hours: 1 }],
@@ -60,7 +60,10 @@ describe('Phase 5 structure sharing helpers', () => {
     expect(snap.prefs).toBeUndefined()
     expect(snap.schedule['6']).toBeUndefined()
     expect(snap.subjects[0].minPct).toBe(85)
+    expect(snap.subjects[0].initialHeld).toBeUndefined()
+    expect(snap.subjects[0].initialAttended).toBeUndefined()
     expect(snap.subjects[1].minPct).toBeUndefined()
+    expect(snap.subjects[1].initialHeld).toBeUndefined()
   })
 
   it('imports a shared year with fresh subject IDs, remapped schedule, and empty records', () => {
