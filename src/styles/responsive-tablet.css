@@ -109,9 +109,10 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 19;
-    background: rgba(2, 6, 18, 0.48);
-    backdrop-filter: blur(4px);
+    z-index: var(--z-backdrop);
+    background: var(--backdrop-scrim);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   .day {
@@ -124,14 +125,17 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 20;
+    z-index: var(--z-modal);
     margin: 0;
     max-height: 82dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
+    background: var(--surface-modal);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-radius: 24px 24px 0 0;
     padding-bottom: calc(22px + env(safe-area-inset-bottom));
-    animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: uiFadeSlideUp var(--dur-modal) var(--ease-out) both;
   }
 
   .sheet-handle {

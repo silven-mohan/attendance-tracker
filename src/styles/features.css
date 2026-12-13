@@ -44,7 +44,8 @@
 }
 
 .today-card {
-  margin-bottom: 20px;
+  grid-column: 1 / -1;
+  margin-bottom: 0;
 }
 
 .today-head {
@@ -98,7 +99,8 @@
 }
 
 .leave-card {
-  margin-bottom: 20px;
+  grid-column: 1 / -1;
+  margin-bottom: 0;
   animation: drawerEnter var(--dur-menu) var(--ease-out) both;
 }
 
