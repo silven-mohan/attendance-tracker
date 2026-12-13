@@ -13,7 +13,10 @@ export function parseColor(str) {
   if (s.startsWith('#')) {
     let hex = s.slice(1)
     if (hex.length === 3 || hex.length === 4) {
-      hex = hex.split('').map((c) => c + c).join('')
+      hex = hex
+        .split('')
+        .map((c) => c + c)
+        .join('')
     }
     const r = parseInt(hex.slice(0, 2), 16) / 255
     const g = parseInt(hex.slice(2, 4), 16) / 255
@@ -48,9 +51,9 @@ export function rgbToOklch({ r, g, b, a = 1 }) {
   const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb)
   const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb)
 
-  const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s
-  const okA = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
-  const okB = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
+  const okA = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
+  const okB = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
 
   const C = Math.hypot(okA, okB)
   let H = (Math.atan2(okB, okA) * 180) / Math.PI
@@ -65,7 +68,7 @@ export function oklchToRgb({ L, C, H, a = 1 }) {
 
   const l_ = L + 0.3963377774 * okA + 0.2158037573 * okB
   const m_ = L - 0.1055613458 * okA - 0.0638541728 * okB
-  const s_ = L - 0.0894841775 * okA - 1.2914855480 * okB
+  const s_ = L - 0.0894841775 * okA - 1.291485548 * okB
 
   const l = l_ * l_ * l_
   const m = m_ * m_ * m_
@@ -73,7 +76,7 @@ export function oklchToRgb({ L, C, H, a = 1 }) {
 
   const lr = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
   const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
-  const lb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+  const lb = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
 
   return {
     r: linearToSrgb(lr),
@@ -575,13 +578,13 @@ export const SEASON_KEYFRAMES = {
 // 00:00..04:00 night -> 06:15 dawn -> 09:00..16:00 day -> 18:15 dusk -> 20:30..24:00 night
 const STOPS = [
   { min: 0, key: 'night' },
-  { min: 240, key: 'night' },    // 04:00
-  { min: 375, key: 'dawn' },     // 06:15
-  { min: 540, key: 'day' },      // 09:00
-  { min: 960, key: 'day' },      // 16:00
-  { min: 1095, key: 'dusk' },    // 18:15
-  { min: 1230, key: 'night' },   // 20:30
-  { min: 1440, key: 'night' },   // 24:00
+  { min: 240, key: 'night' }, // 04:00
+  { min: 375, key: 'dawn' }, // 06:15
+  { min: 540, key: 'day' }, // 09:00
+  { min: 960, key: 'day' }, // 16:00
+  { min: 1095, key: 'dusk' }, // 18:15
+  { min: 1230, key: 'night' }, // 20:30
+  { min: 1440, key: 'night' }, // 24:00
 ]
 
 export function getKeyframeBlend(minutes) {
@@ -672,15 +675,15 @@ export function computePalette(season, minutes, tone = 'dark') {
   const lTop = relativeLuminance(out.skyTop)
   const lMid = relativeLuminance(out.skyMid)
   const lBot = relativeLuminance(out.skyBot)
-  const weighted = 0.25 * lTop + 0.45 * lMid + 0.30 * lBot
+  const weighted = 0.25 * lTop + 0.45 * lMid + 0.3 * lBot
   out.sceneLum = clamp01(Math.pow(weighted, 0.42))
 
   // Drive frosted-glass card alpha directly from --scene-lum so text stays >= 4.5:1 on every frame
   const cardCol = parseColor(out.ui.card)
   const card2Col = parseColor(out.ui.card2)
   if (tone === 'dark') {
-    cardCol.a = clamp01(0.79 + out.sceneLum * 0.10)
-    card2Col.a = clamp01(0.81 + out.sceneLum * 0.10)
+    cardCol.a = clamp01(0.79 + out.sceneLum * 0.1)
+    card2Col.a = clamp01(0.81 + out.sceneLum * 0.1)
   } else {
     cardCol.a = clamp01(0.89 - out.sceneLum * 0.04)
     card2Col.a = clamp01(0.91 - out.sceneLum * 0.04)

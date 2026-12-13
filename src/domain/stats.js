@@ -29,7 +29,7 @@ export function tally(y, pred = () => true, today = iso(new Date()), includeInit
 
 export const subjectTarget = (y, s) => {
   const v = Number(s?.minPct)
-  return Number.isFinite(v) && v >= 1 && v <= 100 ? v : (Number(y.target) || 75)
+  return Number.isFinite(v) && v >= 1 && v <= 100 ? v : Number(y.target) || 75
 }
 
 export function stats(y, today = iso(new Date())) {
@@ -53,7 +53,13 @@ export function stats(y, today = iso(new Date())) {
   return {
     rows,
     all: fin(
-      { total: sum('total'), cond: sum('cond'), att: sum('att'), remaining: sum('remaining'), unmarked: sum('unmarked') },
+      {
+        total: sum('total'),
+        cond: sum('cond'),
+        att: sum('att'),
+        remaining: sum('remaining'),
+        unmarked: sum('unmarked'),
+      },
       t
     ),
   }
@@ -162,7 +168,9 @@ export function daySummary(y, date, today = iso(new Date())) {
 export function attendanceStreak(y, today = iso(new Date())) {
   const holSet = holidayDateSet(y)
   let streak = 0
-  for (const d of days(y).filter((x) => x <= today).reverse()) {
+  for (const d of days(y)
+    .filter((x) => x <= today)
+    .reverse()) {
     const r = (y.records || {})[d]
     if (!loggedOnDate(r, d, today)) {
       if (d === today) continue

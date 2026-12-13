@@ -111,7 +111,9 @@ export function evaluateSaveEvents({
   // Streak milestone (5, 10, 25, 50)
   const prevStreak = prevYear ? attendanceStreak(prevYear, today) : 0
   const nextStreak = attendanceStreak(nextYear, today)
-  const crossedMilestone = [...STREAK_MILESTONES].reverse().find((m) => nextStreak >= m && prevStreak < m && !shown[`streak-${m}`])
+  const crossedMilestone = [...STREAK_MILESTONES]
+    .reverse()
+    .find((m) => nextStreak >= m && prevStreak < m && !shown[`streak-${m}`])
   if (crossedMilestone) {
     candidateCelebrations.push({
       key: `streak-${crossedMilestone}`,
@@ -205,9 +207,10 @@ export function evaluateSaveEvents({
           severity: 'warn',
           icon: '!',
           title: `Low buffer: ${s.name}`,
-          body: s.spare === 0
-            ? `0 classes can be missed in ${s.name} without falling below ${s.target}%.`
-            : `${s.spare} or fewer classes can be missed in ${s.name} (${s.spare} left).`,
+          body:
+            s.spare === 0
+              ? `0 classes can be missed in ${s.name} without falling below ${s.target}%.`
+              : `${s.spare} or fewer classes can be missed in ${s.name} (${s.spare} left).`,
         })
       }
     }

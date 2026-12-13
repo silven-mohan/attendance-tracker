@@ -16,7 +16,13 @@ export function QrCode({ value, size = 180 }) {
   if (!path) return null
   return (
     <div className="qr-box" aria-label="QR code for share link">
-      <svg viewBox={`-2 -2 ${path.size + 4} ${path.size + 4}`} width={size} height={size} role="img" aria-label="QR code">
+      <svg
+        viewBox={`-2 -2 ${path.size + 4} ${path.size + 4}`}
+        width={size}
+        height={size}
+        role="img"
+        aria-label="QR code"
+      >
         <rect x="-2" y="-2" width={path.size + 4} height={path.size + 4} fill="#ffffff" rx="2" />
         <path d={path.d} fill="#07111f" />
       </svg>

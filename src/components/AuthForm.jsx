@@ -16,7 +16,9 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
 
   const rememberShare = () => {
     if (!pendingShareId) return
-    try { sessionStorage.setItem('att-pending-share', pendingShareId) } catch {}
+    try {
+      sessionStorage.setItem('att-pending-share', pendingShareId)
+    } catch {}
   }
 
   const run = (fn) => {
@@ -41,27 +43,67 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
   return (
     <>
       <InAppBrowserWarning />
-      <button type="button" className="big" onClick={() => run(() => signInWithPopup(auth, google))}>Continue with Google</button>
-      <div className="divider"><span>or with email</span></div>
+      <button type="button" className="big" onClick={() => run(() => signInWithPopup(auth, google))}>
+        Continue with Google
+      </button>
+      <div className="divider">
+        <span>or with email</span>
+      </div>
 
       <label>
         Email
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@university.edu" />
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          placeholder="you@university.edu"
+        />
       </label>
       <label>
         Password
-        <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} placeholder="••••••••" />
+        <input
+          type="password"
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+          autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+          placeholder="••••••••"
+        />
       </label>
-      {err && <p className="err" role="alert">{err}</p>}
-      {info && <p className="ok-note" role="status">{info}</p>}
+      {err && (
+        <p className="err" role="alert">
+          {err}
+        </p>
+      )}
+      {info && (
+        <p className="ok-note" role="status">
+          {info}
+        </p>
+      )}
 
-      <button type="button" className="big alt" onClick={() => run(() => (mode === 'in' ? signInWithEmailAndPassword : createUserWithEmailAndPassword)(auth, email, pw))}>
+      <button
+        type="button"
+        className="big alt"
+        onClick={() =>
+          run(() => (mode === 'in' ? signInWithEmailAndPassword : createUserWithEmailAndPassword)(auth, email, pw))
+        }
+      >
         {mode === 'in' ? 'Sign in' : 'Create account'}
       </button>
       {mode === 'in' && (
-        <button type="button" className="ghost full-btn" onClick={handleReset}>Forgot password?</button>
+        <button type="button" className="ghost full-btn" onClick={handleReset}>
+          Forgot password?
+        </button>
       )}
-      <button type="button" className="ghost full-btn" onClick={() => { setErr(''); setInfo(''); setMode(mode === 'in' ? 'up' : 'in') }}>
+      <button
+        type="button"
+        className="ghost full-btn"
+        onClick={() => {
+          setErr('')
+          setInfo('')
+          setMode(mode === 'in' ? 'up' : 'in')
+        }}
+      >
         {mode === 'in' ? 'New here? Create an account' : 'Already have an account? Sign in'}
       </button>
     </>

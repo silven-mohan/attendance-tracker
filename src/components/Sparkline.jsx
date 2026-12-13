@@ -23,7 +23,14 @@ export function Sparkline({ pts, target, color }) {
       </defs>
       <polygon points={areaCoords} fill={`url(#${gradId})`} />
       <line x1="0" y1={ty} x2={w} y2={ty} stroke="var(--line-strong)" strokeDasharray="3 3" strokeWidth="1" />
-      <polyline fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={coords} />
+      <polyline
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={coords}
+      />
       <circle cx={last.x} cy={last.y} r="4.5" fill={color} opacity="0.28" />
       <circle cx={last.x} cy={last.y} r="2.2" fill="#ffffff" stroke={color} strokeWidth="1.2" />
     </svg>

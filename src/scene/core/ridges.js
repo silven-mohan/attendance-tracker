@@ -235,14 +235,14 @@ function buildAutumnTrees(points, seed) {
       const canopyD = [
         `M${(x - w * 0.52).toFixed(1)},${(cy + 3).toFixed(1)}`,
         `C${(x - w * 0.58).toFixed(1)},${(cy - h * 0.45).toFixed(1)} ${(x - w * 0.34).toFixed(1)},${(cy - h * 0.85).toFixed(1)} ${(x - w * 0.14).toFixed(1)},${(cy - h * 0.78).toFixed(1)}`,
-        `C${(x - w * 0.04).toFixed(1)},${(cy - h * 1.02).toFixed(1)} ${(x + w * 0.12).toFixed(1)},${(cy - h * 1.0).toFixed(1)} ${(x + w * 0.20).toFixed(1)},${(cy - h * 0.76).toFixed(1)}`,
+        `C${(x - w * 0.04).toFixed(1)},${(cy - h * 1.02).toFixed(1)} ${(x + w * 0.12).toFixed(1)},${(cy - h * 1.0).toFixed(1)} ${(x + w * 0.2).toFixed(1)},${(cy - h * 0.76).toFixed(1)}`,
         `C${(x + w * 0.38).toFixed(1)},${(cy - h * 0.82).toFixed(1)} ${(x + w * 0.58).toFixed(1)},${(cy - h * 0.42).toFixed(1)} ${(x + w * 0.52).toFixed(1)},${(cy + 3).toFixed(1)}`,
         'Z',
       ].join(' ')
       const roots = []
       const rootCount = 3 + Math.floor(rand() * 3)
       for (let r = 0; r < rootCount; r++) {
-        const rx = x + ((r / (rootCount - 1)) - 0.5) * w * 0.68
+        const rx = x + (r / (rootCount - 1) - 0.5) * w * 0.68
         if (Math.abs(rx - x) < trunkW * 1.8) continue
         roots.push({
           x1: Number(rx.toFixed(1)),
@@ -313,26 +313,26 @@ export function generateSeasonRidges(season) {
 
   const snowCaps = season === 'winter' ? buildWinterSnowCaps(pts1, rand) : ''
   const pines = season === 'winter' ? buildPineTrees(pts3, baseSeed + 503) : ''
-  const canopies =
-    season === 'monsoon'
-      ? buildDeciduousCanopies(pts3, baseSeed + 709, 0.42)
-      : []
+  const canopies = season === 'monsoon' ? buildDeciduousCanopies(pts3, baseSeed + 709, 0.42) : []
   const orchardTrees = season === 'summer' ? buildOrchardTrees(pts3, baseSeed + 809) : []
   const autumnTrees = season === 'autumn' ? buildAutumnTrees(pts3, baseSeed + 607) : { banyans: [], peepals: [] }
 
   // Distant valley houses nestled on winter saddles with warm flickering windows
-  const cabins = season === 'winter'
-    ? [3, 9, 19, 26].map((idx, k) => {
-        const p = pts3[idx]
-        if (!p) return null
-        return {
-          x: Math.round(p.x),
-          y: Math.round(p.y + 4),
-          scale: k % 2 === 0 ? 0.85 : 0.72,
-          delay: (k * 0.9).toFixed(1),
-        }
-      }).filter(Boolean)
-    : []
+  const cabins =
+    season === 'winter'
+      ? [3, 9, 19, 26]
+          .map((idx, k) => {
+            const p = pts3[idx]
+            if (!p) return null
+            return {
+              x: Math.round(p.x),
+              y: Math.round(p.y + 4),
+              scale: k % 2 === 0 ? 0.85 : 0.72,
+              delay: (k * 0.9).toFixed(1),
+            }
+          })
+          .filter(Boolean)
+      : []
 
   const norm = (pts) =>
     pts.map((p) => ({

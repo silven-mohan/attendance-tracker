@@ -42,14 +42,15 @@ if (typeof window !== 'undefined' && recaptchaEnterpriseSiteKey) {
 export const auth = getAuth(app)
 export const google = new GoogleAuthProvider()
 
-export const db = typeof window !== 'undefined'
-  ? (() => {
-      try {
-        return initializeFirestore(app, {
-          localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
-        })
-      } catch {
-        return getFirestore(app)
-      }
-    })()
-  : getFirestore(app)
+export const db =
+  typeof window !== 'undefined'
+    ? (() => {
+        try {
+          return initializeFirestore(app, {
+            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+          })
+        } catch {
+          return getFirestore(app)
+        }
+      })()
+    : getFirestore(app)

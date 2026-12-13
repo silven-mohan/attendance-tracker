@@ -21,7 +21,9 @@ export default function Login({ season, tone }) {
           <div className="login-head">
             <span className="pill-tag">Academic Attendance Planner</span>
             <h1>Know exactly how many classes you can miss.</h1>
-            <p className="mut">Track subjects with custom min %, 1 hr &amp; 2 hr class durations, and automatic holiday detection.</p>
+            <p className="mut">
+              Track subjects with custom min %, 1 hr &amp; 2 hr class durations, and automatic holiday detection.
+            </p>
           </div>
           <AuthForm mode={mode} setMode={setMode} />
         </section>
@@ -44,8 +46,17 @@ export default function Login({ season, tone }) {
             <div className="preview-ring">
               <svg viewBox="0 0 120 120" width="110" height="110">
                 <circle cx="60" cy="60" r="46" className="trk" />
-                <circle cx="60" cy="60" r="46" className="arc" style={{ strokeDasharray: '242 290', stroke: 'var(--light-color, var(--good))' }} transform="rotate(-90 60 60)" />
-                <text x="60" y="64" textAnchor="middle" className="big-n" style={{ fontSize: '24px' }}>84%</text>
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="46"
+                  className="arc"
+                  style={{ strokeDasharray: '242 290', stroke: 'var(--light-color, var(--good))' }}
+                  transform="rotate(-90 60 60)"
+                />
+                <text x="60" y="64" textAnchor="middle" className="big-n" style={{ fontSize: '24px' }}>
+                  84%
+                </text>
               </svg>
               <div>
                 <strong>Can miss 6 more classes</strong>
@@ -53,9 +64,19 @@ export default function Login({ season, tone }) {
               </div>
             </div>
             <div className="preview-bars">
-              {[['Algorithms', 88, 75, previewColors[0]], ['Physics Lab (2h)', 79, 80, previewColors[1]], ['Linear Algebra', 92, 75, previewColors[2]]].map(([n, v, t, c], i) => (
+              {[
+                ['Algorithms', 88, 75, previewColors[0]],
+                ['Physics Lab (2h)', 79, 80, previewColors[1]],
+                ['Linear Algebra', 92, 75, previewColors[2]],
+              ].map(([n, v, t, c], i) => (
                 <div key={n} className="preview-row">
-                  <div className="preview-lbl"><span><i style={{ background: c }} />{n}</span><b className="mono">{v}%</b></div>
+                  <div className="preview-lbl">
+                    <span>
+                      <i style={{ background: c }} />
+                      {n}
+                    </span>
+                    <b className="mono">{v}%</b>
+                  </div>
                   <AttBar pct={v} target={t} color={c} size="sm" delay={i * 55} />
                 </div>
               ))}
@@ -78,7 +99,9 @@ export default function Login({ season, tone }) {
           <div>
             <h2>How the 75% math works</h2>
             <p className="mut">
-              Live percentage is <b>Attended ÷ Held so far × 100</b>. Only today and upcoming unlogged classes count as remaining; past unlogged days stay flagged as unmarked so your percentage is never inflated. Safe skip buffer equals <b>Remaining − Classes needed</b> across overall and per-subject targets.
+              Live percentage is <b>Attended ÷ Held so far × 100</b>. Only today and upcoming unlogged classes count as
+              remaining; past unlogged days stay flagged as unmarked so your percentage is never inflated. Safe skip
+              buffer equals <b>Remaining − Classes needed</b> across overall and per-subject targets.
             </p>
           </div>
         </div>
@@ -87,11 +110,15 @@ export default function Login({ season, tone }) {
           <dl>
             <div>
               <dt>Does editing my weekly timetable rewrite past attendance?</dt>
-              <dd className="mut">No. Saved days snapshot held class counts so schedule changes only affect future dates.</dd>
+              <dd className="mut">
+                No. Saved days snapshot held class counts so schedule changes only affect future dates.
+              </dd>
             </div>
             <div>
               <dt>Can I use it offline or install it on my phone?</dt>
-              <dd className="mut">Yes. Install it from Chrome or Safari; offline edits cache locally and sync when reconnected.</dd>
+              <dd className="mut">
+                Yes. Install it from Chrome or Safari; offline edits cache locally and sync when reconnected.
+              </dd>
             </div>
           </dl>
         </div>

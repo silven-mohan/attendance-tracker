@@ -34,7 +34,16 @@ export function overallSummary({ rows, all }, sim = { a: 0, m: 0 }) {
   let tone = 'good'
   let statusText = 'On Track'
   if (isSim) {
-    tone = cond === 0 ? 'neutral' : need > remaining ? 'bad' : p >= t && unreachable.length === 0 ? (below.length > 0 ? 'warn' : 'good') : 'warn'
+    tone =
+      cond === 0
+        ? 'neutral'
+        : need > remaining
+          ? 'bad'
+          : p >= t && unreachable.length === 0
+            ? below.length > 0
+              ? 'warn'
+              : 'good'
+            : 'warn'
     statusText = `Simulated ${p != null && p >= t && unreachable.length === 0 && below.length === 0 ? 'Safe' : 'Below Target'}`
   } else if (all.cond === 0) {
     tone = 'neutral'
@@ -51,17 +60,19 @@ export function overallSummary({ rows, all }, sim = { a: 0, m: 0 }) {
   if (cond === 0) {
     msg = 'Log your first day to see your live percentage and missable class buffer.'
   } else if (need > remaining) {
-    msg = remaining === 0
-      ? `Term ended at ${p.toFixed(1)}% — ${need} short of ${t}%.`
-      : `Even attending every remaining class leaves you ${need - remaining} short of ${t}%.`
+    msg =
+      remaining === 0
+        ? `Term ended at ${p.toFixed(1)}% — ${need} short of ${t}%.`
+        : `Even attending every remaining class leaves you ${need - remaining} short of ${t}%.`
   } else if (!isSim && unreachable.length > 0) {
     const names = unreachable.map((r) => r.name).join(', ')
     msg = `${names} cannot reach ${unreachable.length === 1 ? `${unreachable[0].target}%` : 'its minimum'} anymore${p >= t ? `, even though overall is ${p.toFixed(1)}%` : ''}.`
   } else if (!isSim && below.length > 0) {
     if (p >= t) {
-      msg = below.length === 1
-        ? `Overall is ${p.toFixed(1)}%, but ${below[0].name} (${below[0].pct.toFixed(1)}% / ${below[0].target}%) needs ${below[0].need} more.`
-        : `Overall is ${p.toFixed(1)}%, but ${below.length} subjects are below target: ${below.map((r) => r.name).join(', ')}.`
+      msg =
+        below.length === 1
+          ? `Overall is ${p.toFixed(1)}%, but ${below[0].name} (${below[0].pct.toFixed(1)}% / ${below[0].target}%) needs ${below[0].need} more.`
+          : `Overall is ${p.toFixed(1)}%, but ${below.length} subjects are below target: ${below.map((r) => r.name).join(', ')}.`
     } else {
       msg = `Attend the next ${need} classes to reach ${t}% overall (${below.map((r) => `${r.name} needs ${r.need}`).join(', ')}).`
     }
@@ -118,7 +129,9 @@ function simulateSubjectWithMeta(r, missedClasses) {
 
 /** Simulate missing every class on a list of future dates (>= today) and return per-subject & overall impact. */
 export function simulateLeavePlan(y, leaveDates = [], today = iso(new Date())) {
-  const uniqueDates = [...new Set((leaveDates || []).filter((d) => d && d >= today && d >= y.start && d <= y.end))].sort()
+  const uniqueDates = [
+    ...new Set((leaveDates || []).filter((d) => d && d >= today && d >= y.start && d <= y.end)),
+  ].sort()
   if (uniqueDates.length === 0) {
     const base = stats(y, today)
     return { dates: [], missedTotal: 0, ...base, summary: overallSummary(base) }

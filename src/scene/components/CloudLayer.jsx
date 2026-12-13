@@ -15,7 +15,7 @@ function buildSeasonClouds(season) {
       { id: 's3', shape: 2, x: 74, y: 10, w: 195, op: 0.46, dur: 122, delay: -30, para: 0.22 },
     ],
     monsoon: [
-      { id: 'm1', shape: 0, x: 4, y: 8, w: 380, op: 0.86, dur: 58, delay: -8, para: 0.30 },
+      { id: 'm1', shape: 0, x: 4, y: 8, w: 380, op: 0.86, dur: 58, delay: -8, para: 0.3 },
       { id: 'm2', shape: 1, x: 34, y: 15, w: 420, op: 0.82, dur: 72, delay: -34, para: 0.46 },
       { id: 'm3', shape: 0, x: 66, y: 10, w: 360, op: 0.84, dur: 66, delay: -21, para: 0.36 },
       { id: 'm4', shape: 2, x: 18, y: 23, w: 340, op: 0.68, dur: 86, delay: -50, para: 0.55 },

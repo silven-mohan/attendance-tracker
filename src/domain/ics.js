@@ -1,7 +1,10 @@
 import { iso, parse } from './calc'
 
 function unfoldIcs(raw) {
-  return String(raw || '').replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').replace(/\r\n/g, '\n')
+  return String(raw || '')
+    .replace(/\r\n[ \t]/g, '')
+    .replace(/\n[ \t]/g, '')
+    .replace(/\r\n/g, '\n')
 }
 
 function unescapeIcsText(s) {
@@ -14,7 +17,9 @@ function unescapeIcsText(s) {
 }
 
 function parseIcsDate(val) {
-  const m = String(val || '').trim().match(/^(\d{4})(\d{2})(\d{2})(T(\d{2})(\d{2})(\d{2})Z?)?/)
+  const m = String(val || '')
+    .trim()
+    .match(/^(\d{4})(\d{2})(\d{2})(T(\d{2})(\d{2})(\d{2})Z?)?/)
   if (!m) return null
   const isoStr = `${m[1]}-${m[2]}-${m[3]}`
   const isAllDay = !m[4]

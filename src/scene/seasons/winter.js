@@ -36,7 +36,7 @@ function createNoise2D(seed, size = 64) {
     const b = grid[y0 * size + x1]
     const c = grid[y1 * size + x0]
     const d = grid[y1 * size + x1]
-    return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v
+    return a + (b - a) * u + (c + (d - c) * u - (a + (b - a) * u)) * v
   }
 }
 
@@ -59,9 +59,33 @@ export function createWinterFogLayers(scale = 1) {
   if (typeof document === 'undefined') return []
   const s = Math.max(0.4, Math.min(1, scale))
   const specs = [
-    { w: Math.round(640 * s), h: Math.round(130 * s), seed: 4111, rgb: [216, 224, 244], opacity: 0.36, speed: 9, yRatio: 0.58 },
-    { w: Math.round(720 * s), h: Math.round(150 * s), seed: 5231, rgb: [204, 216, 240], opacity: 0.48, speed: 16, yRatio: 0.64 },
-    { w: Math.round(800 * s), h: Math.round(170 * s), seed: 6353, rgb: [194, 208, 236], opacity: 0.58, speed: 24, yRatio: 0.70 },
+    {
+      w: Math.round(640 * s),
+      h: Math.round(130 * s),
+      seed: 4111,
+      rgb: [216, 224, 244],
+      opacity: 0.36,
+      speed: 9,
+      yRatio: 0.58,
+    },
+    {
+      w: Math.round(720 * s),
+      h: Math.round(150 * s),
+      seed: 5231,
+      rgb: [204, 216, 240],
+      opacity: 0.48,
+      speed: 16,
+      yRatio: 0.64,
+    },
+    {
+      w: Math.round(800 * s),
+      h: Math.round(170 * s),
+      seed: 6353,
+      rgb: [194, 208, 236],
+      opacity: 0.58,
+      speed: 24,
+      yRatio: 0.7,
+    },
   ]
 
   return specs.map((spec) => {
@@ -102,9 +126,22 @@ export function createFogScratch() {
   return document.createElement('canvas')
 }
 
-export function drawWinterFog(ctx, layers, scratch, width, height, elapsed, curPx, curPy, partX, partY, partAlpha, fogFade) {
+export function drawWinterFog(
+  ctx,
+  layers,
+  scratch,
+  width,
+  height,
+  elapsed,
+  curPx,
+  curPy,
+  partX,
+  partY,
+  partAlpha,
+  fogFade
+) {
   if (!layers.length || !scratch || fogFade <= 0.01) return
-  const bandTop = Math.floor(height * 0.50)
+  const bandTop = Math.floor(height * 0.5)
   const bandH = Math.max(120, height - bandTop)
 
   if (scratch.width !== width || scratch.height !== bandH) {
@@ -123,7 +160,7 @@ export function drawWinterFog(ctx, layers, scratch, width, height, elapsed, curP
     const drawW = cw * (drawH / ch)
     const scroll = (elapsed * l.speed) % drawW
     const px = curPx * (0.28 + i * 0.22)
-    const py = curPy * (0.20 + i * 0.16)
+    const py = curPy * (0.2 + i * 0.16)
     const y = l.yRatio * height - bandTop + py
 
     sctx.save()
@@ -184,7 +221,7 @@ export function createMilkyWayCanvas(scale = 1) {
       const dustRift = fbm2D(dustNoise, nx * 7.5 + 2.1, (y / h) * 5.0 + 1.4, 3)
       // Dark dust lane carving subtly along galactic equator
       const riftMask = 1 - Math.exp(-ny * ny * 18) * Math.max(0, (dustRift - 0.36) * 1.9)
-      const val = Math.max(0, (core - 0.30) * 1.8) * bandFalloff * Math.max(0.18, riftMask)
+      const val = Math.max(0, (core - 0.3) * 1.8) * bandFalloff * Math.max(0.18, riftMask)
       if (val <= 0.01) continue
 
       const idx = (y * w + x) * 4
@@ -288,7 +325,18 @@ export function createDewPoints(count = 32) {
   return pts
 }
 
-export function drawWinterGrassAndDew(ctx, dewPts, width, height, elapsed, curPx, groundColor, lightColor, isNight, fade) {
+export function drawWinterGrassAndDew(
+  ctx,
+  dewPts,
+  width,
+  height,
+  elapsed,
+  curPx,
+  groundColor,
+  lightColor,
+  isNight,
+  fade
+) {
   if (fade <= 0.01) return
   ctx.save()
   ctx.globalAlpha = fade

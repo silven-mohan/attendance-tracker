@@ -85,7 +85,8 @@
   flex-shrink: 0;
 }
 
-.sec-head h2, .sec-head h3 {
+.sec-head h2,
+.sec-head h3 {
   font-size: clamp(18px, 2.4vw, 22px);
 }
 

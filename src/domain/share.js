@@ -41,7 +41,9 @@ export function buildShareSnapshot(year) {
   const subjects = (year?.subjects || []).map((s) => {
     const out = {
       id: String(s.id),
-      name: String(s.name || '').trim().slice(0, 80),
+      name: String(s.name || '')
+        .trim()
+        .slice(0, 80),
       color: String(s.color || '#ff6b6b'),
     }
     const min = Number(s.minPct)
@@ -62,11 +64,15 @@ export function buildShareSnapshot(year) {
     .filter((h) => h?.date)
     .map((h) => ({
       date: String(h.date).slice(0, 10),
-      name: String(h.name || 'Holiday').trim().slice(0, 80),
+      name: String(h.name || 'Holiday')
+        .trim()
+        .slice(0, 80),
     }))
 
   return {
-    name: String(year?.name || '').trim().slice(0, 120),
+    name: String(year?.name || '')
+      .trim()
+      .slice(0, 120),
     start: String(year?.start || '').slice(0, 10),
     end: String(year?.end || '').slice(0, 10),
     target,

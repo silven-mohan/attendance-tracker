@@ -32,9 +32,7 @@
   transform: rotateX(calc(var(--my-n, 0) * -6deg)) rotateY(calc(var(--mx-n, 0) * 6deg));
   transition: transform 0.22s ease-out;
   filter: drop-shadow(
-    calc((50% - var(--light-x, 50%)) * 0.22)
-    calc((50% - var(--light-y, 20%)) * 0.22)
-    16px rgba(0, 0, 0, 0.34)
+    calc((50% - var(--light-x, 50%)) * 0.22) calc((50% - var(--light-y, 20%)) * 0.22) 16px rgba(0, 0, 0, 0.34)
   );
 }
 
@@ -67,7 +65,9 @@
     var(--line) 72%,
     color-mix(in srgb, var(--light-color, #ffffff) 44%, transparent)
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
@@ -136,15 +136,19 @@
 
 .dial-phase-entering .dial-conic-arc,
 .dial-phase-entering .dial-comet-arm {
-  transition: --p 0.88s var(--ease-spring), transform 0.88s var(--ease-spring);
+  transition:
+    --p 0.88s var(--ease-spring),
+    transform 0.88s var(--ease-spring);
 }
 
 .dial-phase-settled .dial-conic-arc,
 .dial-phase-settled .dial-comet-arm {
-  transition: --p 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    --p 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-[data-tone="light"] .dial-conic-arc {
+[data-tone='light'] .dial-conic-arc {
   background:
     radial-gradient(circle closest-side at var(--mx, 50%) var(--my, 25%), rgba(255, 255, 255, 0.28), transparent 55%),
     conic-gradient(
@@ -156,12 +160,12 @@
   filter: drop-shadow(0 0 var(--glow-strength) color-mix(in srgb, var(--acc) 45%, transparent));
 }
 
-[data-tone="light"] .dial-comet {
+[data-tone='light'] .dial-comet {
   border: 1.5px solid color-mix(in srgb, var(--acc) 70%, #000000);
   box-shadow: 0 0 10px 2px var(--acc);
 }
 
-[data-state="low"] .dial-conic-arc {
+[data-state='low'] .dial-conic-arc {
   background:
     radial-gradient(circle at var(--mx, 50%) var(--my, 25%), rgba(255, 255, 255, 0.2), transparent 55%),
     conic-gradient(
@@ -173,7 +177,7 @@
   filter: drop-shadow(0 0 var(--glow-strength) color-mix(in srgb, var(--bad) 52%, transparent));
 }
 
-[data-state="unreachable"] .dial-conic-arc {
+[data-state='unreachable'] .dial-conic-arc {
   filter: saturate(0.45);
   -webkit-mask:
     radial-gradient(circle closest-side, transparent 0 70.5%, #000 71.2% 84.8%, transparent 85.5%),
@@ -215,12 +219,12 @@
   transform: translate(-50%, -50%);
 }
 
-[data-state="low"] .dial-comet {
+[data-state='low'] .dial-comet {
   box-shadow: 0 0 14px 4px var(--bad);
   animation: headPulse 2.1s ease-in-out infinite;
 }
 
-[data-state="unreachable"] .dial-comet {
+[data-state='unreachable'] .dial-comet {
   opacity: 0.55;
   box-shadow: none;
 }
@@ -273,7 +277,9 @@
   fill: none;
   stroke-width: 14;
   stroke-linecap: round;
-  transition: stroke-dasharray 0.7s var(--ease-spring), stroke 0.3s ease;
+  transition:
+    stroke-dasharray 0.7s var(--ease-spring),
+    stroke 0.3s ease;
 }
 
 @supports not (mask-composite: intersect) {
@@ -282,13 +288,13 @@
     display: none;
   }
   .arc {
-  fill: none;
-  stroke-width: 14;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--light-color, var(--acc)) 55%, transparent));
-}
+    fill: none;
+    stroke-width: 14;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--light-color, var(--acc)) 55%, transparent));
+  }
 
-.dial-svg-fallback {
+  .dial-svg-fallback {
     display: block;
   }
 }

@@ -37,14 +37,12 @@ export function computeSkyState(minutes) {
   const sunSet = 1125
   const sunSpan = sunSet - sunRise
   const sunPhase = (m - sunRise) / sunSpan
-  const sunElevation = sunPhase >= -0.08 && sunPhase <= 1.08
-    ? Math.sin(clamp(sunPhase, -0.08, 1.08) * Math.PI)
-    : -1
+  const sunElevation = sunPhase >= -0.08 && sunPhase <= 1.08 ? Math.sin(clamp(sunPhase, -0.08, 1.08) * Math.PI) : -1
   const sunPos = {
-    x: clamp(0.10 + sunPhase * 0.80, 0.06, 0.94),
+    x: clamp(0.1 + sunPhase * 0.8, 0.06, 0.94),
     y: 0.72 - sunElevation * 0.56,
     altitude: sunElevation,
-    visible: sunElevation > -0.10,
+    visible: sunElevation > -0.1,
   }
 
   // Moon travels east -> west between 18:15 (1095m) and 06:15 (375m)
@@ -55,7 +53,7 @@ export function computeSkyState(minutes) {
   const moonElevation = moonPhase <= 1.08 ? Math.sin(clamp(moonPhase, 0, 1.08) * Math.PI) : -1
   const moonPos = {
     x: clamp(0.14 + moonPhase * 0.72, 0.08, 0.92),
-    y: 0.70 - moonElevation * 0.52,
+    y: 0.7 - moonElevation * 0.52,
     altitude: moonElevation,
     visible: moonElevation > -0.08 && moonPhase <= 1.08,
   }
@@ -64,14 +62,14 @@ export function computeSkyState(minutes) {
 
   // Single primary directional light source: stays on sun while above horizon,
   // blending smoothly to moon only once sun dips below the horizon (-0.10..0).
-  const sunWeight = clamp((sunElevation + 0.10) / 0.10, 0, 1)
+  const sunWeight = clamp((sunElevation + 0.1) / 0.1, 0, 1)
   const lightPos = {
     x: moonPos.x + (sunPos.x - moonPos.x) * sunWeight,
     y: clamp(moonPos.y + (sunPos.y - moonPos.y) * sunWeight, 0.12, 0.74),
   }
 
   // Smooth star visibility (0 during bright day, fades in during dusk/dawn, 1 at night)
-  const starAlpha = clamp((-sunElevation + 0.08) / 0.30, 0, 1)
+  const starAlpha = clamp((-sunElevation + 0.08) / 0.3, 0, 1)
 
   return { t, minutes: m, sunPos, moonPos, lightPos, isNight, starAlpha }
 }

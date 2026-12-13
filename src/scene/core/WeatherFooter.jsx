@@ -21,8 +21,7 @@ function readSceneVars(el) {
   const lightX = Math.max(0, Math.min(1, parseFloat(lightXStr) / 100 || 0.5))
   const sceneLum = Math.max(0, Math.min(1, parseFloat(get('--scene-lum', '0.2')) || 0.2))
   const tod = app?.getAttribute('data-tod') || 'day'
-  const frostParam =
-    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('frost') : null
+  const frostParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('frost') : null
   const fAttr = app?.getAttribute('data-frost')
   const frost = frostParam === '0' ? false : fAttr !== null && fAttr !== undefined ? fAttr !== 'false' : true
 
@@ -196,7 +195,8 @@ export default function WeatherFooter({ season, todayMd = '', effectsMode = 'aut
     }
     const mo = new MutationObserver(syncScene)
     if (skyEl) mo.observe(skyEl, { attributes: true, attributeFilter: ['style', 'data-season-scene'] })
-    if (appEl) mo.observe(appEl, { attributes: true, attributeFilter: ['data-tod', 'data-tone', 'data-frost', 'data-season'] })
+    if (appEl)
+      mo.observe(appEl, { attributes: true, attributeFilter: ['data-tod', 'data-tone', 'data-frost', 'data-season'] })
 
     const spawnSplash = (x, power = 1) => {
       const y = Math.max(contourYAt(x) + 10, floorY - 2 + Math.random() * 8)
@@ -286,7 +286,8 @@ export default function WeatherFooter({ season, todayMd = '', effectsMode = 'aut
       }
     }
 
-    const onPointerMove = (e) => !reduced && !touch && e.pointerType !== 'touch' && interactAt(e.clientX, e.clientY, false)
+    const onPointerMove = (e) =>
+      !reduced && !touch && e.pointerType !== 'touch' && interactAt(e.clientX, e.clientY, false)
     const onPointerDown = (e) => !reduced && interactAt(e.clientX, e.clientY, true)
     if (!touch) footer.addEventListener('pointermove', onPointerMove, { passive: true })
     footer.addEventListener('pointerdown', onPointerDown, { passive: true })
@@ -675,7 +676,12 @@ export default function WeatherFooter({ season, todayMd = '', effectsMode = 'aut
   }, [season, todayMd, effectsMode])
 
   return (
-    <footer ref={footerRef} className={`site-footer footer-${season}`} data-weather-surface aria-label="Interactive weather footer">
+    <footer
+      ref={footerRef}
+      className={`site-footer footer-${season}`}
+      data-weather-surface
+      aria-label="Interactive weather footer"
+    >
       <canvas ref={canvasRef} className="footer-fx" aria-hidden="true" />
     </footer>
   )

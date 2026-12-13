@@ -75,15 +75,17 @@ export function useUserSync() {
             dirtyRef.current = false
             setSyncState('offline')
           }
-          res.pending?.then(() => {
-            if (userRef.current?.uid !== activeUser.uid) return
-            baseRef.current = structuredClone(res.data)
-            if (!dirtyRef.current) setSyncState(navigator.onLine === false ? 'offline' : 'saved')
-          }).catch((err) => {
-            if (userRef.current?.uid !== activeUser.uid) return
-            setSyncState('error')
-            setSyncError(err?.message || 'Could not sync offline changes.')
-          })
+          res.pending
+            ?.then(() => {
+              if (userRef.current?.uid !== activeUser.uid) return
+              baseRef.current = structuredClone(res.data)
+              if (!dirtyRef.current) setSyncState(navigator.onLine === false ? 'offline' : 'saved')
+            })
+            .catch((err) => {
+              if (userRef.current?.uid !== activeUser.uid) return
+              setSyncState('error')
+              setSyncError(err?.message || 'Could not sync offline changes.')
+            })
           return
         }
         baseRef.current = structuredClone(res.data)
@@ -119,23 +121,27 @@ export function useUserSync() {
     return inFlightRef.current || Promise.resolve()
   }, [commitSave])
 
-  useEffect(() => onAuthStateChanged(auth, async (u) => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-    dirtyRef.current = false
-    setUser(u)
-    if (!u) {
-      baseRef.current = null
-      setData(null)
-      setLoadState('ready')
-      setLoadError('')
-      setSyncError('')
-      return
-    }
-    await loadUserDoc(u.uid)
-  }), [loadUserDoc])
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, async (u) => {
+        if (timerRef.current) {
+          clearTimeout(timerRef.current)
+          timerRef.current = null
+        }
+        dirtyRef.current = false
+        setUser(u)
+        if (!u) {
+          baseRef.current = null
+          setData(null)
+          setLoadState('ready')
+          setLoadError('')
+          setSyncError('')
+          return
+        }
+        await loadUserDoc(u.uid)
+      }),
+    [loadUserDoc]
+  )
 
   const uid = user?.uid
   useEffect(() => {

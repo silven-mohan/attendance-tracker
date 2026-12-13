@@ -3,7 +3,11 @@
     --toast-bottom: calc(86px + env(safe-area-inset-bottom));
   }
 
-  .card, .card-bar, .sticky, .toast, .tab-pills {
+  .card,
+  .card-bar,
+  .sticky,
+  .toast,
+  .tab-pills {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: color-mix(in srgb, var(--card) 92%, var(--sky-mid, #0c1636));
@@ -308,7 +312,8 @@
     align-items: stretch;
   }
 
-  .dur-sel, .sub-sel {
+  .dur-sel,
+  .sub-sel {
     width: 100%;
   }
 }

@@ -12,7 +12,8 @@ export function detectDeviceLowPower() {
 export function isTouchDevice() {
   if (typeof window === 'undefined') return false
   if (window.matchMedia?.('(pointer: coarse)').matches) return true
-  if (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia?.('(hover: none)').matches) return true
+  if (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia?.('(hover: none)').matches)
+    return true
   return false
 }
 

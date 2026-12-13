@@ -103,8 +103,7 @@ export function drawDryGrass(ctx, grass, grassCount, width, height, elapsedTime,
     const b = grass[i]
     if (!isStatic) {
       const breeze =
-        Math.sin(elapsedTime * 1.15 + b.phase + b.xNorm * 6) * 0.07 +
-        Math.sin(elapsedTime * 2.3 + b.xNorm * 14) * 0.025
+        Math.sin(elapsedTime * 1.15 + b.phase + b.xNorm * 6) * 0.07 + Math.sin(elapsedTime * 2.3 + b.xNorm * 14) * 0.025
       const target = b.lean + breeze
       const force = (target - b.angle) * 28 - b.vel * 4.6
       b.vel += force * dt

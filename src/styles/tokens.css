@@ -1,13 +1,49 @@
 /* ---------- Scene Engine Custom Properties (900ms crossfade interpolation) ---------- */
-@property --sky-top { syntax: '<color>'; inherits: true; initial-value: #061121; }
-@property --sky-mid { syntax: '<color>'; inherits: true; initial-value: #102642; }
-@property --sky-bot { syntax: '<color>'; inherits: true; initial-value: #23486e; }
-@property --glow { syntax: '<color>'; inherits: true; initial-value: rgba(165, 224, 255, 0.24); }
-@property --ridge-1 { syntax: '<color>'; inherits: true; initial-value: #38628a; }
-@property --ridge-2 { syntax: '<color>'; inherits: true; initial-value: #1f3e5e; }
-@property --ridge-3 { syntax: '<color>'; inherits: true; initial-value: #0e2238; }
-@property --ground { syntax: '<color>'; inherits: true; initial-value: #061322; }
-@property --p { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --sky-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #061121;
+}
+@property --sky-mid {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #102642;
+}
+@property --sky-bot {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #23486e;
+}
+@property --glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(165, 224, 255, 0.24);
+}
+@property --ridge-1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #38628a;
+}
+@property --ridge-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1f3e5e;
+}
+@property --ridge-3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0e2238;
+}
+@property --ground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #061322;
+}
+@property --p {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
 
 :root {
   --ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
@@ -24,16 +60,26 @@
   --light-y: 18%;
   --scene-lum: 0.16;
   --bg:
-    radial-gradient(860px 520px at var(--light-x, 52%) var(--light-y, 18%), var(--glow, rgba(165, 224, 255, 0.24)), transparent 64%),
-    linear-gradient(180deg, var(--sky-top, #061121) 0%, var(--sky-mid, #102642) 48%, var(--sky-bot, #23486e) 82%, var(--ground, #061322) 100%);
+    radial-gradient(
+      860px 520px at var(--light-x, 52%) var(--light-y, 18%),
+      var(--glow, rgba(165, 224, 255, 0.24)),
+      transparent 64%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-top, #061121) 0%,
+      var(--sky-mid, #102642) 48%,
+      var(--sky-bot, #23486e) 82%,
+      var(--ground, #061322) 100%
+    );
 }
 
 /* ---------- Unified Day / Night Surface Families (interpolated live by Season.jsx) ---------- */
-[data-tone="light"] {
+[data-tone='light'] {
   --ink: #131d30;
   --mut: #334155;
   --card: rgba(255, 253, 246, 0.87);
-  --card-2: rgba(252, 247, 236, 0.90);
+  --card-2: rgba(252, 247, 236, 0.9);
   --line: rgba(15, 23, 42, 0.14);
   --line-strong: rgba(15, 23, 42, 0.28);
   --input-bg: rgba(255, 255, 255, 0.78);
@@ -45,7 +91,7 @@
   --shadow: 0 18px 44px rgba(14, 48, 76, 0.14);
 }
 
-[data-tone="dark"] {
+[data-tone='dark'] {
   --ink: #f1f8ff;
   --mut: #bfd8ef;
   --card: rgba(10, 24, 44, 0.82);

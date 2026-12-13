@@ -28,14 +28,22 @@ export function ScheduleStep({ f, season, tone, set }) {
         <span className="sec-num">03</span>
         <div>
           <h3>Weekly schedule</h3>
-          <p className="mut">Pick a class duration when adding each subject (1 hr = 1 class, 2 hr = 2 classes). Weekdays with no subjects added are treated as holidays, just like weekends.</p>
+          <p className="mut">
+            Pick a class duration when adding each subject (1 hr = 1 class, 2 hr = 2 classes). Weekdays with no subjects
+            added are treated as holidays, just like weekends.
+          </p>
         </div>
       </div>
 
       <div className="sched-list">
         {DOW.map(([d, shortName, fullName]) => {
           const entries = (f.schedule[d] || [])
-            .map((item, idx) => ({ idx, id: scheduleSid(item), hours: scheduleHours(item), subObj: f.subjects.find((x) => x.id === scheduleSid(item)) }))
+            .map((item, idx) => ({
+              idx,
+              id: scheduleSid(item),
+              hours: scheduleHours(item),
+              subObj: f.subjects.find((x) => x.id === scheduleSid(item)),
+            }))
             .filter((e) => e.subObj)
           const dayClasses = entries.reduce((sum, e) => sum + e.hours, 0)
           const selectedDur = durs[d] || 1
@@ -44,9 +52,13 @@ export function ScheduleStep({ f, season, tone, set }) {
             <div className={`sched-row ${entries.length === 0 ? 'is-off' : ''}`} key={d}>
               <div className="sched-day">
                 <b title={fullName}>{shortName}</b>
-                {entries.length === 0
-                  ? <span className="day-badge off">Holiday · Off</span>
-                  : <span className="day-badge">{dayClasses} {dayClasses === 1 ? 'class' : 'classes'}</span>}
+                {entries.length === 0 ? (
+                  <span className="day-badge off">Holiday · Off</span>
+                ) : (
+                  <span className="day-badge">
+                    {dayClasses} {dayClasses === 1 ? 'class' : 'classes'}
+                  </span>
+                )}
               </div>
 
               <div className="sched-chips">
@@ -58,11 +70,34 @@ export function ScheduleStep({ f, season, tone, set }) {
                       <i style={{ background: subjectColor(subObj, f.subjects.indexOf(subObj), season, tone) }} />
                       <span className="chip-name">{subObj.name}</span>
                       <span className="dur-pill" title={`${hours} hr = ${hours} ${hours === 1 ? 'class' : 'classes'}`}>
-                        <button type="button" aria-label={`Decrease duration for ${subObj.name} on ${fullName}`} disabled={hours <= 1} onClick={() => setEntryHours(d, idx, hours - 1)}>−</button>
+                        <button
+                          type="button"
+                          aria-label={`Decrease duration for ${subObj.name} on ${fullName}`}
+                          disabled={hours <= 1}
+                          onClick={() => setEntryHours(d, idx, hours - 1)}
+                        >
+                          −
+                        </button>
                         <span>{hours}h</span>
-                        <button type="button" aria-label={`Increase duration for ${subObj.name} on ${fullName}`} disabled={hours >= 8} onClick={() => setEntryHours(d, idx, hours + 1)}>+</button>
+                        <button
+                          type="button"
+                          aria-label={`Increase duration for ${subObj.name} on ${fullName}`}
+                          disabled={hours >= 8}
+                          onClick={() => setEntryHours(d, idx, hours + 1)}
+                        >
+                          +
+                        </button>
                       </span>
-                      <button type="button" className="rm-btn" aria-label={`Remove ${subObj.name} on ${fullName}`} onClick={() => set('schedule', { ...f.schedule, [d]: (f.schedule[d] || []).filter((_, j) => j !== idx) })}>×</button>
+                      <button
+                        type="button"
+                        className="rm-btn"
+                        aria-label={`Remove ${subObj.name} on ${fullName}`}
+                        onClick={() =>
+                          set('schedule', { ...f.schedule, [d]: (f.schedule[d] || []).filter((_, j) => j !== idx) })
+                        }
+                      >
+                        ×
+                      </button>
                     </span>
                   ))
                 )}
@@ -77,7 +112,9 @@ export function ScheduleStep({ f, season, tone, set }) {
                   disabled={f.subjects.length === 0}
                 >
                   {DURATIONS.map((h) => (
-                    <option key={h} value={h}>{h} hr ({h} {h === 1 ? 'class' : 'classes'})</option>
+                    <option key={h} value={h}>
+                      {h} hr ({h} {h === 1 ? 'class' : 'classes'})
+                    </option>
                   ))}
                 </select>
                 <select
@@ -88,7 +125,11 @@ export function ScheduleStep({ f, season, tone, set }) {
                   onChange={(e) => addScheduleEntry(d, e.target.value)}
                 >
                   <option value="">+ Add subject…</option>
-                  {f.subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  {f.subjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

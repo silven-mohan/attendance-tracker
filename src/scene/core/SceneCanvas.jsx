@@ -38,12 +38,7 @@ import {
   markCardRectsDirty,
   updateAndDrawCardFrost,
 } from '../seasons/winter'
-import {
-  createGrassPool,
-  drawDryGrass,
-  drawSummerSunBloom,
-  seedGrassPool,
-} from '../seasons/summer'
+import { createGrassPool, drawDryGrass, drawSummerSunBloom, seedGrassPool } from '../seasons/summer'
 import { detectDeviceLowPower, isTouchDevice } from './effects'
 
 const MAX_POOL = 220
@@ -199,7 +194,15 @@ function drawBird(ctx, x, y, scale, wingAngle) {
   ctx.stroke()
 }
 
-export default function SceneCanvas({ skyRef, season, skyClock, palette, frost = true, effectsMode = 'full', onMeasuredLowPower }) {
+export default function SceneCanvas({
+  skyRef,
+  season,
+  skyClock,
+  palette,
+  frost = true,
+  effectsMode = 'full',
+  onMeasuredLowPower,
+}) {
   const canvasRef = useRef(null)
   const stateRef = useRef({
     season,
@@ -301,8 +304,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
     let fogPartAlpha = 0
 
     const testRainbow =
-      typeof window !== 'undefined' &&
-      new URLSearchParams(window.location.search).get('rainbow') === '1'
+      typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('rainbow') === '1'
 
     let width = 0
     let height = 0
@@ -379,7 +381,8 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
 
     const seedInitial = (activeSeason) => {
       for (let i = 0; i < MAX_POOL; i++) pool[i].active = false
-      const count = activeSeason === 'winter' && !stateRef.current.frost ? 0 : targetCountFor(activeSeason, lowPower, mobile)
+      const count =
+        activeSeason === 'winter' && !stateRef.current.frost ? 0 : targetCountFor(activeSeason, lowPower, mobile)
       for (let i = 0; i < count; i++) {
         seedParticle(
           pool[i],
@@ -409,7 +412,8 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
         }
       }
       let spawned = 0
-      const target = nextSeason === 'winter' && !stateRef.current.frost ? 0 : targetCountFor(nextSeason, lowPower, mobile)
+      const target =
+        nextSeason === 'winter' && !stateRef.current.frost ? 0 : targetCountFor(nextSeason, lowPower, mobile)
       for (let i = 0; i < MAX_POOL && spawned < target; i++) {
         if (!pool[i].active) {
           seedParticle(pool[i], nextSeason, width, height, true, true, stateRef.current.lightX)
@@ -495,10 +499,14 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
 
       const fadeRate = dt / 0.9
       if (!isStatic) {
-        summerLayerFade = st.season === 'summer' ? Math.min(1, summerLayerFade + fadeRate) : Math.max(0, summerLayerFade - fadeRate)
-        monsoonLayerFade = st.season === 'monsoon' ? Math.min(1, monsoonLayerFade + fadeRate) : Math.max(0, monsoonLayerFade - fadeRate)
-        autumnLayerFade = st.season === 'autumn' ? Math.min(1, autumnLayerFade + fadeRate) : Math.max(0, autumnLayerFade - fadeRate)
-        winterLayerFade = st.season === 'winter' ? Math.min(1, winterLayerFade + fadeRate) : Math.max(0, winterLayerFade - fadeRate)
+        summerLayerFade =
+          st.season === 'summer' ? Math.min(1, summerLayerFade + fadeRate) : Math.max(0, summerLayerFade - fadeRate)
+        monsoonLayerFade =
+          st.season === 'monsoon' ? Math.min(1, monsoonLayerFade + fadeRate) : Math.max(0, monsoonLayerFade - fadeRate)
+        autumnLayerFade =
+          st.season === 'autumn' ? Math.min(1, autumnLayerFade + fadeRate) : Math.max(0, autumnLayerFade - fadeRate)
+        winterLayerFade =
+          st.season === 'winter' ? Math.min(1, winterLayerFade + fadeRate) : Math.max(0, winterLayerFade - fadeRate)
       } else {
         summerLayerFade = st.season === 'summer' ? 1 : 0
         monsoonLayerFade = st.season === 'monsoon' ? 1 : 0
@@ -552,9 +560,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
         }
         if (!isStatic) {
           rainCycleTime = (rainCycleTime + dt) % 180
-          const ambientGust =
-            Math.sin(elapsedTime * 0.27) * 0.16 +
-            Math.sin(elapsedTime * 0.68) * 0.07
+          const ambientGust = Math.sin(elapsedTime * 0.27) * 0.16 + Math.sin(elapsedTime * 0.68) * 0.07
           const targetWind = Math.max(-0.46, Math.min(0.46, pointerWindTarget + ambientGust))
           windAngle += (targetWind - windAngle) * Math.min(1, dt * 3.5)
 
@@ -591,10 +597,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
       // Dusk hero flock: summer parakeets/crows OR autumn birds returning to roost
       const activeDuskFade = Math.max(summerLayerFade, autumnLayerFade)
       const isDuskRoost =
-        activeDuskFade > 0.2 &&
-        st.sunPos?.visible &&
-        st.sunPos.altitude <= 0.35 &&
-        st.sunPos.altitude >= -0.08
+        activeDuskFade > 0.2 && st.sunPos?.visible && st.sunPos.altitude <= 0.35 && st.sunPos.altitude >= -0.08
       if (isDuskRoost) {
         if (!isStatic) {
           if (!flock.active) {
@@ -707,11 +710,11 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
           ctx.fill()
         } else if (p.season === 'monsoon') {
           // Thin rain during the ~20s sunbreak
-          if (sunbreak > 0.1 && (i % 4 !== 0)) continue
+          if (sunbreak > 0.1 && i % 4 !== 0) continue
           const rainScale = 1 - sunbreak * 0.55
           const dx = windSlope * p.size
           const dy = p.size
-          const nightDim = st.isNight ? (0.28 + bolt.alpha * 0.72) : 1
+          const nightDim = st.isNight ? 0.28 + bolt.alpha * 0.72 : 1
 
           if (p.kind === 2) {
             // Near plane: long, fast, bright with motion-blur streak gradient
@@ -791,9 +794,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
           st.isNight,
           autumnLayerFade
         )
-        const diyaFactor = st.isNight
-          ? 1
-          : Math.max(0, Math.min(1, (0.28 - (st.sunPos?.altitude ?? 1)) / 0.30))
+        const diyaFactor = st.isNight ? 1 : Math.max(0, Math.min(1, (0.28 - (st.sunPos?.altitude ?? 1)) / 0.3))
         drawDiyas(ctx, diyas, width, height, elapsedTime, curPx, diyaFactor, autumnLayerFade)
       }
 
@@ -812,7 +813,18 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
           winterLayerFade
         )
         if (st.frost && !touch && !lowPower) {
-          updateAndDrawCardFrost(ctx, cardFrost, pool, MAX_POOL, dt, elapsedTime, width, height, isStatic, winterLayerFade)
+          updateAndDrawCardFrost(
+            ctx,
+            cardFrost,
+            pool,
+            MAX_POOL,
+            dt,
+            elapsedTime,
+            width,
+            height,
+            isStatic,
+            winterLayerFade
+          )
         }
       }
 
@@ -1029,7 +1041,7 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
       } else if (stateRef.current.season === 'monsoon') {
         // Click triggers an immediate lightning strike near the pointer
         const bx = Math.max(40, Math.min(width - 40, cx + (Math.random() - 0.5) * 40))
-        triggerLightningBolt(bolt, bx, height * 0.16, height * 0.80)
+        triggerLightningBolt(bolt, bx, height * 0.16, height * 0.8)
         nextBoltTimer = 10 + Math.random() * 15
       } else if (stateRef.current.season === 'autumn') {
         // Click scatters a burst of amaltas, gulmohar & peepal petals

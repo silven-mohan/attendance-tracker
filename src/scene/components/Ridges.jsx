@@ -27,12 +27,7 @@ export default function Ridges({ season, skyClock, palette, opacity = 1, layerId
 
   return (
     <div className="ridges-layer" style={{ opacity }}>
-      <svg
-        className="horizon"
-        viewBox={geo.viewBox}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
+      <svg className="horizon" viewBox={geo.viewBox} preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id={ids.r1} x1={gx1} y1="0%" x2={gx2} y2="100%">
             <stop offset="0%" stopColor={palette.ridge1} stopOpacity="0.92" />
@@ -56,40 +51,20 @@ export default function Ridges({ season, skyClock, palette, opacity = 1, layerId
         {/* Layer 1: Far atmospheric ridge / hazy distant hills */}
         <g className="para-far">
           <path d={geo.layers[0].d} fill={`url(#${ids.r1})`} />
-          <path
-            d={geo.layers[0].rim}
-            fill="none"
-            stroke={palette.lightColor}
-            strokeOpacity="0.22"
-            strokeWidth="1.2"
-          />
-          {geo.snowCaps && (
-            <path d={geo.snowCaps} fill={palette.lightColor} fillOpacity="0.46" />
-          )}
+          <path d={geo.layers[0].rim} fill="none" stroke={palette.lightColor} strokeOpacity="0.22" strokeWidth="1.2" />
+          {geo.snowCaps && <path d={geo.snowCaps} fill={palette.lightColor} fillOpacity="0.46" />}
         </g>
 
         {/* Layer 2: Midground ridge */}
         <g className="para-mid">
           <path d={geo.layers[1].d} fill={`url(#${ids.r2})`} />
-          <path
-            d={geo.layers[1].rim}
-            fill="none"
-            stroke={palette.lightColor}
-            strokeOpacity="0.16"
-            strokeWidth="1.3"
-          />
+          <path d={geo.layers[1].rim} fill="none" stroke={palette.lightColor} strokeOpacity="0.16" strokeWidth="1.3" />
         </g>
 
         {/* Layer 3: Near silhouette ridge + seasonal flora / neem & mango orchard */}
         <g className="para-near">
           <path d={geo.layers[2].d} fill={`url(#${ids.r3})`} />
-          <path
-            d={geo.layers[2].rim}
-            fill="none"
-            stroke={palette.lightColor}
-            strokeOpacity="0.12"
-            strokeWidth="1.4"
-          />
+          <path d={geo.layers[2].rim} fill="none" stroke={palette.lightColor} strokeOpacity="0.12" strokeWidth="1.4" />
 
           {/* Long directional tree shadows cast at summer dusk & dawn */}
           {geo.orchardTrees.length > 0 && shadowStrength > 0.02 && (
@@ -112,13 +87,7 @@ export default function Ridges({ season, skyClock, palette, opacity = 1, layerId
                 <g key={`tr-${idx}`}>
                   <path d={t.trunkD} fill={palette.ground} fillOpacity="0.96" />
                   <path d={t.canopyD} fill={palette.ridge3} fillOpacity="0.96" />
-                  <path
-                    d={t.canopyD}
-                    fill="none"
-                    stroke={palette.lightColor}
-                    strokeOpacity="0.14"
-                    strokeWidth="1"
-                  />
+                  <path d={t.canopyD} fill="none" stroke={palette.lightColor} strokeOpacity="0.14" strokeWidth="1" />
                 </g>
               ))}
             </g>
@@ -143,34 +112,20 @@ export default function Ridges({ season, skyClock, palette, opacity = 1, layerId
                     />
                   ))}
                   <path d={b.canopyD} fill={palette.ridge3} fillOpacity="0.96" />
-                  <path
-                    d={b.canopyD}
-                    fill="none"
-                    stroke={palette.lightColor}
-                    strokeOpacity="0.14"
-                    strokeWidth="1"
-                  />
+                  <path d={b.canopyD} fill="none" stroke={palette.lightColor} strokeOpacity="0.14" strokeWidth="1" />
                 </g>
               ))}
               {geo.autumnTrees.peepals.map((p, idx) => (
                 <g key={`pee-${idx}`}>
                   <path d={p.trunkD} fill={palette.ground} fillOpacity="0.96" />
                   <path d={p.canopyD} fill={palette.ridge3} fillOpacity="0.96" />
-                  <path
-                    d={p.canopyD}
-                    fill="none"
-                    stroke={palette.lightColor}
-                    strokeOpacity="0.14"
-                    strokeWidth="1"
-                  />
+                  <path d={p.canopyD} fill="none" stroke={palette.lightColor} strokeOpacity="0.14" strokeWidth="1" />
                 </g>
               ))}
             </g>
           )}
 
-          {geo.pines && (
-            <path d={geo.pines} fill={palette.ground} fillOpacity="0.92" />
-          )}
+          {geo.pines && <path d={geo.pines} fill={palette.ground} fillOpacity="0.92" />}
           {geo.canopies.length > 0 && (
             <g fill={palette.ground} fillOpacity="0.88" className="sway-canopy">
               {geo.canopies.map((c, idx) => (
@@ -179,15 +134,8 @@ export default function Ridges({ season, skyClock, palette, opacity = 1, layerId
             </g>
           )}
           {geo.cabins.map((c, idx) => (
-            <g
-              key={idx}
-              className="cabin"
-              transform={`translate(${c.x}, ${c.y}) scale(${c.scale || 1})`}
-            >
-              <path
-                d="M-15,0 L0,-12 L15,0 L15,15 L-15,15 Z"
-                fill={palette.ground}
-              />
+            <g key={idx} className="cabin" transform={`translate(${c.x}, ${c.y}) scale(${c.scale || 1})`}>
+              <path d="M-15,0 L0,-12 L15,0 L15,15 L-15,15 Z" fill={palette.ground} />
               <rect
                 x="-8"
                 y="3"

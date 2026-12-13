@@ -15,7 +15,7 @@ function seededStars(count, seed = 9187) {
       x: +(rand() * 100).toFixed(2),
       y: +(rand() * 64).toFixed(2),
       r: +(0.45 + rand() * 1.35).toFixed(2),
-      o: +(0.30 + rand() * 0.70).toFixed(2),
+      o: +(0.3 + rand() * 0.7).toFixed(2),
       warm: rand() > 0.62,
       twinkle: rand() > 0.52,
     })

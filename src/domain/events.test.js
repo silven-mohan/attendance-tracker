@@ -9,9 +9,7 @@ function makeYear(overrides = {}) {
     start: '2026-07-06',
     end: '2026-08-31',
     target: 75,
-    subjects: [
-      { id: 's1', name: 'Physics', color: '#ff6b6b', minPct: 75 },
-    ],
+    subjects: [{ id: 's1', name: 'Physics', color: '#ff6b6b', minPct: 75 }],
     schedule: {
       1: [{ id: 's1', hours: 1 }],
       2: [{ id: 's1', hours: 1 }],
@@ -40,7 +38,13 @@ describe('Phase 6 event engine', () => {
 
     // Calling again with shownKeys persisted fires nothing
     const shown = Object.fromEntries(res.shownKeys.map((k) => [k, true]))
-    const res2 = evaluateSaveEvents({ prevYear, nextYear, savedDate: '2026-07-06', today: '2026-07-06', shownMap: shown })
+    const res2 = evaluateSaveEvents({
+      prevYear,
+      nextYear,
+      savedDate: '2026-07-06',
+      today: '2026-07-06',
+      shownMap: shown,
+    })
     expect(res2.events).toHaveLength(0)
   })
 
@@ -61,7 +65,13 @@ describe('Phase 6 event engine', () => {
         '2026-07-09': { status: 'normal', cond: { s1: 1 }, att: { s1: 1 }, condSnapshot: true },
       },
     })
-    const res = evaluateSaveEvents({ prevYear, nextYear, savedDate: '2026-07-09', today: '2026-07-09', shownMap: { 'first-class': true } })
+    const res = evaluateSaveEvents({
+      prevYear,
+      nextYear,
+      savedDate: '2026-07-09',
+      today: '2026-07-09',
+      shownMap: { 'first-class': true },
+    })
     expect(res.celebration?.type).toBe('target_reached')
     expect(res.celebration?.title).toContain('Physics')
   })
@@ -111,7 +121,13 @@ describe('Phase 6 event engine', () => {
       },
     })
     // Wait: 8 weekdays total, target 75% => need 6 total. After Jul 8 miss: 2/3 = 66.7% (below target!), remaining 5, need 4 => below_target + recovery_plan!
-    const belowRes = evaluateSaveEvents({ prevYear: yBufPrev, nextYear: yBufNext, savedDate: '2026-07-08', today: '2026-07-08', shownMap: { 'first-class': true } })
+    const belowRes = evaluateSaveEvents({
+      prevYear: yBufPrev,
+      nextYear: yBufNext,
+      savedDate: '2026-07-08',
+      today: '2026-07-08',
+      shownMap: { 'first-class': true },
+    })
     expect(belowRes.events.some((e) => e.type === 'below_target')).toBe(true)
     const recEv = belowRes.events.find((e) => e.type === 'recovery_plan')
     expect(recEv?.body).toMatch(/Attend the next 4 Physics classes/)
@@ -135,7 +151,13 @@ describe('Phase 6 event engine', () => {
         '2026-07-08': { status: 'normal', cond: { s1: 1 }, att: { s1: 0 }, condSnapshot: true },
       },
     })
-    const unreachRes = evaluateSaveEvents({ prevYear: yUnreachPrev, nextYear: yUnreachNext, savedDate: '2026-07-08', today: '2026-07-08', shownMap: { 'first-class': true } })
+    const unreachRes = evaluateSaveEvents({
+      prevYear: yUnreachPrev,
+      nextYear: yUnreachNext,
+      savedDate: '2026-07-08',
+      today: '2026-07-08',
+      shownMap: { 'first-class': true },
+    })
     const unreachEv = unreachRes.events.find((e) => e.type === 'unreachable')
     expect(unreachEv?.body).toContain('60.0%')
   })

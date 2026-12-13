@@ -35,14 +35,14 @@ Wrapped around the planner is a **single-canvas, real-time living-diorama scene 
 
 ## Core Academic Features
 
-| Screen | What It Does | Key Highlights |
-| :--- | :--- | :--- |
-| **Login & Live Preview** | Email/password & Google OAuth sign-in | Full-bleed live scene, frosted glass auth card, 3D parallax preview card (collapsible on mobile `<= 900px`) |
-| **Overview (12-Col Bento)** | Live target status & what-if planning | **LightDial** sun-dial ring (`240px` desktop / `180px` mobile) with 60-tick bezel, target flag + ripple, what-if delta wedge (`+` green / `-` red), global & per-subject what-if simulators, streak pill, `AttBar` vials, `Sparkline` area trends, and bunk pips |
-| **Log & Calendar** | Daily attendance & holiday marking | Month heatmap tinted by season accent `--acc`, subject indicator dots, `Regular day` / `Holiday` / `Working day` toggle, held/attended steppers, extra-hour injection, and **mobile bottom sheet** (`<= 820px`) |
-| **Reports** | Monthly subject-wise breakdown | Monthly KPI chips, `AttBar` visual breakdown, full summary table, one-click **CSV export**, and **print-safe** `@media print` stylesheet (solid `#ffffff` paper layout, scene hidden) |
-| **Setup (4-Step Wizard)** | Academic year configuration | Stepped wizard (`01 Term dates`, `02 Subjects`, `03 Schedule`, `04 Holidays`) with progress bar, custom per-subject min %, `1h–6h` class durations, automatic unscheduled weekday holiday detection, and one-click Indian national holidays (`01-26`, `08-15`, `10-02`, `12-25`) |
-| **Reminders** | Daily & monthly nudges | In-app toasts & Web Notifications at 6:00 PM when scheduled classes are unlogged, plus automatic previous-month summaries while the app is open |
+| Screen                      | What It Does                          | Key Highlights                                                                                                                                                                                                                                                                   |
+| :-------------------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Login & Live Preview**    | Email/password & Google OAuth sign-in | Full-bleed live scene, frosted glass auth card, 3D parallax preview card (collapsible on mobile `<= 900px`)                                                                                                                                                                      |
+| **Overview (12-Col Bento)** | Live target status & what-if planning | **LightDial** sun-dial ring (`240px` desktop / `180px` mobile) with 60-tick bezel, target flag + ripple, what-if delta wedge (`+` green / `-` red), global & per-subject what-if simulators, streak pill, `AttBar` vials, `Sparkline` area trends, and bunk pips                 |
+| **Log & Calendar**          | Daily attendance & holiday marking    | Month heatmap tinted by season accent `--acc`, subject indicator dots, `Regular day` / `Holiday` / `Working day` toggle, held/attended steppers, extra-hour injection, and **mobile bottom sheet** (`<= 820px`)                                                                  |
+| **Reports**                 | Monthly subject-wise breakdown        | Monthly KPI chips, `AttBar` visual breakdown, full summary table, one-click **CSV export**, and **print-safe** `@media print` stylesheet (solid `#ffffff` paper layout, scene hidden)                                                                                            |
+| **Setup (4-Step Wizard)**   | Academic year configuration           | Stepped wizard (`01 Term dates`, `02 Subjects`, `03 Schedule`, `04 Holidays`) with progress bar, custom per-subject min %, `1h–6h` class durations, automatic unscheduled weekday holiday detection, and one-click Indian national holidays (`01-26`, `08-15`, `10-02`, `12-25`) |
+| **Reminders**               | Daily & monthly nudges                | In-app toasts & Web Notifications at 6:00 PM when scheduled classes are unlogged, plus automatic previous-month summaries while the app is open                                                                                                                                  |
 
 <details>
 <summary><strong>How the LightDial Ring &amp; AttBar Gauge Vials Work</strong></summary>
@@ -64,12 +64,12 @@ Wrapped around the planner is a **single-canvas, real-time living-diorama scene 
 
 India's seasonal calendar drives themes automatically (`Auto`) or via manual override in the header, while **time of day always tracks the real clock** continuously in OKLCH (`dawn`, `day`, `dusk`, `night`) without hard snaps at `5/8/17/20h`.
 
-| Season | Indian Months | Sky & Light Highlights | Canvas Particles & Phenomena | Seamless `WeatherFooter` Ground |
-| :--- | :--- | :--- | :--- | :--- |
-| **Summer** | Mar – May | Bleached pale-blue-to-cream day; hero **marigold → rose → violet** dusk; gentle daytime horizon heat-shimmer (`feTurbulence`, disabled on low-power); hazy hills + neem/mango orchard with long dusk shadows | White-hot additive-bloom sun, rising sunbeam dust motes, ~90s dusk bird flock, and **46** low-drifting night fireflies + interactive dry grass | Wind-synced swaying dry grass responding to pointer sweeps & presses |
-| **Monsoon** | Jun – Sep | 3 pre-rendered offscreen FBM thunderhead layers (slate-blue, bruised-violet underbelly, silver rim); steel-grey day & near-black night | 3-depth-plane rain streaks, automatic branching lightning (`10–25s`) illuminating clouds internally (`~600ms`), `~3 min` rain cycle (`~20s` sunbreak + rainbow), coconut/banana palms, and **8** viewport glass lens droplets | Real glossy puddle mirroring flipped `ridge3` silhouette with sine ripple distortion + rain splashes |
-| **Autumn** | Oct – Nov | Saffron, amber, terracotta & deep teal shadows (warm cream sky in `light` tone); procedural banyan (aerial prop roots) & peepal silhouettes | Low golden sun + 6 additive drifting god-rays, mid-ground golden paddy wind waves, **44** fluttering amaltas/gulmohar petals & peepal leaves (`scaleX` 3D flip), roosting dusk birds, and Diwali diya rows | Bed of amaltas/gulmohar petals & peepal leaves with flickering dusk/night diya glow pools |
-| **Winter** | Dec – Feb | Cold lavender-blue valley by day, deep indigo sky at night; crescent moon, 144 dense stars, and warm flickering distant house windows | Pre-rendered **Milky Way** band + rare shooting star (`18–36s`), 3 pre-rendered scrolling valley noise fog layers, low pale-gold sun, dew-sparkle grass, and **118** snowflakes with `.card` top snow accumulation | Valley mist pool + frosted grass blades + snow drift accumulation (with puff bursts on interaction) |
+| Season      | Indian Months | Sky & Light Highlights                                                                                                                                                                                       | Canvas Particles & Phenomena                                                                                                                                                                                                  | Seamless `WeatherFooter` Ground                                                                      |
+| :---------- | :------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
+| **Summer**  | Mar – May     | Bleached pale-blue-to-cream day; hero **marigold → rose → violet** dusk; gentle daytime horizon heat-shimmer (`feTurbulence`, disabled on low-power); hazy hills + neem/mango orchard with long dusk shadows | White-hot additive-bloom sun, rising sunbeam dust motes, ~90s dusk bird flock, and **46** low-drifting night fireflies + interactive dry grass                                                                                | Wind-synced swaying dry grass responding to pointer sweeps & presses                                 |
+| **Monsoon** | Jun – Sep     | 3 pre-rendered offscreen FBM thunderhead layers (slate-blue, bruised-violet underbelly, silver rim); steel-grey day & near-black night                                                                       | 3-depth-plane rain streaks, automatic branching lightning (`10–25s`) illuminating clouds internally (`~600ms`), `~3 min` rain cycle (`~20s` sunbreak + rainbow), coconut/banana palms, and **8** viewport glass lens droplets | Real glossy puddle mirroring flipped `ridge3` silhouette with sine ripple distortion + rain splashes |
+| **Autumn**  | Oct – Nov     | Saffron, amber, terracotta & deep teal shadows (warm cream sky in `light` tone); procedural banyan (aerial prop roots) & peepal silhouettes                                                                  | Low golden sun + 6 additive drifting god-rays, mid-ground golden paddy wind waves, **44** fluttering amaltas/gulmohar petals & peepal leaves (`scaleX` 3D flip), roosting dusk birds, and Diwali diya rows                    | Bed of amaltas/gulmohar petals & peepal leaves with flickering dusk/night diya glow pools            |
+| **Winter**  | Dec – Feb     | Cold lavender-blue valley by day, deep indigo sky at night; crescent moon, 144 dense stars, and warm flickering distant house windows                                                                        | Pre-rendered **Milky Way** band + rare shooting star (`18–36s`), 3 pre-rendered scrolling valley noise fog layers, low pale-gold sun, dew-sparkle grass, and **118** snowflakes with `.card` top snow accumulation            | Valley mist pool + frosted grass blades + snow drift accumulation (with puff bursts on interaction)  |
 
 > **900ms Crossfade & Festival Accents**: Switching seasons crossfades ridge/cloud silhouettes, particle pools, and OKLCH palette CSS variables (`@property --sky-top`..`--ground`) over `900ms` without unmounting `<Season />`. Republic Day (`01-26`), Independence Day (`08-15`), and Christmas (`12-25`) add subtle seasonal accents.
 
@@ -78,14 +78,15 @@ India's seasonal calendar drives themes automatically (`Auto`) or via manual ove
 ## Interactive Controls & URL Test Hooks
 
 ### Pointer, Click & Touch Interactions
+
 Background scene layers keep `pointer-events: none` and `aria-hidden="true"` so UI controls are never blocked; viewport-level listeners drive interactions cleanly:
 
-| Season | Pointer Move / Sweep | Click / Press |
-| :--- | :--- | :--- |
-| **Summer** | Ripples foreground tall dry grass blades | Releases wind gust scattering dust motes/fireflies, waving grass, and nudging clouds |
-| **Monsoon** | Drags storm wind angle (tilting rain planes & palms together) | Triggers an immediate branching lightning bolt near the pointer |
-| **Autumn** | Stirs falling petals/leaves and ripples golden paddy grain | Scatters a burst of amaltas, gulmohar, and peepal petals |
-| **Winter** | Locally parts valley fog, swirls snowflakes, and brushes snow off `.card` tops | Footer press kicks up snow puffs and parts mist |
+| Season      | Pointer Move / Sweep                                                           | Click / Press                                                                        |
+| :---------- | :----------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| **Summer**  | Ripples foreground tall dry grass blades                                       | Releases wind gust scattering dust motes/fireflies, waving grass, and nudging clouds |
+| **Monsoon** | Drags storm wind angle (tilting rain planes & palms together)                  | Triggers an immediate branching lightning bolt near the pointer                      |
+| **Autumn**  | Stirs falling petals/leaves and ripples golden paddy grain                     | Scatters a burst of amaltas, gulmohar, and peepal petals                             |
+| **Winter**  | Locally parts valley fog, swirls snowflakes, and brushes snow off `.card` tops | Footer press kicks up snow puffs and parts mist                                      |
 
 ### URL Testing Query Flags
 
@@ -189,6 +190,7 @@ attendance-tracker/
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js `>= 20` and `npm`
 - A Firebase project with **Authentication** and **Cloud Firestore** enabled
 
@@ -207,10 +209,10 @@ npm run dev
 
 ### Available Scripts
 
-| Command | Description |
-| :--- | :--- |
-| `npm run dev` | Start Vite development server with HMR |
-| `npm run build` | Bundle production assets into `dist/` |
+| Command           | Description                                   |
+| :---------------- | :-------------------------------------------- |
+| `npm run dev`     | Start Vite development server with HMR        |
+| `npm run build`   | Bundle production assets into `dist/`         |
 | `npm run preview` | Preview the production `dist/` bundle locally |
 
 ---
@@ -251,12 +253,12 @@ VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef
 
 Two GitHub Actions workflows are included under [`.github/workflows/`](.github/workflows):
 
-1. **[`ci.yml`](.github/workflows/ci.yml)** *(runs on every push & PR to `main`/`master`)*:
+1. **[`ci.yml`](.github/workflows/ci.yml)** _(runs on every push & PR to `main`/`master`)_:
    - Installs dependencies with `npm ci` and runs `npm run build`.
    - Executes the **32-matrix WCAG AA (`>= 4.5:1`) contrast audit** across all seasons, tones, and key hours (`06:00`, `13:00`, `18:30`, `23:00`).
    - Runs a **Vite SSR smoke test** rendering `App`, `Season`, and `WeatherFooter` across all four seasons.
    - Uploads `dist/` as a workflow artifact.
-2. **[`deploy.yml`](.github/workflows/deploy.yml)** *(manual `workflow_dispatch` trigger)*:
+2. **[`deploy.yml`](.github/workflows/deploy.yml)** _(manual `workflow_dispatch` trigger)_:
    - Automatic preview and production deployments are handled natively by Vercel's GitHub integration so pushes and PRs never double-deploy.
    - Run **Actions → Manual Deploy to Vercel → Run workflow** whenever you want to deploy `production` or `preview` on demand via the Vercel CLI.
    - If you trigger this manual workflow, configure `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` in **GitHub Repository Secrets** (and keep all six `VITE_FIREBASE_*` variables in **Vercel Project Settings → Environment Variables**, plus your Vercel domain under **Firebase Console → Authentication → Settings → Authorized domains**).

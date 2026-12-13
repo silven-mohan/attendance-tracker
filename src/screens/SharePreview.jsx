@@ -24,7 +24,9 @@ export default function SharePreview({ shareId, valid, user, season, tone, onImp
         if (cancelled) return
         setState({ status: 'error', share: null, err: e?.message || 'Could not load shared structure.' })
       })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [shareId, valid])
 
   const y = state.share?.year
@@ -48,7 +50,9 @@ export default function SharePreview({ shareId, valid, user, season, tone, onImp
               <h2>Share link not found</h2>
               <p className="mut">This share link is invalid or has been deleted by its owner.</p>
               <div className="acts">
-                <button type="button" className="big" onClick={onDismiss}>Go to Attendance Tracker</button>
+                <button type="button" className="big" onClick={onDismiss}>
+                  Go to Attendance Tracker
+                </button>
               </div>
             </>
           )}
@@ -57,10 +61,16 @@ export default function SharePreview({ shareId, valid, user, season, tone, onImp
             <>
               <span className="status-pill warn">! Update required</span>
               <h2>Newer share format (v{state.share?.schemaVersion})</h2>
-              <p className="mut">This link was created by a newer version of Attendance Tracker. Refresh the app to open it.</p>
+              <p className="mut">
+                This link was created by a newer version of Attendance Tracker. Refresh the app to open it.
+              </p>
               <div className="acts">
-                <button type="button" className="big" onClick={() => window.location.reload()}>Refresh page</button>
-                <button type="button" className="ghost" onClick={onDismiss}>Go to Attendance Tracker</button>
+                <button type="button" className="big" onClick={() => window.location.reload()}>
+                  Refresh page
+                </button>
+                <button type="button" className="ghost" onClick={onDismiss}>
+                  Go to Attendance Tracker
+                </button>
               </div>
             </>
           )}
@@ -71,8 +81,12 @@ export default function SharePreview({ shareId, valid, user, season, tone, onImp
               <h2>Couldn’t load share link</h2>
               <p className="mut">{state.err}</p>
               <div className="acts">
-                <button type="button" className="big" onClick={() => window.location.reload()}>Retry</button>
-                <button type="button" className="ghost" onClick={onDismiss}>Go to Attendance Tracker</button>
+                <button type="button" className="big" onClick={() => window.location.reload()}>
+                  Retry
+                </button>
+                <button type="button" className="ghost" onClick={onDismiss}>
+                  Go to Attendance Tracker
+                </button>
               </div>
             </>
           )}
@@ -84,7 +98,9 @@ export default function SharePreview({ shareId, valid, user, season, tone, onImp
                 <span className="mut mono-tag">Target {y.target || 75}%</span>
               </div>
               <h2>{y.name}</h2>
-              <p className="mut">{y.start} to {y.end} · {(y.subjects || []).length} subjects · {(y.holidays || []).length} holidays</p>
+              <p className="mut">
+                {y.start} to {y.end} · {(y.subjects || []).length} subjects · {(y.holidays || []).length} holidays
+              </p>
 
               <div className="chips">
                 {(y.subjects || []).map((s, idx) => (
@@ -99,7 +115,11 @@ export default function SharePreview({ shareId, valid, user, season, tone, onImp
               <div className="share-sched-preview">
                 {DOW.map(([d, shortName]) => {
                   const entries = (y.schedule?.[d] || y.schedule?.[String(d)] || [])
-                    .map((item) => ({ id: scheduleSid(item), hours: scheduleHours(item), sub: subjectById.get(scheduleSid(item)) }))
+                    .map((item) => ({
+                      id: scheduleSid(item),
+                      hours: scheduleHours(item),
+                      sub: subjectById.get(scheduleSid(item)),
+                    }))
                     .filter((e) => e.sub)
                   return (
                     <div key={d} className="share-sched-day">
@@ -116,15 +136,23 @@ export default function SharePreview({ shareId, valid, user, season, tone, onImp
                 <p className="mut">Checking sign-in status…</p>
               ) : user ? (
                 <div className="acts">
-                  <button type="button" className="big" onClick={() => onImport(y)}>Customize &amp; import year</button>
-                  <button type="button" className="ghost" onClick={onDismiss}>Not now</button>
+                  <button type="button" className="big" onClick={() => onImport(y)}>
+                    Customize &amp; import year
+                  </button>
+                  <button type="button" className="ghost" onClick={onDismiss}>
+                    Not now
+                  </button>
                 </div>
               ) : (
                 <div className="share-signin-box">
                   <h3>Sign in to import this year</h3>
-                  <p className="mut small-note">You can edit subjects, electives, lab durations, and holidays before saving.</p>
+                  <p className="mut small-note">
+                    You can edit subjects, electives, lab durations, and holidays before saving.
+                  </p>
                   <AuthForm mode={mode} setMode={setMode} pendingShareId={shareId} />
-                  <button type="button" className="ghost full-btn" style={{ marginTop: 8 }} onClick={onDismiss}>Back to main page</button>
+                  <button type="button" className="ghost full-btn" style={{ marginTop: 8 }} onClick={onDismiss}>
+                    Back to main page
+                  </button>
                 </div>
               )}
             </>

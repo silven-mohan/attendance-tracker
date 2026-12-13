@@ -12,22 +12,26 @@ describe('Phase 1 account deletion & share cleanup', () => {
 
     await deleteAccountCompletely({
       currentUser,
-      prepareDelete: async () => { order.push('prepareDelete') },
+      prepareDelete: async () => {
+        order.push('prepareDelete')
+      },
       deps: {
-        reauthenticateWithPopup: vi.fn(async () => { order.push('reauthPopup') }),
-        deleteUserShares: vi.fn(async (uid) => { order.push(`deleteShares:${uid}`) }),
-        deleteUserData: vi.fn(async (uid) => { order.push(`deleteUserData:${uid}`) }),
-        deleteUser: vi.fn(async () => { order.push('deleteUser') }),
+        reauthenticateWithPopup: vi.fn(async () => {
+          order.push('reauthPopup')
+        }),
+        deleteUserShares: vi.fn(async (uid) => {
+          order.push(`deleteShares:${uid}`)
+        }),
+        deleteUserData: vi.fn(async (uid) => {
+          order.push(`deleteUserData:${uid}`)
+        }),
+        deleteUser: vi.fn(async () => {
+          order.push('deleteUser')
+        }),
       },
     })
 
-    expect(order).toEqual([
-      'reauthPopup',
-      'prepareDelete',
-      'deleteShares:u-123',
-      'deleteUserData:u-123',
-      'deleteUser',
-    ])
+    expect(order).toEqual(['reauthPopup', 'prepareDelete', 'deleteShares:u-123', 'deleteUserData:u-123', 'deleteUser'])
   })
 
   it('aborts before deleting shares or user data when reauthentication fails', async () => {

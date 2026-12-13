@@ -4,14 +4,14 @@ export function validateBackupPayload(raw) {
     throw new Error('Invalid backup file: expected a JSON object with a years array.')
   }
   const years = raw.years.filter(
-    (y) => y && typeof y === 'object' && typeof y.id === 'string' && typeof y.name === 'string' && Array.isArray(y.subjects)
+    (y) =>
+      y && typeof y === 'object' && typeof y.id === 'string' && typeof y.name === 'string' && Array.isArray(y.subjects)
   )
   if (raw.years.length > 0 && years.length === 0) {
     throw new Error('Backup contains no valid academic year entries.')
   }
-  const activeId = typeof raw.activeId === 'string' && years.some((y) => y.id === raw.activeId)
-    ? raw.activeId
-    : (years[0]?.id ?? null)
+  const activeId =
+    typeof raw.activeId === 'string' && years.some((y) => y.id === raw.activeId) ? raw.activeId : (years[0]?.id ?? null)
   const prefs = raw.prefs && typeof raw.prefs === 'object' ? raw.prefs : { season: 'auto', tone: 'auto' }
   return { years, activeId, prefs }
 }

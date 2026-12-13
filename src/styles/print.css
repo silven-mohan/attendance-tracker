@@ -4,7 +4,9 @@
     margin: 14mm;
   }
 
-  html, body, .app {
+  html,
+  body,
+  .app {
     background: #ffffff !important;
     color: #111827 !important;
     min-height: auto !important;
@@ -46,7 +48,8 @@
     padding: 0;
   }
 
-  .card, .card-bar {
+  .card,
+  .card-bar {
     background: #ffffff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -55,11 +58,13 @@
     border-radius: 8px;
   }
 
-  .card::before, .card::after {
+  .card::before,
+  .card::after {
     display: none !important;
   }
 
-  .rep-bars, .kpi-chip {
+  .rep-bars,
+  .kpi-chip {
     background: #f9fafb !important;
     border-color: #d1d5db !important;
   }

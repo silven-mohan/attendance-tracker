@@ -2,8 +2,18 @@
 .app {
   --toast-bottom: max(76px, calc(68px + env(safe-area-inset-bottom)));
   --bg:
-    radial-gradient(860px 520px at var(--light-x, 52%) var(--light-y, 18%), var(--glow, rgba(165, 224, 255, 0.24)), transparent 64%),
-    linear-gradient(180deg, var(--sky-top, #061121) 0%, var(--sky-mid, #102642) 48%, var(--sky-bot, #23486e) 82%, var(--ground, #061322) 100%);
+    radial-gradient(
+      860px 520px at var(--light-x, 52%) var(--light-y, 18%),
+      var(--glow, rgba(165, 224, 255, 0.24)),
+      transparent 64%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-top, #061121) 0%,
+      var(--sky-mid, #102642) 48%,
+      var(--sky-bot, #23486e) 82%,
+      var(--ground, #061322) 100%
+    );
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
@@ -43,8 +53,18 @@
   --cloud-gust-x: 0px;
   --cloud-gust-y: 0px;
   --bg:
-    radial-gradient(860px 520px at var(--light-x, 52%) var(--light-y, 18%), var(--glow, rgba(165, 224, 255, 0.24)), transparent 64%),
-    linear-gradient(180deg, var(--sky-top, #061121) 0%, var(--sky-mid, #102642) 48%, var(--sky-bot, #23486e) 82%, var(--ground, #061322) 100%);
+    radial-gradient(
+      860px 520px at var(--light-x, 52%) var(--light-y, 18%),
+      var(--glow, rgba(165, 224, 255, 0.24)),
+      transparent 64%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-top, #061121) 0%,
+      var(--sky-mid, #102642) 48%,
+      var(--sky-bot, #23486e) 82%,
+      var(--ground, #061322) 100%
+    );
   transition:
     --sky-top 0.9s ease,
     --sky-mid 0.9s ease,
@@ -136,7 +156,12 @@
   position: absolute;
   inset: -120%;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--celestial-core, #fffbeb) 0%, var(--celestial-glow, rgba(254, 243, 199, 0.5)) 32%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    var(--celestial-core, #fffbeb) 0%,
+    var(--celestial-glow, rgba(254, 243, 199, 0.5)) 32%,
+    transparent 72%
+  );
 }
 
 .sun-rays {
@@ -153,7 +178,12 @@
   position: absolute;
   inset: 14%;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 36%, #ffffff 0%, var(--celestial-core, #fef08a) 68%, rgba(253, 224, 71, 0.3) 100%);
+  background: radial-gradient(
+    circle at 38% 36%,
+    #ffffff 0%,
+    var(--celestial-core, #fef08a) 68%,
+    rgba(253, 224, 71, 0.3) 100%
+  );
   box-shadow: 0 0 48px 12px var(--celestial-glow, rgba(254, 243, 199, 0.55));
 }
 
@@ -284,5 +314,11 @@
   animation-delay: calc(var(--i) * 140ms);
 }
 
-.festival-lights span:nth-child(3n) { background: #fb7185; box-shadow: 0 0 10px #fb7185; }
-.festival-lights span:nth-child(3n+1) { background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+.festival-lights span:nth-child(3n) {
+  background: #fb7185;
+  box-shadow: 0 0 10px #fb7185;
+}
+.festival-lights span:nth-child(3n + 1) {
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
+}

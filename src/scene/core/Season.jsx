@@ -24,7 +24,15 @@ function FestivalOverlay({ md }) {
   return null
 }
 
-export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes = null, frost = true, effectsMode = 'auto', onMeasuredLowPower }) {
+export default function Season({
+  name,
+  tod = 'day',
+  todayMd = '',
+  fixedMinutes = null,
+  frost = true,
+  effectsMode = 'auto',
+  onMeasuredLowPower,
+}) {
   const skyRef = useRef(null)
   const skyClock = useSkyClock(fixedMinutes)
 
@@ -47,15 +55,10 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
     return () => mo.disconnect()
   }, [name])
 
-  const frostParam =
-    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('frost') : null
-  const effectiveFrost =
-    frostParam === '0' ? false : appFrost !== null ? appFrost : Boolean(frost)
+  const frostParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('frost') : null
+  const effectiveFrost = frostParam === '0' ? false : appFrost !== null ? appFrost : Boolean(frost)
 
-  const palette = useMemo(
-    () => computePalette(name, skyClock.minutes, tone),
-    [name, skyClock.minutes, tone]
-  )
+  const palette = useMemo(() => computePalette(name, skyClock.minutes, tone), [name, skyClock.minutes, tone])
 
   // 900ms crossfade state when season prop changes
   const prevSeasonRef = useRef(name)
@@ -127,18 +130,8 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
   const outgoingOpacity = crossfade ? (crossfade.entering ? 0 : 1) : 0
 
   return (
-    <div
-      ref={skyRef}
-      className="sky"
-      data-season-scene={name}
-      data-tod-scene={tod}
-      aria-hidden="true"
-    >
-      <SkyGradient
-        season={name}
-        skyClock={skyClock}
-        palette={palette}
-      />
+    <div ref={skyRef} className="sky" data-season-scene={name} data-tod-scene={tod} aria-hidden="true">
+      <SkyGradient season={name} skyClock={skyClock} palette={palette} />
 
       <Celestials season={name} skyClock={skyClock} palette={palette} />
 
@@ -150,28 +143,13 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
             palette={crossfade.prevPalette}
             layerId="prev"
           />
-          <Ridges
-            season={crossfade.prevSeason}
-            skyClock={skyClock}
-            palette={crossfade.prevPalette}
-            layerId="prev"
-          />
+          <Ridges season={crossfade.prevSeason} skyClock={skyClock} palette={crossfade.prevPalette} layerId="prev" />
         </div>
       )}
 
       <div className="season-crossfade" style={{ opacity: incomingOpacity }}>
-        <CloudLayer
-          season={name}
-          skyClock={skyClock}
-          palette={palette}
-          layerId="curr"
-        />
-        <Ridges
-          season={name}
-          skyClock={skyClock}
-          palette={palette}
-          layerId="curr"
-        />
+        <CloudLayer season={name} skyClock={skyClock} palette={palette} layerId="curr" />
+        <Ridges season={name} skyClock={skyClock} palette={palette} layerId="curr" />
       </div>
 
       <Particles

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
 export function AttBar({ pct = 0, target = 75, color = 'var(--acc)', size = 'md', delay = 0 }) {
-  const [mounted, setMounted] = useState(() =>
-    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  const [mounted, setMounted] = useState(
+    () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
   )
   useEffect(() => {
     if (mounted) return undefined
@@ -43,11 +43,7 @@ export function AttBar({ pct = 0, target = 75, color = 'var(--acc)', size = 'md'
           />
         )}
         {shortfallPct > 0.2 && (
-          <div
-            className="att-shortfall"
-            style={{ left: `${val}%`, width: `${shortfallPct}%` }}
-            aria-hidden="true"
-          />
+          <div className="att-shortfall" style={{ left: `${val}%`, width: `${shortfallPct}%` }} aria-hidden="true" />
         )}
         <span
           className={`att-bead ${isLit ? 'is-lit' : 'is-low'}`}

@@ -43,7 +43,10 @@ describe('Phase 5 structure sharing helpers', () => {
         { id: 's2', name: 'Networks', color: '#4dabf7', initialHeld: 5, initialAttended: 4 },
       ],
       schedule: {
-        1: [{ id: 's1', hours: 2 }, { id: 's2', hours: 1 }],
+        1: [
+          { id: 's1', hours: 2 },
+          { id: 's2', hours: 1 },
+        ],
         6: [{ id: 'deleted', hours: 1 }],
       },
       holidays: [{ date: '2026-01-26', name: 'Republic Day' }],
@@ -92,6 +95,8 @@ describe('Phase 5 structure sharing helpers', () => {
     expect(isInAppBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Instagram 310.0.0')).toBe(true)
     expect(isInAppBrowser('Mozilla/5.0 (Linux; Android 14) Chrome/120.0.0.0 Mobile Safari/537.36')).toBe(false)
     expect(SHARE_SCHEMA_VERSION).toBe(1)
-    expect(shareUrlFor('AbCdEfGh12345678', 'https://att.example.com')).toBe('https://att.example.com/s/AbCdEfGh12345678')
+    expect(shareUrlFor('AbCdEfGh12345678', 'https://att.example.com')).toBe(
+      'https://att.example.com/s/AbCdEfGh12345678'
+    )
   })
 })

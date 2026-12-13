@@ -58,7 +58,8 @@
   margin: 2px 0;
 }
 
-.divider::before, .divider::after {
+.divider::before,
+.divider::after {
   content: '';
   flex: 1;
   height: 1px;
@@ -91,7 +92,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transform: perspective(920px) rotateY(-3.5deg) rotateX(1.8deg) translate3d(calc(var(--px, 0px) * 0.35), calc(var(--py, 0px) * 0.35), 0);
+  transform: perspective(920px) rotateY(-3.5deg) rotateX(1.8deg)
+    translate3d(calc(var(--px, 0px) * 0.35), calc(var(--py, 0px) * 0.35), 0);
   transition: transform 0.25s ease-out;
 }
 

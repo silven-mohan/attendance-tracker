@@ -32,7 +32,7 @@ function createNoise2D(seed, size = 64) {
     const b = grid[y0 * size + x1]
     const c = grid[y1 * size + x0]
     const d = grid[y1 * size + x1]
-    return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v
+    return a + (b - a) * u + (c + (d - c) * u - (a + (b - a) * u)) * v
   }
 }
 
@@ -56,9 +56,33 @@ export function createThunderheadLayers(scale = 1) {
   if (typeof document === 'undefined') return []
   const s = Math.max(0.4, Math.min(1, scale))
   const specs = [
-    { w: Math.round(720 * s), h: Math.round(190 * s), seed: 1103, baseSlate: [86, 108, 130], underViolet: [54, 42, 72], rim: [220, 234, 248], density: 0.44 },
-    { w: Math.round(800 * s), h: Math.round(220 * s), seed: 2207, baseSlate: [64, 84, 106], underViolet: [46, 33, 66], rim: [228, 240, 252], density: 0.48 },
-    { w: Math.round(880 * s), h: Math.round(245 * s), seed: 3313, baseSlate: [46, 62, 82], underViolet: [36, 24, 54], rim: [236, 246, 255], density: 0.52 },
+    {
+      w: Math.round(720 * s),
+      h: Math.round(190 * s),
+      seed: 1103,
+      baseSlate: [86, 108, 130],
+      underViolet: [54, 42, 72],
+      rim: [220, 234, 248],
+      density: 0.44,
+    },
+    {
+      w: Math.round(800 * s),
+      h: Math.round(220 * s),
+      seed: 2207,
+      baseSlate: [64, 84, 106],
+      underViolet: [46, 33, 66],
+      rim: [228, 240, 252],
+      density: 0.48,
+    },
+    {
+      w: Math.round(880 * s),
+      h: Math.round(245 * s),
+      seed: 3313,
+      baseSlate: [46, 62, 82],
+      underViolet: [36, 24, 54],
+      rim: [236, 246, 255],
+      density: 0.52,
+    },
   ]
 
   return specs.map((spec) => {
@@ -185,7 +209,7 @@ export function drawThunderheads(ctx, layers, width, height, elapsed, curPx, cur
     const scaleY = Math.max(0.85, (height * 0.34) / cloud.height)
     const drawW = cloud.width * scaleY
     const drawH = cloud.height * scaleY
-    const scroll = ((elapsed * speeds[i]) % drawW)
+    const scroll = (elapsed * speeds[i]) % drawW
     const px = curPx * paraFactors[i]
     const py = curPy * paraFactors[i]
     const y = height * yOffsets[i] + py - 12
@@ -246,7 +270,7 @@ export function drawSunbreakAndRainbow(ctx, width, height, lightX, sunbreak, isN
   rg.addColorStop(0.32, `rgba(56, 189, 248, ${(a * 0.85).toFixed(3)})`)
   rg.addColorStop(0.48, `rgba(74, 222, 128, ${(a * 0.8).toFixed(3)})`)
   rg.addColorStop(0.64, `rgba(250, 204, 21, ${(a * 0.9).toFixed(3)})`)
-  rg.addColorStop(0.80, `rgba(244, 63, 94, ${(a * 0.85).toFixed(3)})`)
+  rg.addColorStop(0.8, `rgba(244, 63, 94, ${(a * 0.85).toFixed(3)})`)
   rg.addColorStop(1.0, 'rgba(0,0,0,0)')
 
   ctx.strokeStyle = rg
@@ -311,7 +335,19 @@ const BANANA_CLUSTERS = [
   { xNorm: 0.975, scale: 1.02 },
 ]
 
-export function drawWetGroundAndPalms(ctx, width, height, windAngle, elapsed, curPx, groundColor, lightColor, boltAlpha, sunbreak, fade) {
+export function drawWetGroundAndPalms(
+  ctx,
+  width,
+  height,
+  windAngle,
+  elapsed,
+  curPx,
+  groundColor,
+  lightColor,
+  boltAlpha,
+  sunbreak,
+  fade
+) {
   if (fade <= 0.01) return
   ctx.save()
   ctx.globalAlpha = fade
@@ -341,7 +377,7 @@ export function drawWetGroundAndPalms(ctx, width, height, windAngle, elapsed, cu
   ctx.lineWidth = 1
   ctx.globalAlpha = (0.14 + boltAlpha * 0.22) * fade
   for (let i = 0; i < 6; i++) {
-    const rx = ((i * 0.18 + 0.08) * width) + curPx * 0.9
+    const rx = (i * 0.18 + 0.08) * width + curPx * 0.9
     const ry = height - groundH * (0.22 + (i % 3) * 0.14)
     const rw = 26 + ((i * 19) % 34)
     ctx.beginPath()
@@ -376,7 +412,7 @@ export function drawWetGroundAndPalms(ctx, width, height, windAngle, elapsed, cu
 
     // Arching pinnate palm fronds bending with the wind
     for (let f = 0; f < palm.fronds; f++) {
-      const spread = ((f / (palm.fronds - 1)) - 0.5) * 2.5
+      const spread = (f / (palm.fronds - 1) - 0.5) * 2.5
       const fAngle = spread + windAngle * 0.85 + Math.sin(elapsed * 2.8 + f + i) * 0.08
       const fLen = trunkH * (0.38 + (f % 2) * 0.08)
       const tipX = topX + Math.sin(fAngle) * fLen

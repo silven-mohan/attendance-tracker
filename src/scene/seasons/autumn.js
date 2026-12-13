@@ -47,11 +47,7 @@ export function seedPaddyPool(paddy, count) {
 export function createDiyaRow(count = MAX_DIYAS) {
   const diyas = []
   // Two symmetric foreground clusters framing the center cards, plus gentle edges
-  const positions = [
-    0.04, 0.09, 0.145, 0.20, 0.26, 0.32, 0.38,
-    0.62, 0.68, 0.74, 0.80, 0.855, 0.91, 0.96,
-    0.45, 0.55,
-  ]
+  const positions = [0.04, 0.09, 0.145, 0.2, 0.26, 0.32, 0.38, 0.62, 0.68, 0.74, 0.8, 0.855, 0.91, 0.96, 0.45, 0.55]
   for (let i = 0; i < Math.min(count, positions.length); i++) {
     diyas.push({
       xNorm: positions[i],
@@ -130,7 +126,21 @@ export function drawGodRays(ctx, width, height, sunPos, lightColor, elapsed, cur
   ctx.restore()
 }
 
-export function drawPaddyField(ctx, paddy, count, width, height, elapsed, dt, isStatic, curPx, groundColor, lightColor, isNight, fade) {
+export function drawPaddyField(
+  ctx,
+  paddy,
+  count,
+  width,
+  height,
+  elapsed,
+  dt,
+  isStatic,
+  curPx,
+  groundColor,
+  lightColor,
+  isNight,
+  fade
+) {
   if (fade <= 0.01) return
   ctx.save()
   ctx.globalAlpha = fade
@@ -153,8 +163,7 @@ export function drawPaddyField(ctx, paddy, count, width, height, elapsed, dt, is
 
     // Travelling wind wave across the golden paddy field
     const wave =
-      Math.sin(p.xNorm * 14 - elapsed * 2.2) * 0.24 +
-      Math.sin(p.xNorm * 29 - elapsed * 3.5 + p.phase * 0.3) * 0.09
+      Math.sin(p.xNorm * 14 - elapsed * 2.2) * 0.24 + Math.sin(p.xNorm * 29 - elapsed * 3.5 + p.phase * 0.3) * 0.09
 
     if (!isStatic) {
       const spring = -p.stir * 24 - p.stirVel * 4.4
@@ -243,10 +252,7 @@ export function drawDiyas(ctx, diyas, width, height, elapsed, curPx, diyaFactor,
     const dy = height - d.yOffset
     const s = d.scale
 
-    const flicker =
-      0.86 +
-      0.14 * Math.sin(elapsed * 7.5 + d.phase) +
-      0.08 * Math.sin(elapsed * 13.2 + d.phase * 1.7)
+    const flicker = 0.86 + 0.14 * Math.sin(elapsed * 7.5 + d.phase) + 0.08 * Math.sin(elapsed * 13.2 + d.phase * 1.7)
 
     // Warm glow pool cast on the foreground ground
     ctx.save()

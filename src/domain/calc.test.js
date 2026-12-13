@@ -77,7 +77,11 @@ describe('Phase 1 calculation and data invariants', () => {
     // 14 weekdays in Dec 12..31, minus Dec 15 holiday = 13 (Dec 16 working keeps its 1 class)
     expect(res.all.remaining).toBe(13)
 
-    const sanitizedFuture = sanitizeRecord('2026-12-14', { status: 'working', cond: { s1: 1 }, att: { s1: 1 } }, '2026-12-12')
+    const sanitizedFuture = sanitizeRecord(
+      '2026-12-14',
+      { status: 'working', cond: { s1: 1 }, att: { s1: 1 } },
+      '2026-12-12'
+    )
     expect(sanitizedFuture.att).toBeUndefined()
     expect(sanitizedFuture.status).toBe('working')
   })
@@ -109,7 +113,12 @@ describe('Phase 1 calculation and data invariants', () => {
     expect(conducted(edited, '2026-07-06', 's1')).toBe(1)
     expect(conducted(edited, '2026-07-06', 's2')).toBe(0)
 
-    const savedRec = snapshotRecord(y, '2026-07-06', { status: 'normal', cond: { s1: 1 }, att: { s1: 1 } }, '2026-07-07')
+    const savedRec = snapshotRecord(
+      y,
+      '2026-07-06',
+      { status: 'normal', cond: { s1: 1 }, att: { s1: 1 } },
+      '2026-07-07'
+    )
     expect(savedRec.condSnapshot).toBe(true)
     expect(savedRec.cond).toEqual({ s1: 1 })
     const afterDirectSaveEdit = {
@@ -131,11 +140,26 @@ describe('Phase 1 calculation and data invariants', () => {
         { id: 's2', name: 'Physics', color: '#4dabf7', minPct: 85 },
       ],
       schedule: {
-        1: [{ id: 's1', hours: 1 }, { id: 's2', hours: 1 }],
-        2: [{ id: 's1', hours: 1 }, { id: 's2', hours: 1 }],
-        3: [{ id: 's1', hours: 1 }, { id: 's2', hours: 1 }],
-        4: [{ id: 's1', hours: 1 }, { id: 's2', hours: 1 }],
-        5: [{ id: 's1', hours: 1 }, { id: 's2', hours: 1 }],
+        1: [
+          { id: 's1', hours: 1 },
+          { id: 's2', hours: 1 },
+        ],
+        2: [
+          { id: 's1', hours: 1 },
+          { id: 's2', hours: 1 },
+        ],
+        3: [
+          { id: 's1', hours: 1 },
+          { id: 's2', hours: 1 },
+        ],
+        4: [
+          { id: 's1', hours: 1 },
+          { id: 's2', hours: 1 },
+        ],
+        5: [
+          { id: 's1', hours: 1 },
+          { id: 's2', hours: 1 },
+        ],
       },
       records: {
         '2026-07-06': { status: 'normal', cond: { s1: 1, s2: 1 }, att: { s1: 1, s2: 0 }, condSnapshot: true },
@@ -169,11 +193,26 @@ describe('Phase 1 calculation and data invariants', () => {
         { id: 's2', name: 'Physics', color: '#4dabf7', minPct: 85 },
       ],
       schedule: {
-        1: [{ id: 's1', hours: 2 }, { id: 's2', hours: 2 }],
-        2: [{ id: 's1', hours: 2 }, { id: 's2', hours: 2 }],
-        3: [{ id: 's1', hours: 2 }, { id: 's2', hours: 2 }],
-        4: [{ id: 's1', hours: 2 }, { id: 's2', hours: 2 }],
-        5: [{ id: 's1', hours: 2 }, { id: 's2', hours: 2 }],
+        1: [
+          { id: 's1', hours: 2 },
+          { id: 's2', hours: 2 },
+        ],
+        2: [
+          { id: 's1', hours: 2 },
+          { id: 's2', hours: 2 },
+        ],
+        3: [
+          { id: 's1', hours: 2 },
+          { id: 's2', hours: 2 },
+        ],
+        4: [
+          { id: 's1', hours: 2 },
+          { id: 's2', hours: 2 },
+        ],
+        5: [
+          { id: 's1', hours: 2 },
+          { id: 's2', hours: 2 },
+        ],
       },
       records: {
         '2026-07-06': { status: 'normal', cond: { s1: 2, s2: 2 }, att: { s1: 2, s2: 1 }, condSnapshot: true },
@@ -243,13 +282,21 @@ describe('Phase 1 calculation and data invariants', () => {
       rev: 1,
       activeId: 'y1',
       prefs: { season: 'winter', tone: 'auto' },
-      years: [makeYear({ records: { '2026-07-06': { status: 'normal', cond: { s1: 1 }, att: { s1: 1 }, condSnapshot: true } } })],
+      years: [
+        makeYear({
+          records: { '2026-07-06': { status: 'normal', cond: { s1: 1 }, att: { s1: 1 }, condSnapshot: true } },
+        }),
+      ],
     }
     const remote = {
       rev: 2,
       activeId: 'y1',
       prefs: { season: 'auto', tone: 'dark' },
-      years: [makeYear({ records: { '2026-07-07': { status: 'normal', cond: { s1: 1 }, att: { s1: 0 }, condSnapshot: true } } })],
+      years: [
+        makeYear({
+          records: { '2026-07-07': { status: 'normal', cond: { s1: 1 }, att: { s1: 0 }, condSnapshot: true } },
+        }),
+      ],
     }
     const merged = mergeUserData(base, local, remote)
     expect(merged.prefs.season).toBe('winter')

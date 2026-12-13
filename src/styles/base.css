@@ -1,28 +1,47 @@
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  font-family:
+    'Space Grotesk',
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, .big-n, .num, .facts dd {
+h1,
+h2,
+h3,
+.big-n,
+.num,
+.facts dd {
   font-family: 'Sora', system-ui, sans-serif;
   margin: 0;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
-.mono, .mono-tag, .dur-pill, .kpi-chip b, .step output, .cal button, .sec-num, .num {
+.mono,
+.mono-tag,
+.dur-pill,
+.kpi-chip b,
+.step output,
+.cal button,
+.sec-num,
+.num {
   font-family: 'Space Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }

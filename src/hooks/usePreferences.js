@@ -74,20 +74,39 @@ export function usePreferences({ data, patch, appEl, user, showSetup, tab, year 
   const onMeasuredLowPower = useCallback(() => setMeasuredLowPower(true), [])
 
   const setSeason = useCallback(
-    (s) => runTransition(() => patch((d) => { (d.prefs ||= {}).season = s; return d })),
+    (s) =>
+      runTransition(() =>
+        patch((d) => {
+          ;(d.prefs ||= {}).season = s
+          return d
+        })
+      ),
     [patch, runTransition]
   )
 
   const cycleTone = useCallback(() => {
     const next = TONE_CYCLE[(TONE_CYCLE.indexOf(prefTone) + 1) % TONE_CYCLE.length]
-    runTransition(() => patch((d) => { (d.prefs ||= {}).tone = next; return d }))
+    runTransition(() =>
+      patch((d) => {
+        ;(d.prefs ||= {}).tone = next
+        return d
+      })
+    )
   }, [patch, prefTone, runTransition])
 
-  const setEffects = useCallback((mode) => {
-    setLocalEffects(mode)
-    try { localStorage.setItem('att-effects', mode) } catch {}
-    patch((d) => { (d.prefs ||= {}).effects = mode; return d })
-  }, [patch])
+  const setEffects = useCallback(
+    (mode) => {
+      setLocalEffects(mode)
+      try {
+        localStorage.setItem('att-effects', mode)
+      } catch {}
+      patch((d) => {
+        ;(d.prefs ||= {}).effects = mode
+        return d
+      })
+    },
+    [patch]
+  )
 
   return {
     prefSeason,

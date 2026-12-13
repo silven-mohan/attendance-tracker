@@ -24,12 +24,7 @@ export default function SkyGradient({ season, skyClock, palette }) {
   const sunGlowOpacity = sunPos.visible ? Math.max(0.16, Math.min(0.88, (sunPos.altitude + 0.15) * 0.9)) : 0.16
 
   // Tiny-amplitude heat-shimmer on the summer horizon band during hot daytime; disabled on low-power
-  const showHeatShimmer =
-    season === 'summer' &&
-    !lowPower &&
-    !reducedMotion &&
-    sunPos.visible &&
-    sunPos.altitude > 0.18
+  const showHeatShimmer = season === 'summer' && !lowPower && !reducedMotion && sunPos.visible && sunPos.altitude > 0.18
 
   return (
     <div className="sky-gradient-layer">
@@ -52,13 +47,7 @@ export default function SkyGradient({ season, skyClock, palette }) {
         <svg className="horizon-shimmer" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <filter id="summer-heat-shimmer" x="-5%" y="-10%" width="110%" height="120%">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.014 0.12"
-                numOctaves="1"
-                seed="5"
-                result="turb"
-              />
+              <feTurbulence type="fractalNoise" baseFrequency="0.014 0.12" numOctaves="1" seed="5" result="turb" />
               <feDisplacementMap in="SourceGraphic" in2="turb" scale="2.8" xChannelSelector="R" yChannelSelector="G" />
             </filter>
             <linearGradient id="heat-band-grad" x1="0" y1="0" x2="0" y2="1">

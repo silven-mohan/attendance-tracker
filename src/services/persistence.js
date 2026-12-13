@@ -1,9 +1,4 @@
-import {
-  EmailAuthProvider,
-  deleteUser,
-  reauthenticateWithCredential,
-  reauthenticateWithPopup,
-} from 'firebase/auth'
+import { EmailAuthProvider, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup } from 'firebase/auth'
 import {
   doc,
   getDoc,
@@ -23,7 +18,11 @@ import { auth, db, google } from './firebase'
 
 const isOfflineError = (err) => {
   const code = err?.code || ''
-  return code === 'unavailable' || code === 'failed-precondition' || (typeof navigator !== 'undefined' && navigator.onLine === false)
+  return (
+    code === 'unavailable' ||
+    code === 'failed-precondition' ||
+    (typeof navigator !== 'undefined' && navigator.onLine === false)
+  )
 }
 
 // One document per user holds every academic year, subject, schedule and record.
@@ -117,7 +116,7 @@ export const listMyShares = async (uid) => {
   const snaps = await getDocs(q)
   const items = snaps.docs.map((d) => {
     const data = d.data()
-    const ts = data.createdAt?.toMillis ? data.createdAt.toMillis() : (Number(data.createdAt) || 0)
+    const ts = data.createdAt?.toMillis ? data.createdAt.toMillis() : Number(data.createdAt) || 0
     return { id: d.id, ...data, createdAtMs: ts }
   })
   return items.sort((a, b) => b.createdAtMs - a.createdAtMs)

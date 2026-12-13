@@ -19,32 +19,38 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
 
   const updateSubjectMin = (sid, raw) => {
     const val = raw === '' ? null : Math.max(1, Math.min(100, Number(raw)))
-    set('subjects', f.subjects.map((s) => {
-      if (s.id !== sid) return s
-      if (val == null || Number.isNaN(val)) {
-        const { minPct: _, ...rest } = s
-        return rest
-      }
-      return { ...s, minPct: val }
-    }))
+    set(
+      'subjects',
+      f.subjects.map((s) => {
+        if (s.id !== sid) return s
+        if (val == null || Number.isNaN(val)) {
+          const { minPct: _, ...rest } = s
+          return rest
+        }
+        return { ...s, minPct: val }
+      })
+    )
   }
 
   const updateOpeningBalance = (sid, field, raw) => {
     const num = Math.max(0, Math.round(Number(raw) || 0))
-    set('subjects', f.subjects.map((s) => {
-      if (s.id !== sid) return s
-      const next = { ...s, [field]: num }
-      const held = Math.max(0, Math.round(Number(next.initialHeld) || 0))
-      const att = Math.min(held, Math.max(0, Math.round(Number(next.initialAttended) || 0)))
-      if (held === 0) {
-        delete next.initialHeld
-        delete next.initialAttended
-      } else {
-        next.initialHeld = held
-        next.initialAttended = att
-      }
-      return next
-    }))
+    set(
+      'subjects',
+      f.subjects.map((s) => {
+        if (s.id !== sid) return s
+        const next = { ...s, [field]: num }
+        const held = Math.max(0, Math.round(Number(next.initialHeld) || 0))
+        const att = Math.min(held, Math.max(0, Math.round(Number(next.initialAttended) || 0)))
+        if (held === 0) {
+          delete next.initialHeld
+          delete next.initialAttended
+        } else {
+          next.initialHeld = held
+          next.initialAttended = att
+        }
+        return next
+      })
+    )
   }
 
   const removeSubject = (sid) => {
@@ -63,7 +69,9 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
         <span className="sec-num">02</span>
         <div>
           <h3>Subjects, Min % &amp; Opening Balance</h3>
-          <p className="mut">Add courses, optional minimum %, and prior held/attended counts if starting mid-term (defaults to 0).</p>
+          <p className="mut">
+            Add courses, optional minimum %, and prior held/attended counts if starting mid-term (defaults to 0).
+          </p>
         </div>
       </div>
       <div className="chips subject-chips">
@@ -106,7 +114,14 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
                 onChange={(e) => updateOpeningBalance(s.id, 'initialHeld', e.target.value)}
               />
             </label>
-            <button type="button" className="rm-btn" aria-label={`Remove ${s.name}`} onClick={() => removeSubject(s.id)}>×</button>
+            <button
+              type="button"
+              className="rm-btn"
+              aria-label={`Remove ${s.name}`}
+              onClick={() => removeSubject(s.id)}
+            >
+              ×
+            </button>
           </span>
         ))}
       </div>
@@ -128,7 +143,9 @@ export function SubjectsStep({ f, season, tone, set, setF }) {
           placeholder={`Min % (${f.target || 75})`}
           onKeyDown={(e) => e.key === 'Enter' && addSubject()}
         />
-        <button type="button" disabled={!sub.trim()} onClick={addSubject}>Add subject</button>
+        <button type="button" disabled={!sub.trim()} onClick={addSubject}>
+          Add subject
+        </button>
       </div>
     </div>
   )

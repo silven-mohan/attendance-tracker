@@ -37,16 +37,19 @@ export function useNotifications({ user, loadState, dataRef, patch, setDate, set
     const id = uid()
     const severity = opts.severity || 'info'
     const icon = opts.icon || (severity === 'bad' ? '✕' : severity === 'warn' ? '!' : severity === 'good' ? '✓' : 'ℹ')
-    setToasts((t) => [...t, {
-      id,
-      title,
-      body,
-      go,
-      severity,
-      icon,
-      actionLabel: opts.actionLabel || null,
-      actionFn: opts.actionFn || null,
-    }])
+    setToasts((t) => [
+      ...t,
+      {
+        id,
+        title,
+        body,
+        go,
+        severity,
+        icon,
+        actionLabel: opts.actionLabel || null,
+        actionFn: opts.actionFn || null,
+      },
+    ])
     setTimeout(() => setToasts((t) => t.filter((q) => q.id !== id)), 6200)
     if (severity === 'warn' || severity === 'bad') {
       setSrAlert(`${title}. ${body}`)
@@ -54,44 +57,54 @@ export function useNotifications({ user, loadState, dataRef, patch, setDate, set
     if (!opts.skipSystem) void showSystemNotification(title, body)
   }, [])
 
-  const recordEvents = useCallback((events, actionDateFallback = null) => {
-    if (!events || events.length === 0) return
-    const muted = Boolean(dataRef.current?.prefs?.muteCelebrations)
-    const nowTs = Date.now()
-    const entries = events.map((ev) => ({
-      id: uid(),
-      type: ev.type,
-      severity: ev.severity || 'info',
-      icon: ev.icon || 'ℹ',
-      title: ev.title,
-      body: ev.body,
-      actionDate: ev.actionDate || actionDateFallback || null,
-      ts: nowTs,
-      read: false,
-    }))
-    patch((n) => {
-      const prefs = (n.prefs ||= {})
-      prefs.notifications = [...entries, ...(prefs.notifications || [])].slice(0, 30)
-      return n
-    })
-    for (const ev of events) {
-      if (ev.celebrate && muted) continue
-      const targetDate = ev.actionDate || actionDateFallback
-      notify(
-        ev.title,
-        ev.body,
-        targetDate ? () => { setDate(targetDate); setTab('log') } : undefined,
-        { severity: ev.severity, icon: ev.icon }
-      )
-      if (ev.celebrate === 'confetti') {
-        setConfettiKey((k) => k + 1)
+  const recordEvents = useCallback(
+    (events, actionDateFallback = null) => {
+      if (!events || events.length === 0) return
+      const muted = Boolean(dataRef.current?.prefs?.muteCelebrations)
+      const nowTs = Date.now()
+      const entries = events.map((ev) => ({
+        id: uid(),
+        type: ev.type,
+        severity: ev.severity || 'info',
+        icon: ev.icon || 'ℹ',
+        title: ev.title,
+        body: ev.body,
+        actionDate: ev.actionDate || actionDateFallback || null,
+        ts: nowTs,
+        read: false,
+      }))
+      patch((n) => {
+        const prefs = (n.prefs ||= {})
+        prefs.notifications = [...entries, ...(prefs.notifications || [])].slice(0, 30)
+        return n
+      })
+      for (const ev of events) {
+        if (ev.celebrate && muted) continue
+        const targetDate = ev.actionDate || actionDateFallback
+        notify(
+          ev.title,
+          ev.body,
+          targetDate
+            ? () => {
+                setDate(targetDate)
+                setTab('log')
+              }
+            : undefined,
+          { severity: ev.severity, icon: ev.icon }
+        )
+        if (ev.celebrate === 'confetti') {
+          setConfettiKey((k) => k + 1)
+        }
       }
-    }
-  }, [dataRef, notify, patch, setDate, setTab])
+    },
+    [dataRef, notify, patch, setDate, setTab]
+  )
 
   const askPerm = useCallback(() => {
     if (typeof window === 'undefined' || !('Notification' in window)) return
-    Promise.resolve(Notification.requestPermission()).then(() => setToasts((t) => [...t])).catch(() => {})
+    Promise.resolve(Notification.requestPermission())
+      .then(() => setToasts((t) => [...t]))
+      .catch(() => {})
   }, [])
 
   // Evening prompt, tomorrow tip, unmarked-days reminder, and monthly report (runs only while app is open).
@@ -101,25 +114,62 @@ export function useNotifications({ user, loadState, dataRef, patch, setDate, set
       const d = dataRef.current
       const y = d?.years.find((q) => q.id === d.activeId) || d?.years.find((q) => !q.archived) || d?.years[0]
       if (!y || y.archived) return
-      const now = new Date(), today = iso(now)
+      const now = new Date(),
+        today = iso(now)
       const reminderHour = Number.isFinite(Number(d?.prefs?.reminderHour)) ? Number(d.prefs.reminderHour) : 18
       const held = y.subjects.reduce((a, s) => a + conducted(y, today, s.id), 0)
-      if (now.getHours() >= reminderHour && today >= y.start && today <= y.end && held > 0 && !logged(y.records[today]) && d.prefs?.lastPrompt !== today) {
-        patch((n) => { (n.prefs ||= {}).lastPrompt = today; return n })
-        notify('How was today?', `You had ${held} classes. Log what you attended, or mark a holiday.`, () => { setDate(today); setTab('log') }, { severity: 'info', icon: 'ℹ' })
+      if (
+        now.getHours() >= reminderHour &&
+        today >= y.start &&
+        today <= y.end &&
+        held > 0 &&
+        !logged(y.records[today]) &&
+        d.prefs?.lastPrompt !== today
+      ) {
+        patch((n) => {
+          ;(n.prefs ||= {}).lastPrompt = today
+          return n
+        })
+        notify(
+          'How was today?',
+          `You had ${held} classes. Log what you attended, or mark a holiday.`,
+          () => {
+            setDate(today)
+            setTab('log')
+          },
+          { severity: 'info', icon: 'ℹ' }
+        )
       }
-      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1), ym = iso(prev).slice(0, 7), key = y.id + ym
-      if (iso(new Date(now.getFullYear(), now.getMonth(), 0)) >= y.start && ym <= y.end.slice(0, 7) && !d.prefs?.reported?.[key]) {
-        const rows = tally(y, (x) => x.startsWith(ym), today), c = rows.reduce((a, r) => a + r.cond, 0), a = rows.reduce((q, r) => q + r.att, 0)
-        patch((n) => { ((n.prefs ||= {}).reported ||= {})[key] = true; return n })
-        notify(`${monthName(ym)} report is ready`, c ? `You attended ${a} of ${c} classes (${((a / c) * 100).toFixed(1)}%).` : 'No classes were logged.', () => setTab('reports'), { severity: 'info', icon: '▤' })
+      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1),
+        ym = iso(prev).slice(0, 7),
+        key = y.id + ym
+      if (
+        iso(new Date(now.getFullYear(), now.getMonth(), 0)) >= y.start &&
+        ym <= y.end.slice(0, 7) &&
+        !d.prefs?.reported?.[key]
+      ) {
+        const rows = tally(y, (x) => x.startsWith(ym), today),
+          c = rows.reduce((a, r) => a + r.cond, 0),
+          a = rows.reduce((q, r) => q + r.att, 0)
+        patch((n) => {
+          ;((n.prefs ||= {}).reported ||= {})[key] = true
+          return n
+        })
+        notify(
+          `${monthName(ym)} report is ready`,
+          c ? `You attended ${a} of ${c} classes (${((a / c) * 100).toFixed(1)}%).` : 'No classes were logged.',
+          () => setTab('reports'),
+          { severity: 'info', icon: '▤' }
+        )
       }
       const shownMap = d.prefs?.shownEvents?.[y.id] || {}
       const daily = evaluateDailyChecks({ year: y, today, nowHour: now.getHours(), shownMap })
       if (daily.shownKeys.length > 0) {
         patch((n) => {
           const map = (((n.prefs ||= {}).shownEvents ||= {})[y.id] ||= {})
-          daily.shownKeys.forEach((k) => { map[k] = true })
+          daily.shownKeys.forEach((k) => {
+            map[k] = true
+          })
           return n
         })
         recordEvents(daily.events)

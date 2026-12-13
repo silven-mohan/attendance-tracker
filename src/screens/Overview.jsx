@@ -37,9 +37,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
     if (today < y.start || today > y.end) return []
     const r = (y.records || {})[today]
     if (r?.status === 'holiday') return []
-    return (y.subjects || [])
-      .map((s, idx) => ({ s, idx, c: conducted(y, today, s.id) }))
-      .filter((x) => x.c > 0)
+    return (y.subjects || []).map((s, idx) => ({ s, idx, c: conducted(y, today, s.id) })).filter((x) => x.c > 0)
   }, [y, today])
 
   const todayClasses = useMemo(() => todayRows.reduce((sum, x) => sum + x.c, 0), [todayRows])
@@ -90,25 +88,44 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
 
         <div className="hero-body">
           <div className="hero-top">
-            <span className={`status-pill ${statusTone}`}>{statusIcon} {statusText}</span>
+            <span className={`status-pill ${statusTone}`}>
+              {statusIcon} {statusText}
+            </span>
             {streak > 0 && <span className="status-pill streak">🔥 {streak}-day streak</span>}
             {y.archived && <span className="status-pill neutral">Archived</span>}
-            <span className="mut mono-tag">{greet} · {todayClasses > 0 ? `${todayClasses} classes today` : 'Off day today'}</span>
+            <span className="mut mono-tag">
+              {greet} · {todayClasses > 0 ? `${todayClasses} classes today` : 'Off day today'}
+            </span>
           </div>
           <h2 className="hero-title">{y.name}</h2>
           <p className="lead">{msg}</p>
           <dl className="facts">
-            <div><dt>Attended</dt><dd className="mono">{all.att}</dd></div>
-            <div><dt>Held so far</dt><dd className="mono">{all.cond}</dd></div>
-            <div><dt>Left in year</dt><dd className="mono">{all.remaining}</dd></div>
-            <div><dt>Year total</dt><dd className="mono">{all.total}</dd></div>
+            <div>
+              <dt>Attended</dt>
+              <dd className="mono">{all.att}</dd>
+            </div>
+            <div>
+              <dt>Held so far</dt>
+              <dd className="mono">{all.cond}</dd>
+            </div>
+            <div>
+              <dt>Left in year</dt>
+              <dd className="mono">{all.remaining}</dd>
+            </div>
+            <div>
+              <dt>Year total</dt>
+              <dd className="mono">{all.total}</dd>
+            </div>
           </dl>
 
           {all.unmarked > 0 && (
             <div className="unmarked-warn" role="status">
-              <span className="status-pill warn">! {all.unmarked} unmarked {all.unmarked === 1 ? 'class' : 'classes'}</span>
+              <span className="status-pill warn">
+                ! {all.unmarked} unmarked {all.unmarked === 1 ? 'class' : 'classes'}
+              </span>
               <span className="mut">
-                {unmarkedList.length} past {unmarkedList.length === 1 ? 'day has' : 'days have'} no log and {unmarkedList.length === 1 ? 'is' : 'are'} excluded from percentages.
+                {unmarkedList.length} past {unmarkedList.length === 1 ? 'day has' : 'days have'} no log and{' '}
+                {unmarkedList.length === 1 ? 'is' : 'are'} excluded from percentages.
               </span>
               <button type="button" className="ghost" onClick={() => goLog(unmarkedList[0])}>
                 Fill {unmarkedList[0]} →
@@ -128,9 +145,23 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
                 <Step v={simMiss} min={0} max={Math.max(20, all.remaining)} label="simulate miss" set={setSimMiss} />
               </label>
               {isSim && (
-                <button type="button" className="ghost sim-reset" onClick={() => { setSimAtt(0); setSimMiss(0) }}>Reset</button>
+                <button
+                  type="button"
+                  className="ghost sim-reset"
+                  onClick={() => {
+                    setSimAtt(0)
+                    setSimMiss(0)
+                  }}
+                >
+                  Reset
+                </button>
               )}
-              <button type="button" className="ghost sim-reset" onClick={() => setLeaveOpen((v) => !v)} aria-expanded={leaveOpen}>
+              <button
+                type="button"
+                className="ghost sim-reset"
+                onClick={() => setLeaveOpen((v) => !v)}
+                aria-expanded={leaveOpen}
+              >
                 {leaveOpen ? 'Hide leave planner' : 'Leave planner'}
               </button>
             </div>
@@ -138,7 +169,9 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
 
           {all.cond === 0 && (
             <div className="acts">
-              <button type="button" className="big" onClick={() => goLog()}>Log today’s classes</button>
+              <button type="button" className="big" onClick={() => goLog()}>
+                Log today’s classes
+              </button>
             </div>
           )}
         </div>
@@ -151,7 +184,9 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
               <h3>Today’s classes ({today})</h3>
               <p className="mut small-note">One-tap check-in for today’s scheduled sessions.</p>
             </div>
-            <button type="button" className="ghost" onClick={() => goLog(today)}>Edit in Log →</button>
+            <button type="button" className="ghost" onClick={() => goLog(today)}>
+              Edit in Log →
+            </button>
           </div>
           <div className="today-list">
             {todayRows.map(({ s, idx, c }) => {
@@ -193,10 +228,14 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
           <div className="today-head">
             <div>
               <h3>Leave planner</h3>
-              <p className="mut small-note">Pick future dates to see the impact of missing all classes on those days.</p>
+              <p className="mut small-note">
+                Pick future dates to see the impact of missing all classes on those days.
+              </p>
             </div>
             {leaveDates.length > 0 && (
-              <button type="button" className="ghost" onClick={() => setLeaveDates([])}>Clear all</button>
+              <button type="button" className="ghost" onClick={() => setLeaveDates([])}>
+                Clear all
+              </button>
             )}
           </div>
           <div className="acts" style={{ marginTop: 8 }}>
@@ -210,7 +249,12 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
             />
             <button
               type="button"
-              disabled={!leaveDateInput || leaveDateInput < today || leaveDateInput > y.end || leaveDates.includes(leaveDateInput)}
+              disabled={
+                !leaveDateInput ||
+                leaveDateInput < today ||
+                leaveDateInput > y.end ||
+                leaveDates.includes(leaveDateInput)
+              }
               onClick={() => setLeaveDates((prev) => [...prev, leaveDateInput].sort())}
             >
               Add leave date
@@ -221,7 +265,14 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
               {leaveDates.map((d) => (
                 <span key={d} className="chip">
                   <span className="mono">{d}</span>
-                  <button type="button" className="rm-btn" aria-label={`Remove planned leave ${d}`} onClick={() => setLeaveDates((prev) => prev.filter((x) => x !== d))}>×</button>
+                  <button
+                    type="button"
+                    className="rm-btn"
+                    aria-label={`Remove planned leave ${d}`}
+                    onClick={() => setLeaveDates((prev) => prev.filter((x) => x !== d))}
+                  >
+                    ×
+                  </button>
                 </span>
               ))}
             </div>
@@ -237,7 +288,10 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
                 {leavePlan.rows.map((r) => (
                   <div key={r.id} className="leave-sub-row">
                     <span>{r.name}</span>
-                    <span className="mono" style={{ color: r.pct != null && r.pct < r.target ? 'var(--bad)' : 'var(--good)' }}>
+                    <span
+                      className="mono"
+                      style={{ color: r.pct != null && r.pct < r.target ? 'var(--bad)' : 'var(--good)' }}
+                    >
                       {pct(r.pct)} · {r.spare >= 0 ? `${r.spare} spare` : `${Math.abs(r.spare)} short`}
                     </span>
                   </div>

@@ -81,7 +81,8 @@
   border-collapse: collapse;
 }
 
-.rep th, .rep td {
+.rep th,
+.rep td {
   text-align: left;
   padding: 12px 8px;
   border-bottom: 1px solid var(--line);

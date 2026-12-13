@@ -55,7 +55,9 @@ describe('Phase 7 share OG tag injection', () => {
     })
 
     expect(out).toContain('<meta name="robots" content="noindex, nofollow" />')
-    expect(out).toContain('<meta property="og:title" content="Sem 5 &lt;ECE&gt; — Shared Timetable · Attendance Tracker" />')
+    expect(out).toContain(
+      '<meta property="og:title" content="Sem 5 &lt;ECE&gt; — Shared Timetable · Attendance Tracker" />'
+    )
     expect(out).toContain('<meta property="og:url" content="https://track.example.com/s/AbCdEfGh1234567890" />')
     expect(out).toContain('<meta property="og:image" content="https://track.example.com/og-image.png" />')
     expect(out).toContain('Import Sem 5 &lt;ECE&gt; (5 subjects, 2026-07-01 to 2026-12-20, 75% target)')

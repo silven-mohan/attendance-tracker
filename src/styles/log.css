@@ -48,8 +48,12 @@
   gap: 5px;
 }
 
-.cal.cal-next { animation: calNext 0.24s ease both; }
-.cal.cal-prev { animation: calPrev 0.24s ease both; }
+.cal.cal-next {
+  animation: calNext 0.24s ease both;
+}
+.cal.cal-prev {
+  animation: calPrev 0.24s ease both;
+}
 
 .cal .dh {
   text-align: center;
@@ -136,9 +140,15 @@
   margin: 0;
 }
 
-.legend i.done { background: var(--acc); }
-.legend i.due { background: var(--bad); }
-.legend i.hol { background: var(--mut); }
+.legend i.done {
+  background: var(--acc);
+}
+.legend i.due {
+  background: var(--bad);
+}
+.legend i.hol {
+  background: var(--mut);
+}
 
 .sheet-backdrop,
 .sheet-handle,
@@ -243,7 +253,8 @@
   margin-top: 14px;
 }
 
-.acts input, .acts select {
+.acts input,
+.acts select {
   width: auto;
   max-width: 100%;
   flex: 1 1 180px;

@@ -14,8 +14,13 @@ export function InAppBrowserWarning() {
   return (
     <div className="inapp-warn" role="alert">
       <strong>Open in your browser to sign in</strong>
-      <p className="mut">Google sign-in often fails inside WhatsApp or Instagram browsers. Tap <b>⋮</b> or <b>•••</b> and choose <b>Open in browser</b> (Chrome/Safari), or copy this link:</p>
-      <button type="button" className="ghost" onClick={copyCurrent}>{copied ? '✓ Link copied' : 'Copy page link'}</button>
+      <p className="mut">
+        Google sign-in often fails inside WhatsApp or Instagram browsers. Tap <b>⋮</b> or <b>•••</b> and choose{' '}
+        <b>Open in browser</b> (Chrome/Safari), or copy this link:
+      </p>
+      <button type="button" className="ghost" onClick={copyCurrent}>
+        {copied ? '✓ Link copied' : 'Copy page link'}
+      </button>
     </div>
   )
 }
