@@ -1,6 +1,7 @@
 name: CI — Build, Contrast & SSR Check
 
 on:
+  workflow_call:
   push:
     branches: [main, master]
   pull_request:
@@ -31,8 +32,20 @@ jobs:
       - name: Lint source files
         run: npm run lint
 
-      - name: Run unit tests
-        run: npm test
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Run unit tests with coverage
+        run: npm run test:coverage
+
+      - name: Setup Java for Firestore emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Run Firestore security rules tests
+        run: npm run test:rules
 
       - name: Production Vite build
         env:

@@ -12,7 +12,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint src api scripts",
+    "test:rules": "npx --yes firebase-tools emulators:exec --only firestore --project attendance-rules-test \"npx vitest run --config vitest.rules.config.js\"",
+    "test:rules:emu": "vitest run --config vitest.rules.config.js",
+    "lint": "eslint src api scripts tests",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "audit:contrast": "node scripts/contrast-audit.mjs",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.66.0",
     "@vitejs/plugin-react": "^5.2.0",
     "@vitest/coverage-v8": "^4.1.12",
