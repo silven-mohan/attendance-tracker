@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { csvCell, days, iso, subjectColor, subjectTarget, tally } from '../domain/calc'
 import { monthName, pct } from '../constants'
 import { useInViewPause } from '../hooks/useMediaQuery'
-import { AttBar } from '../components/UiBits'
+import { AttBar } from '../components/AttBar'
 
 export default function Reports({ y, season, tone, notify }) {
   const months = [...new Set(days(y).map((d) => d.slice(0, 7)))]

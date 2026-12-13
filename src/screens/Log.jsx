@@ -12,7 +12,8 @@ import {
 } from '../domain/calc'
 import { monthName } from '../constants'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { spawnSparkles, Step } from '../components/UiBits'
+import { spawnSparkles } from '../components/sparkles'
+import { Step } from '../components/Step'
 
 function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
   const today = iso(new Date())

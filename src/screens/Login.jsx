@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { COLORS, subjectColor } from '../domain/calc'
 import { useInViewPause } from '../hooks/useMediaQuery'
-import { AttBar, AuthForm } from '../components/UiBits'
+import { AttBar } from '../components/AttBar'
+import { AuthForm } from '../components/AuthForm'
 
 export default function Login({ season, tone }) {
   const [mode, setMode] = useState('in')

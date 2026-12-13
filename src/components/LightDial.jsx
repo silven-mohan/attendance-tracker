@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { pct } from '../constants'
 import { useInViewPause } from '../hooks/useMediaQuery'
-import { CountUp } from './UiBits'
+import { CountUp } from './CountUp'
 
 export default function LightDial({ p, t, R, C, isSim, realP, displayPct, statusTone, summary }) {
   const dialRef = useInViewPause()

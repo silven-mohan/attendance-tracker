@@ -14,7 +14,7 @@ import { pct } from '../constants'
 import { useInViewPause } from '../hooks/useMediaQuery'
 import LightDial from '../components/LightDial'
 import SubjectCard from '../components/SubjectCard'
-import { Step } from '../components/UiBits'
+import { Step } from '../components/Step'
 
 export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
   const today = iso(new Date())

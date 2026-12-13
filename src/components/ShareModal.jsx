@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createShare, deleteShare, listMyShares } from '../services/persistence'
 import { shareUrlFor } from '../domain/share'
-import { QrCode } from './UiBits'
+import { QrCode } from './QrCode'
 
 export default function ShareModal({ user, year, onClose }) {
   const [shares, setShares] = useState([])

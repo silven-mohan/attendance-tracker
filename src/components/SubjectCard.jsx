@@ -1,6 +1,9 @@
 import { memo } from 'react'
 import { simulateSubject } from '../domain/calc'
-import { AttBar, BunkPips, CountUp, Sparkline } from './UiBits'
+import { AttBar } from './AttBar'
+import { BunkPips } from './BunkPips'
+import { CountUp } from './CountUp'
+import { Sparkline } from './Sparkline'
 
 const SubjectCard = memo(function SubjectCard({ s, idx, color, spark, isOpen, onToggle, sim, onSimChange, goLog }) {
   const hasSim = sim.a > 0 || sim.m > 0
