@@ -3,6 +3,11 @@
 import { createServer } from 'vite'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
+import { runNotificationJob } from './send-notifications.mjs'
+
+if (typeof runNotificationJob !== 'function') {
+  throw new Error('send-notifications.mjs failed native Node ESM import check')
+}
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
 try {

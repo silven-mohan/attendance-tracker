@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-export * from './dates'
-export * from './stats'
-export * from './simulate'
-export * from './merge'
-export * from './theme'
+export * from './dates.js'
+export * from './stats.js'
+export * from './simulate.js'
+export * from './merge.js'
+export * from './theme.js'

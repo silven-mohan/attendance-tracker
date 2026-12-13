@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-import { conducted, holidayDateSet, iso } from './dates'
-import { stats } from './stats'
+import { conducted, holidayDateSet, iso } from './dates.js'
+import { stats } from './stats.js'
 
 /** Compute overall status, message, at-risk subjects, and safe spare count. */
 export function overallSummary({ rows, all }, sim = { a: 0, m: 0 }) {

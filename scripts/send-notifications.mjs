@@ -312,14 +312,22 @@ export async function runNotificationJob({
   fetchImpl = fetch,
   sendPush = (sub, payload) => sendNotification(sub, JSON.stringify(payload)),
 } = {}) {
+  const cleanPublic = String(vapidPublicKey || '').trim()
+  const cleanPrivate = String(vapidPrivateKey || '').trim()
+  const rawSubject = String(vapidSubject || 'mailto:silven667@gmail.com').trim()
+  const normalizedSubject =
+    rawSubject.includes('@') && !/^https?:/i.test(rawSubject) && !rawSubject.startsWith('mailto:')
+      ? `mailto:${rawSubject}`
+      : rawSubject
+
   if (!projectId || !serviceAccountJson) {
     throw new Error('Missing VITE_FIREBASE_PROJECT_ID or FIREBASE_SERVICE_ACCOUNT_JSON.')
   }
-  if (!dryRun && (!vapidPublicKey || !vapidPrivateKey)) {
+  if (!dryRun && (!cleanPublic || !cleanPrivate)) {
     throw new Error('Missing VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY.')
   }
   if (!dryRun) {
-    setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey)
+    setVapidDetails(normalizedSubject, cleanPublic, cleanPrivate)
   }
 
   const accessToken = await getFirestoreAccessToken(serviceAccountJson, fetchImpl, now.getTime())

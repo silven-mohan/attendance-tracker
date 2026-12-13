@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-import { conducted, holidayDateSet, iso, loggedOnDate } from './dates'
-import { attendanceStreak, stats, unmarkedDays } from './stats'
-import { addDaysIso, computeRecoveryPlan, isPerfectWeek, mondayOfWeek } from './recovery'
+import { conducted, holidayDateSet, iso, loggedOnDate } from './dates.js'
+import { attendanceStreak, stats, unmarkedDays } from './stats.js'
+import { addDaysIso, computeRecoveryPlan, isPerfectWeek, mondayOfWeek } from './recovery.js'
 
 export { computeRecoveryPlan }
 export const STREAK_MILESTONES = [5, 10, 25, 50]

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { COLORS, iso, parse, scheduledForDay, snapshotRecord } from './calc'
+import { COLORS, iso, parse, scheduledForDay, snapshotRecord } from './calc.js'
 
 export const DEMO_SUBJECTS = [
   { id: 'cs401', name: 'Database Management Systems', code: 'CS401', type: 'Theory', color: COLORS[0] },

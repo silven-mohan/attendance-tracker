@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { conducted, days, holidayDateSet, iso, loggedOnDate } from './dates'
+import { conducted, days, holidayDateSet, iso, loggedOnDate } from './dates.js'
 
 export function tally(y, pred = () => true, today = iso(new Date()), includeInitial = false) {
   const holSet = holidayDateSet(y)
