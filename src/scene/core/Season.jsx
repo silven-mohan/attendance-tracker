@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { computePalette } from './scene/palettes'
-import { applySceneVars, detectDeviceLowPower } from './scene/effects'
-import useSkyClock from './scene/useSkyClock'
-import SkyGradient from './scene/SkyGradient'
-import Celestials from './scene/Celestials'
-import CloudLayer from './scene/CloudLayer'
-import Ridges from './scene/Ridges'
-import Particles from './scene/SceneCanvas'
+import { computePalette } from './palettes'
+import { applySceneVars, detectDeviceLowPower } from './effects'
+import useSkyClock from './useSkyClock'
+import SkyGradient from '../components/SkyGradient'
+import Celestials from '../components/Celestials'
+import CloudLayer from '../components/CloudLayer'
+import Ridges from '../components/Ridges'
+import Particles from './SceneCanvas'
 
 function FestivalOverlay({ md }) {
   if (md === '01-26' || md === '08-15') {

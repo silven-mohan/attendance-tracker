@@ -47,8 +47,8 @@ jobs:
       - name: Verify WCAG AA (>= 4.5:1) contrast across all seasons, tones, and times
         run: |
           node --input-type=module -e "
-          import { computePalette, parseColor, relativeLuminance } from './src/scene/palettes.js';
-          import { parseTimeOverride } from './src/scene/useSkyClock.js';
+          import { computePalette, parseColor, relativeLuminance } from './src/scene/core/palettes.js';
+          import { parseTimeOverride } from './src/scene/core/useSkyClock.js';
 
           function composite(fgStr, bg) {
             const fg = parseColor(fgStr); const a = fg.a;
@@ -103,8 +103,8 @@ jobs:
             const appHtml = renderToString(React.createElement(App));
             if (!appHtml.includes('class=\"app\"')) throw new Error('App failed to render .app');
 
-            const { default: Season } = await server.ssrLoadModule('/src/Season.jsx');
-            const { default: WF } = await server.ssrLoadModule('/src/WeatherFooter.jsx');
+            const { default: Season } = await server.ssrLoadModule('/src/scene/core/Season.jsx');
+            const { default: WF } = await server.ssrLoadModule('/src/scene/core/WeatherFooter.jsx');
             for (const s of ['summer', 'monsoon', 'autumn', 'winter']) {
               const sh = renderToString(React.createElement(Season, { name: s, tod: 'day', todayMd: '08-15' }));
               if (!sh.includes('class=\"sky\"')) throw new Error('Season failed for ' + s);

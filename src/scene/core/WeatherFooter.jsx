@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { AMALTAS_COLORS, drawAutumnParticle, GULMOHAR_COLORS, PEEPAL_COLORS } from './scene/autumn'
-import { formatRgb, lerpOklch, parseColor } from './scene/palettes'
-import { generateSeasonRidges } from './scene/ridges'
-import { detectDeviceLowPower, isTouchDevice } from './scene/effects'
+import { AMALTAS_COLORS, drawAutumnParticle, GULMOHAR_COLORS, PEEPAL_COLORS } from '../seasons/autumn'
+import { formatRgb, lerpOklch, parseColor } from './palettes'
+import { generateSeasonRidges } from './ridges'
+import { detectDeviceLowPower, isTouchDevice } from './effects'
 
 const BOTANICAL_COLORS = [...AMALTAS_COLORS, ...GULMOHAR_COLORS, ...PEEPAL_COLORS]
 

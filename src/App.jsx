@@ -30,13 +30,13 @@ import Log from './screens/Log'
 import Reports from './screens/Reports'
 import Setup from './screens/Setup'
 import SharePreview from './screens/SharePreview'
-import { computePalette } from './scene/palettes'
-import { applySceneVars, isTouchDevice, resolveEffectsMode } from './scene/effects'
+import { computePalette } from './scene/core/palettes'
+import { applySceneVars, isTouchDevice, resolveEffectsMode } from './scene/core/effects'
 import { buildImportedYear, extractShareRoute, isValidShareId } from './domain/share'
 import { evaluateDailyChecks, evaluateSaveEvents } from './domain/events'
 
-const Season = lazy(() => import('./Season'))
-const WeatherFooter = lazy(() => import('./WeatherFooter'))
+const Season = lazy(() => import('./scene/core/Season'))
+const WeatherFooter = lazy(() => import('./scene/core/WeatherFooter'))
 
 const EMPTY_DOC = { years: [], activeId: null, prefs: { season: 'auto', tone: 'auto' }, rev: 0 }
 

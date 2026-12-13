@@ -10,7 +10,7 @@ import {
   drawWetGroundAndPalms,
   seedDroplets,
   triggerLightningBolt,
-} from './monsoon'
+} from '../seasons/monsoon'
 
 const MAX_POOL = 220
 const MAX_GRASS = 96
@@ -27,7 +27,7 @@ import {
   GULMOHAR_COLORS,
   PEEPAL_COLORS,
   seedPaddyPool,
-} from './autumn'
+} from '../seasons/autumn'
 import {
   brushCardFrost,
   createCardFrostState,
@@ -42,7 +42,7 @@ import {
   drawWinterSun,
   markCardRectsDirty,
   updateAndDrawCardFrost,
-} from './winter'
+} from '../seasons/winter'
 import { detectDeviceLowPower, isTouchDevice } from './effects'
 const GRASS_PALETTE = ['#7a6139', '#947849', '#b08f57', '#5c4828', '#c4a46a']
 

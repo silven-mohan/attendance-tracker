@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { generateSeasonRidges } from './ridges'
+import { generateSeasonRidges } from '../core/ridges'
 
 export default function Ridges({ season, skyClock, palette, opacity = 1, layerId = 'curr' }) {
   const geo = useMemo(() => generateSeasonRidges(season), [season])
