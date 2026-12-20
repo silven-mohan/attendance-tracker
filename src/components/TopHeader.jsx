@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 
 import { SEASONS } from '../domain/calc'
-import { SEASON_META } from '../constants'
+import { SEASON_META, TONE_LABEL } from '../constants'
 import { BrandMark } from './BrandMark'
 
-export function SeasonControls({ prefSeason, setSeason }) {
+export function SeasonControls({ prefSeason, setSeason, season = '' }) {
+  const autoLabel = season && SEASON_META[season] ? `Auto · ${SEASON_META[season].label}` : SEASON_META.auto.label
   return (
     <div className="seg season-seg" role="group" aria-label="Season theme">
       {['auto', ...SEASONS].map((s) => (
@@ -14,12 +15,12 @@ export function SeasonControls({ prefSeason, setSeason }) {
           className={prefSeason === s ? 'on' : ''}
           aria-pressed={prefSeason === s}
           onClick={() => setSeason(s)}
-          title={SEASON_META[s].label}
+          title={s === 'auto' ? autoLabel : SEASON_META[s].label}
         >
-          <span className="s-ico" aria-hidden="true">
+          <span className="s-ico season-ico-morph" key={`${s}-${prefSeason === s}`} aria-hidden="true">
             {SEASON_META[s].icon}
           </span>
-          <span className="s-lbl">{SEASON_META[s].label}</span>
+          <span className="s-lbl">{s === 'auto' && prefSeason === 'auto' ? autoLabel : SEASON_META[s].label}</span>
         </button>
       ))}
     </div>
@@ -31,6 +32,7 @@ export function EffectsControls({ effectsMode, setEffects }) {
     <div className="seg effects-seg" role="group" aria-label="Visual effects">
       <span className="seg-lbl">Effects</span>
       {[
+        ['auto', 'Auto'],
         ['full', 'Full'],
         ['lite', 'Lite'],
         ['off', 'Off'],
@@ -49,9 +51,15 @@ export function EffectsControls({ effectsMode, setEffects }) {
   )
 }
 
+const SEASON_CYCLE = ['auto', ...SEASONS]
+
 export function TopHeader({
+  prefSeason = 'auto',
   season,
+  setSeason,
+  prefTone = 'auto',
   effectiveTone,
+  cycleTone,
   isMobileNav,
   year,
   years,
@@ -113,6 +121,16 @@ export function TopHeader({
     </span>
   )
 
+  const handleCycleSeason = () => {
+    if (!setSeason) return
+    const idx = SEASON_CYCLE.indexOf(prefSeason)
+    const next = SEASON_CYCLE[(idx + 1) % SEASON_CYCLE.length]
+    setSeason(next)
+  }
+
+  const seasonLabel = SEASON_META[season]?.label || 'Season'
+  const headerSeasonText = prefSeason === 'auto' ? `Auto · ${seasonLabel}` : seasonLabel
+
   return (
     <header className="top card-bar">
       <div className="brand">
@@ -120,7 +138,7 @@ export function TopHeader({
         <div className="brand-copy">
           <h1>Attendance</h1>
           <span className="brand-sub header-subtitle">
-            {SEASON_META[season]?.label} · {effectiveTone}
+            {headerSeasonText} · {effectiveTone}
             {year ? ` · ${year.name}` : ''}
           </span>
         </div>
@@ -143,6 +161,37 @@ export function TopHeader({
         </div>
       ) : (
         <div className="top-controls">
+          {setSeason && (
+            <button
+              type="button"
+              className="ghost header-season-btn"
+              onClick={handleCycleSeason}
+              title="Cycle season preview (Auto, Summer, Monsoon, Autumn, Winter)"
+              aria-label={`Season theme: ${headerSeasonText}. Click to switch.`}
+            >
+              <span className="season-ico-morph" key={`${prefSeason}-${season}`} aria-hidden="true">
+                {SEASON_META[season]?.icon || '✦'}
+              </span>
+              {prefSeason === 'auto' ? (
+                <span className="auto-season-badge">{headerSeasonText}</span>
+              ) : (
+                <span>{seasonLabel}</span>
+              )}
+            </button>
+          )}
+          {cycleTone && (
+            <button
+              type="button"
+              className="ghost tone-btn"
+              onClick={cycleTone}
+              title={`Theme: ${TONE_LABEL[prefTone] || prefTone}`}
+              aria-label={`Switch surface theme (currently ${effectiveTone})`}
+            >
+              <span className="season-ico-morph" key={effectiveTone} aria-hidden="true">
+                {effectiveTone === 'light' ? '☀' : '☾'}
+              </span>
+            </button>
+          )}
           {year && !demoMode && (
             <select
               id="header-year-select"

@@ -225,6 +225,7 @@ export default function Reports({ y, season, tone, notify, goLog }) {
 
         {c === 0 && (
           <EmptyState
+            season={season}
             title={`Nothing logged for ${scopeLabel}`}
             description="Record attendance in the Log calendar to generate subject breakdowns and CSV exports."
             actionLabel={goLog ? 'Open Attendance Log' : undefined}

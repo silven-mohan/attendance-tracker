@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { blendPalettes, computePalette } from './palettes'
+import { applyMoodToPalette, blendPalettes, computePalette } from './palettes'
 import { applySceneVars } from './effects'
 import { useSceneRuntime } from './SceneRuntimeContext'
 import useSkyClock from './useSkyClock'
@@ -29,7 +29,15 @@ function FestivalOverlay({ md }) {
   return null
 }
 
-export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes = null, frost = true, effectsMode = 'auto' }) {
+export default function Season({
+  name,
+  tod = 'day',
+  todayMd = '',
+  fixedMinutes = null,
+  frost = true,
+  effectsMode = 'auto',
+  isLogin = false,
+}) {
   const skyRef = useRef(null)
   const runtime = useSceneRuntime()
   const skyClock = useSkyClock(fixedMinutes, runtime.subscribeResume)
@@ -56,29 +64,41 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
   const frostParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('frost') : null
   const effectiveFrost = frostParam === '0' ? false : appFrost !== null ? appFrost : Boolean(frost)
 
-  const targetPalette = useMemo(() => computePalette(name, skyClock.minutes, tone), [name, skyClock.minutes, tone])
+  const activeMood = runtime.moodEnabled ? runtime.mood : 'neutral'
+  const targetPalette = useMemo(
+    () => applyMoodToPalette(computePalette(name, skyClock.minutes, tone), activeMood, tone),
+    [name, skyClock.minutes, tone, activeMood]
+  )
 
-  // Low-frequency JS palette interpolation between 20s clock ticks so card tint & --scene-lum never visibly step
+  // Low-frequency JS palette interpolation between 20s clock ticks & mood weather shifts (smooth 2.2s transition)
   const [displayPalette, setDisplayPalette] = useState(targetPalette)
   const lastPaletteRef = useRef(targetPalette)
   const lastSeasonForPalRef = useRef(name)
   const lastToneForPalRef = useRef(tone)
+  const lastMoodForPalRef = useRef(activeMood)
 
   useEffect(() => {
     // Season/tone switches snap displayPalette immediately and let the stacked layer crossfade handle the transition
     if (lastSeasonForPalRef.current !== name || lastToneForPalRef.current !== tone || runtime.reducedMotion) {
       lastSeasonForPalRef.current = name
       lastToneForPalRef.current = tone
+      lastMoodForPalRef.current = activeMood
       lastPaletteRef.current = targetPalette
       setDisplayPalette(targetPalette)
       return undefined
     }
+    const isMoodTransition = lastMoodForPalRef.current !== activeMood
+    lastMoodForPalRef.current = activeMood
     const startPal = lastPaletteRef.current
-    if (startPal.skyMid === targetPalette.skyMid && startPal.ui.card === targetPalette.ui.card && startPal.sceneLum === targetPalette.sceneLum) {
+    if (
+      startPal.skyMid === targetPalette.skyMid &&
+      startPal.ui.card === targetPalette.ui.card &&
+      startPal.sceneLum === targetPalette.sceneLum
+    ) {
       setDisplayPalette(targetPalette)
       return undefined
     }
-    const STEPS = 10
+    const STEPS = isMoodTransition ? 18 : 10
     const INTERVAL_MS = 120
     let step = 0
     const timer = window.setInterval(() => {
@@ -90,7 +110,7 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
       if (t >= 1) window.clearInterval(timer)
     }, INTERVAL_MS)
     return () => window.clearInterval(timer)
-  }, [name, tone, targetPalette, runtime.reducedMotion])
+  }, [name, tone, activeMood, targetPalette, runtime.reducedMotion])
 
   // Synchronous crossfade via React's derived state pattern so the incoming season layer
   // paints at opacity 0 on its VERY FIRST paint (zero flash, zero ref reads during render).
@@ -149,7 +169,13 @@ export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes =
   const outgoingOpacity = crossfade ? (crossfade.entering ? 0 : 1) : 0
 
   return (
-    <div ref={skyRef} className="sky" data-season-scene={name} data-tod-scene={tod} aria-hidden="true">
+    <div
+      ref={skyRef}
+      className={`sky ${isLogin && runtime.fxTier !== 'low' ? 'login-drift fx-loop' : ''}`.trim()}
+      data-season-scene={name}
+      data-tod-scene={tod}
+      aria-hidden="true"
+    >
       <SkyGradient
         season={name}
         skyClock={skyClock}

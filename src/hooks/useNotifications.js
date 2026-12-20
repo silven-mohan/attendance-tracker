@@ -106,6 +106,9 @@ export function useNotifications({ user, loadState, dataRef, patch, setDate, set
       if (severity === 'warn' || severity === 'bad') {
         setSrAlert(`${title}. ${body}`)
       }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('att:scene-pulse', { detail: { kind: 'toast', severity } }))
+      }
       if (!opts.skipSystem) void showSystemNotification(title, body)
     },
     [dismissToast]

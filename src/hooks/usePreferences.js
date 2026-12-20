@@ -18,6 +18,7 @@ export function useCardSpotlight(enabled) {
 
     const rectCache = new WeakMap()
     let activeCard = null
+    let activeMagnet = null
     let targetX = 0
     let targetY = 0
     let targetNx = 0
@@ -29,16 +30,15 @@ export function useCardSpotlight(enabled) {
     let rafId = 0
 
     const invalidateAll = () => {
-      // WeakMap cannot be cleared explicitly; drop active cache ref via generation stamp
       cacheGen++
     }
     let cacheGen = 0
 
-    const getCardRect = (card) => {
-      const cached = rectCache.get(card)
+    const getCachedRect = (el) => {
+      const cached = rectCache.get(el)
       if (cached && cached.gen === cacheGen) return cached.rect
-      const rect = card.getBoundingClientRect()
-      rectCache.set(card, { rect, gen: cacheGen })
+      const rect = el.getBoundingClientRect()
+      rectCache.set(el, { rect, gen: cacheGen })
       return rect
     }
 
@@ -79,8 +79,30 @@ export function useCardSpotlight(enabled) {
       card.style.setProperty('--my-n', '0')
     }
 
+    const resetMagnet = (btn) => {
+      if (!btn) return
+      btn.style.setProperty('--mag-x', '0px')
+      btn.style.setProperty('--mag-y', '0px')
+    }
+
     const onMove = (e) => {
       if (e.pointerType === 'touch') return
+
+      // Subtle magnetic pull on primary CTA buttons (fine-pointer desktops only)
+      const magBtn = e.target?.closest?.('button.big, button.demo-launch-btn')
+      if (magBtn && !magBtn.disabled) {
+        const br = getCachedRect(magBtn)
+        const mx = Math.max(-5, Math.min(5, ((e.clientX - (br.left + br.width / 2)) / Math.max(1, br.width)) * 10))
+        const my = Math.max(-4, Math.min(4, ((e.clientY - (br.top + br.height / 2)) / Math.max(1, br.height)) * 8))
+        magBtn.style.setProperty('--mag-x', `${mx.toFixed(1)}px`)
+        magBtn.style.setProperty('--mag-y', `${my.toFixed(1)}px`)
+        if (activeMagnet && activeMagnet !== magBtn) resetMagnet(activeMagnet)
+        activeMagnet = magBtn
+      } else if (activeMagnet) {
+        resetMagnet(activeMagnet)
+        activeMagnet = null
+      }
+
       const card = e.target?.closest?.('.card')
       if (!card) {
         if (activeCard) {
@@ -89,7 +111,7 @@ export function useCardSpotlight(enabled) {
         }
         return
       }
-      const rect = getCardRect(card)
+      const rect = getCachedRect(card)
       const lx = e.clientX - rect.left
       const ly = e.clientY - rect.top
       targetX = lx
@@ -112,6 +134,10 @@ export function useCardSpotlight(enabled) {
       if (activeCard) {
         resetCard(activeCard)
         activeCard = null
+      }
+      if (activeMagnet) {
+        resetMagnet(activeMagnet)
+        activeMagnet = null
       }
     }
 

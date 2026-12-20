@@ -51,6 +51,39 @@
   background: color-mix(in srgb, var(--acc) 12%, transparent);
 }
 
+.streak-flame {
+  display: inline-block;
+  transform-origin: bottom center;
+  animation: flameFlicker 1.6s ease-in-out infinite;
+}
+.streak-flame[data-tier='2'] {
+  font-size: 1.15em;
+  animation-duration: 1.25s;
+}
+.streak-flame[data-tier='3'] {
+  font-size: 1.3em;
+  animation-duration: 0.95s;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warn) 65%, transparent));
+}
+
+.hero {
+  animation: uiFadeSlideUp var(--dur-slow) var(--ease-out) both;
+}
+
+.today-card {
+  animation: uiFadeSlideUp var(--dur-med) var(--ease-out) 60ms both;
+}
+
+.subjects-header {
+  animation: uiFadeSlideUp var(--dur-med) var(--ease-out) 100ms both;
+}
+
+/* View transition names for shared Login -> Overview & tab transitions */
+.login-preview-ring,
+.hero .ring-wrap {
+  view-transition-name: att-dial;
+}
+
 .status-pill.info {
   color: var(--acc);
   border-color: var(--acc-border);

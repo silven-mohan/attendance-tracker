@@ -21,6 +21,9 @@ export default function SettingsModal({
   effectiveTone,
   prefTone,
   cycleTone,
+  moodWeatherEnabled = true,
+  onToggleMoodWeather,
+  fxTier = 'high',
   muteCelebrations,
   onToggleMute,
   askPerm,
@@ -195,9 +198,21 @@ export default function SettingsModal({
           {seasonControls}
         </div>
         <div className="settings-row">
-          <span>Visual effects</span>
+          <span>Visual effects (active tier: {fxTier})</span>
           {effectsControls}
         </div>
+        {onToggleMoodWeather && (
+          <label className="settings-check" htmlFor="settings-mood-weather" style={{ marginTop: 10 }}>
+            <input
+              id="settings-mood-weather"
+              name="settingsMoodWeather"
+              type="checkbox"
+              checked={moodWeatherEnabled}
+              onChange={onToggleMoodWeather}
+            />
+            <span>Mood-reactive weather (shapes sky from attendance health)</span>
+          </label>
+        )}
       </div>
 
       <div className="settings-section">

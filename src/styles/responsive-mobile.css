@@ -119,6 +119,11 @@
     font-size: 11px;
   }
 
+  /* Avoid truncating the "Attendance" brand wordmark at 360px when the full Demo banner is directly below */
+  .top .sync-pill.sync-demo {
+    display: none;
+  }
+
   .top-controls {
     width: 100%;
   }
@@ -227,7 +232,7 @@
     justify-content: flex-end;
   }
 
-  /* Bottom tab bar for mobile thumb reach */
+  /* Bottom tab bar for mobile thumb reach with animated sliding pill */
   .tab-pills,
   .tab-pills-mobile {
     position: fixed;
@@ -240,8 +245,6 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     background: var(--surface-modal);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--line-strong);
     box-shadow: var(--shadow-lg);
   }

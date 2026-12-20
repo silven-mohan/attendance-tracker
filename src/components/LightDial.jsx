@@ -38,6 +38,7 @@ export default function LightDial({ p, t, R, C, isSim, realP, displayPct, status
   const angleDeg = phase === 'init' ? 0 : clampedP * 3.6
   const targetDeg = clampedT * 3.6
   const dialState = statusTone === 'bad' ? 'unreachable' : statusTone === 'warn' || clampedP < clampedT ? 'low' : 'safe'
+  const dialVars = { '--p': `${angleDeg.toFixed(2)}deg`, '--t-deg': `${targetDeg.toFixed(2)}deg` }
 
   const safeStartLen = (C * (100 - clampedT)) / 100
   const simMin = Math.min(clampedReal, clampedP)
@@ -63,20 +64,20 @@ export default function LightDial({ p, t, R, C, isSim, realP, displayPct, status
       ref={dialRef}
       className={`ring-wrap dial-phase-${phase}`}
       data-state={dialState}
-      style={{ '--p': `${angleDeg.toFixed(2)}deg`, '--t-deg': `${targetDeg.toFixed(2)}deg` }}
+      style={dialVars}
       role="img"
       aria-label={`Overall attendance ${pct(displayPct)}, target ${clampedT}%`}
     >
       <div className="dial-stage">
         <div className="dial-bezel-ring" aria-hidden="true" />
-        <div className="dial-conic-arc" aria-hidden="true">
+        <div className="dial-conic-arc" style={dialVars} aria-hidden="true">
           <div className="dial-shimmer fx-loop" />
         </div>
-        <div className="dial-comet-arm" aria-hidden="true">
+        <div className="dial-comet-arm" style={dialVars} aria-hidden="true">
           <span className="dial-comet" />
         </div>
 
-        <div className="dial-target-marker" aria-hidden="true">
+        <div className="dial-target-marker" style={dialVars} aria-hidden="true">
           <span className="dial-target-flag mono">{Math.round(clampedT)}%</span>
           {rippleKey > 0 && <span key={rippleKey} className="dial-ripple" />}
         </div>

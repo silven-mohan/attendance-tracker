@@ -786,7 +786,8 @@ export default function WeatherFooter({ season, todayMd = '', effectsMode = 'aut
     }
     const mo = new MutationObserver(syncScene)
     if (skyEl) mo.observe(skyEl, { attributes: true, attributeFilter: ['style', 'data-season-scene'] })
-    if (appEl) mo.observe(appEl, { attributes: true, attributeFilter: ['data-tod', 'data-tone', 'data-frost', 'data-season'] })
+    if (appEl)
+      mo.observe(appEl, { attributes: true, attributeFilter: ['data-tod', 'data-tone', 'data-frost', 'data-season'] })
 
     const io = new IntersectionObserver(
       (entries) => {

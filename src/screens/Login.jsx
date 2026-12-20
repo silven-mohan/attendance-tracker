@@ -52,13 +52,14 @@ export default function Login({ season, tone, onStartDemo }) {
           </button>
 
           <aside ref={previewRef} className={`card login-preview ${previewOpen ? 'is-open' : ''}`} aria-hidden="true">
+            <div className="login-preview-gloss fx-loop" aria-hidden="true" />
             <div className="preview-top">
               <StatusBadge tone="good" icon="✓">
                 On Track
               </StatusBadge>
               <span className="mut mono-tag">B.Tech CSE · Sem 4</span>
             </div>
-            <div className="preview-ring">
+            <div className="preview-ring login-preview-ring">
               <svg viewBox="0 0 120 120" width="106" height="106">
                 <circle cx="60" cy="60" r="46" className="trk" />
                 <circle
@@ -66,7 +67,10 @@ export default function Login({ season, tone, onStartDemo }) {
                   cy="60"
                   r="46"
                   className="arc"
-                  style={{ strokeDasharray: '242 290', stroke: 'var(--light-color, var(--good))' }}
+                  style={{
+                    strokeDasharray: '242 290',
+                    stroke: tone === 'light' ? 'var(--good)' : 'var(--light-color, var(--good))',
+                  }}
                   transform="rotate(-90 60 60)"
                 />
                 <text x="60" y="64" textAnchor="middle" className="big-n" style={{ fontSize: '24px' }}>

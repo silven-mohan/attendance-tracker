@@ -219,12 +219,7 @@ function AppInner() {
   )
 
   return (
-    <SceneRuntimeProvider
-      appEl={appEl}
-      prefEffects={prefEffects}
-      mood={sceneMood}
-      moodEnabled={moodWeatherEnabled}
-    >
+    <SceneRuntimeProvider appEl={appEl} prefEffects={prefEffects} mood={sceneMood} moodEnabled={moodWeatherEnabled}>
       <AppShell
         user={user}
         emailVerified={emailVerified}
@@ -476,7 +471,7 @@ function AppShell({
         data-tod={tod}
         data-mood="neutral"
       >
-        {renderScene({ name: season, tod, todayMd, effectsMode })}
+        {renderScene({ name: season, tod, todayMd, effectsMode, isLogin: true })}
         <Login season={season} tone={effectiveTone} onStartDemo={() => runTransition(toggleDemoMode)} />
         {sceneReady && effectsMode !== 'off' && (
           <Suspense fallback={null}>
@@ -656,6 +651,7 @@ function AppShell({
     })
   }
 
+  const activeTabIdx = tab === 'log' ? 1 : tab === 'reports' ? 2 : 0
   const tabButtons = [
     ['overview', 'Overview', '◎'],
     ['log', 'Log', '◫'],
@@ -681,8 +677,12 @@ function AppShell({
       {renderScene({ name: season, tod, todayMd, effectsMode })}
       <div className="shell">
         <TopHeader
+          prefSeason={prefSeason}
           season={season}
+          setSeason={setSeason}
+          prefTone={prefTone}
           effectiveTone={effectiveTone}
+          cycleTone={cycleTone}
           isMobileNav={isMobileNav}
           year={year}
           years={activeData.years}
@@ -757,7 +757,12 @@ function AppShell({
           ) : (
             <>
               <nav className="tabs" aria-label="Workspace sections">
-                {!isMobileNav && <div className="tab-pills">{tabButtons}</div>}
+                {!isMobileNav && (
+                  <div className="tab-pills" style={{ '--active-tab-idx': activeTabIdx }}>
+                    <span className="tab-pills-indicator" aria-hidden="true" />
+                    {tabButtons}
+                  </div>
+                )}
                 <div className="tab-actions">
                   <button type="button" className="ghost" onClick={() => setShareModalOpen(true)}>
                     Share structure
@@ -809,7 +814,12 @@ function AppShell({
         isMobileNav &&
         appEl &&
         createPortal(
-          <nav className="tab-pills tab-pills-mobile" aria-label="Primary sections">
+          <nav
+            className="tab-pills tab-pills-mobile"
+            aria-label="Primary sections"
+            style={{ '--active-tab-idx': activeTabIdx }}
+          >
+            <span className="tab-pills-indicator" aria-hidden="true" />
             {tabButtons}
           </nav>,
           appEl
@@ -833,6 +843,7 @@ function AppShell({
               cycleTone={cycleTone}
               moodWeatherEnabled={moodWeatherEnabled}
               onToggleMoodWeather={() => setMoodWeather(!moodWeatherEnabled)}
+              fxTier={runtime.fxTier}
               muteCelebrations={muteCelebrations}
               onToggleMute={toggleMuteCelebrations}
               askPerm={askPerm}
@@ -923,7 +934,7 @@ function AppShell({
       <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
         {srAlert}
       </div>
-      {!muteCelebrations && <ConfettiBurst triggerKey={confettiKey} />}
+      {!muteCelebrations && <ConfettiBurst triggerKey={confettiKey} season={season} />}
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   )

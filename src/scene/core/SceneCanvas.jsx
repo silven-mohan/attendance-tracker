@@ -475,7 +475,15 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
     }
 
     const seedFn = (slot, targetSeason, fadeIn) => {
-      seedParticle(slot, targetSeason, width || window.innerWidth, height || window.innerHeight, true, fadeIn, stateRef.current.lightX)
+      seedParticle(
+        slot,
+        targetSeason,
+        width || window.innerWidth,
+        height || window.innerHeight,
+        true,
+        fadeIn,
+        stateRef.current.lightX
+      )
     }
 
     const seedInitial = (activeSeason) => {
@@ -566,7 +574,8 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
       const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       const nextW = Math.max(300, Math.round(rect.width || window.innerWidth))
       const rawH = Math.round(rect.height || window.innerHeight)
-      const stableH = stateRef.current.isMobile || stateRef.current.isTouch ? stateRef.current.getStableViewportHeight() : rawH
+      const stableH =
+        stateRef.current.isMobile || stateRef.current.isTouch ? stateRef.current.getStableViewportHeight() : rawH
       const nextH = Math.max(300, Math.max(rawH, stableH))
 
       const dw = Math.abs(nextW - width)
@@ -996,7 +1005,18 @@ export default function SceneCanvas({ skyRef, season, skyClock, palette, frost =
           winterLayerFade
         )
         if (st.frost && cfg.cardFrost && !st.isTouch) {
-          updateAndDrawCardFrost(ctx, cardFrost, pool, MAX_POOL, dt, elapsedTime, width, height, isStatic, winterLayerFade)
+          updateAndDrawCardFrost(
+            ctx,
+            cardFrost,
+            pool,
+            MAX_POOL,
+            dt,
+            elapsedTime,
+            width,
+            height,
+            isStatic,
+            winterLayerFade
+          )
         }
       }
 

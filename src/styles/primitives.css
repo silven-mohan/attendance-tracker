@@ -1,20 +1,85 @@
 /* SPDX-License-Identifier: MIT */
 
-/* ---------- Static Skeleton Loading (CLS-safe, zero paint churn) ---------- */
+/* ---------- Shape-Accurate Skeleton Loading (CLS-safe, shimmer gated by reduced-motion/tier) ---------- */
 .skel-bar,
 .skel-hero,
 .skel-card {
   background: var(--card);
+  position: relative;
+  overflow: hidden;
+}
+.skel-bar::before,
+.skel-hero::before,
+.skel-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 20%, rgba(255, 255, 255, 0.08) 50%, transparent 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+[data-fx-tier='low'] .skel-bar::before,
+[data-fx-tier='low'] .skel-hero::before,
+[data-fx-tier='low'] .skel-card::before {
+  display: none;
 }
 .skel-bar {
   height: 60px;
   margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  gap: 12px;
 }
 .skel-hero {
-  height: 240px;
+  min-height: 240px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.skel-ring {
+  width: clamp(160px, 22vw, 210px);
+  height: clamp(160px, 22vw, 210px);
+  border-radius: 50%;
+  border: 14px solid var(--input-bg);
+}
+.skel-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.skel-line {
+  height: 14px;
+  border-radius: 8px;
+  background: var(--input-bg);
+}
+.skel-line.is-title {
+  height: 26px;
+  width: 58%;
+}
+.skel-line.is-short {
+  width: 38%;
 }
 .skel-card {
-  height: 150px;
+  height: 158px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.skel-pill {
+  height: 24px;
+  width: 96px;
+  border-radius: 99px;
+  background: var(--input-bg);
+}
+@media (max-width: 767px) {
+  .skel-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
 }
 
 .shell {
@@ -27,18 +92,78 @@
   padding: 18px clamp(12px, 3vw, 24px) 56px;
 }
 
-/* ---------- Cards, Spotlight & Hairline Borders ---------- */
+/* ---------- Light-Aware Seasonal Glass Cards, Spotlight & Hairline Borders ---------- */
 .card,
 .card-bar {
   position: relative;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 22px;
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
   box-shadow:
     var(--shadow),
-    inset 0 1px 0 rgba(255, 255, 255, calc(0.08 + var(--scene-lum, 0.2) * 0.12));
+    calc((50% - var(--light-x, 50%)) * 0.08) 10px 28px color-mix(in srgb, var(--ground, #020617) 18%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.1 + var(--scene-lum, 0.2) * 0.14));
+  transition:
+    border-color var(--dur-med) var(--ease-out),
+    box-shadow var(--dur-slow) var(--ease-out),
+    background-color var(--dur-slow) var(--ease-out);
+}
+
+/* Season-specific tactile surface materials (gated to medium/high tiers) */
+[data-season='summer']:not([data-fx-tier='low']) .card,
+[data-season='summer']:not([data-fx-tier='low']) .card-bar {
+  background:
+    radial-gradient(
+      420px circle at var(--light-x, 50%) var(--light-y, 12%),
+      color-mix(in srgb, var(--light-color, #fef3c7) 10%, transparent),
+      transparent 65%
+    ),
+    var(--card);
+}
+
+[data-season='winter']:not([data-fx-tier='low']) .card {
+  box-shadow:
+    var(--shadow),
+    inset 0 1.5px 0 rgba(240, 249, 255, 0.34),
+    inset 0 8px 18px -12px rgba(224, 242, 254, 0.28);
+}
+
+[data-season='autumn']:not([data-fx-tier='low']) .card {
+  background:
+    linear-gradient(155deg, rgba(251, 191, 36, 0.06) 0%, transparent 42%, rgba(234, 88, 12, 0.04) 100%), var(--card);
+}
+
+/* Monsoon: subtle animated condensation beads gliding down the glass edges */
+[data-season='monsoon']:not([data-fx-tier='low']) .card::before {
+  background:
+    radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--acc) 18%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(circle 2.4px at 9px 18%, rgba(224, 244, 255, 0.42) 0 100%, transparent 100%),
+    radial-gradient(circle 1.8px at calc(100% - 10px) 44%, rgba(224, 244, 255, 0.36) 0 100%, transparent 100%);
+}
+
+[data-season='monsoon'][data-fx-tier='high'] .hero::after,
+[data-season='monsoon'][data-fx-tier='high'] .login::after {
+  box-shadow:
+    inset 1px 0 0 rgba(186, 230, 253, 0.2),
+    inset -1px 0 0 rgba(186, 230, 253, 0.14);
+}
+
+/* Winter subtle frost crest on hero & login cards */
+[data-season='winter']:not([data-fx-tier='low']) .hero .frost-edge-cap,
+[data-season='winter']:not([data-fx-tier='low']) .login .frost-edge-cap {
+  opacity: 1;
+}
+
+/* Mood-weather subtle atmospheric border tint */
+[data-mood='good']:not([data-fx-tier='low']) .hero {
+  border-color: color-mix(in srgb, var(--good) 28%, var(--line));
+}
+[data-mood='low']:not([data-fx-tier='low']) .hero {
+  border-color: color-mix(in srgb, var(--warn) 24%, var(--line));
 }
 
 .card::before {
@@ -53,7 +178,7 @@
     transparent 70%
   );
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity var(--dur-med) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -71,8 +196,8 @@
   pointer-events: none;
   background: radial-gradient(
     480px circle at var(--light-x, 50%) var(--light-y, 18%),
-    color-mix(in srgb, var(--light-color, var(--line-strong)) 48%, var(--line-strong)),
-    transparent 65%
+    color-mix(in srgb, var(--light-color, var(--line-strong)) 52%, var(--line-strong)),
+    transparent 68%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -106,19 +231,22 @@ button {
   border-radius: 12px;
   padding: 9px 14px;
   font-weight: 600;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
   transition:
-    transform var(--dur-feedback) var(--ease-out),
-    border-color var(--dur-feedback) var(--ease-out),
-    background-color var(--dur-feedback) var(--ease-out);
+    transform var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
 button:hover:not(:disabled) {
   border-color: var(--line-strong);
-  transform: translateY(-1px);
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 1px), 0);
 }
 
 button:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.97);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent);
 }
 
 button:disabled {
@@ -138,12 +266,18 @@ button.big,
 button.big {
   padding: 12px 22px;
   border-radius: 14px;
+  box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--acc) 55%, transparent);
+}
+
+button.big:hover:not(:disabled) {
+  box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--acc) 68%, transparent);
 }
 
 button.big.alt {
   background: var(--input-bg);
   color: var(--ink);
   border: 1px solid var(--line-strong);
+  box-shadow: none;
 }
 
 button.ghost {
@@ -155,8 +289,12 @@ button.ghost:hover:not(:disabled) {
 }
 
 :focus-visible {
-  outline: 2px solid var(--acc);
+  outline: 2.5px solid var(--acc);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 24%, transparent);
+  transition:
+    outline-offset var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
 input,

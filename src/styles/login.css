@@ -148,13 +148,50 @@
 }
 
 .login-preview {
+  position: relative;
+  overflow: hidden;
   margin: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transform: perspective(920px) rotateY(-3.5deg) rotateX(1.8deg)
-    translate3d(calc(var(--px, 0px) * 0.35), calc(var(--py, 0px) * 0.35), 0);
-  transition: transform 0.25s ease-out;
+  animation: loginCardIn var(--dur-slow) var(--ease-out) 120ms both;
+  transform: perspective(920px) rotateY(calc(-3.5deg + var(--mx-n, 0) * 5deg))
+    rotateX(calc(1.8deg + var(--my-n, 0) * -4.5deg))
+    translate3d(calc(var(--px, 0px) * 0.28), calc(var(--py, 0px) * 0.28), 0);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* Subtle sheen gloss sweep across the login preview card on desktop */
+.login-preview-gloss {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(255, 255, 255, 0.04) 52%,
+    transparent 64%
+  );
+  transform: translate3d(-120%, 0, 0);
+  animation: glossSweep 6.5s ease-in-out 1s infinite;
+}
+
+.login {
+  animation: loginCardIn var(--dur-slow) var(--ease-out) both;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .login-preview {
+    transform: none;
+  }
+  .login-preview-gloss {
+    display: none;
+  }
+}
+
+[data-fx-tier='low'] .login-preview-gloss {
+  display: none;
 }
 
 .preview-top {

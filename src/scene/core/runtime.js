@@ -55,7 +55,8 @@ export function detectInitialCapabilityTier(env) {
   if (fxOverride && fxOverride in TIER_INDEX) return fxOverride
 
   const reducedMotion = env && 'reducedMotion' in env ? Boolean(env.reducedMotion) : isBrowser && detectReducedMotion()
-  const saveData = env && 'saveData' in env ? Boolean(env.saveData) : isBrowser && navigator.connection?.saveData === true
+  const saveData =
+    env && 'saveData' in env ? Boolean(env.saveData) : isBrowser && navigator.connection?.saveData === true
   const reducedData =
     env && 'reducedData' in env
       ? Boolean(env.reducedData)

@@ -596,7 +596,16 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
   const [calDir, setCalDir] = useState(1)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [classBulkExpanded, setClassBulkExpanded] = useState(false)
+  const [justLoggedDate, setJustLoggedDate] = useState(null)
   const isSheetMode = useMediaQuery('(max-width: 820px)')
+
+  const handleDaySave = (d, rec, btnEl) => {
+    onSave(d, rec, btnEl)
+    if (rec) {
+      setJustLoggedDate(d)
+      setTimeout(() => setJustLoggedDate((cur) => (cur === d ? null : cur)), 650)
+    }
+  }
 
   useEffect(() => {
     const nextYm = date.slice(0, 7)
@@ -692,7 +701,7 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
         season={season}
         tone={tone}
         date={date}
-        onSave={onSave}
+        onSave={handleDaySave}
         sheetOpen={sheetOpen}
         onCloseSheet={() => setSheetOpen(false)}
       />
@@ -737,7 +746,7 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
                     type="button"
                     disabled={st === 'out'}
                     style={style}
-                    className={`${st} ${d === date ? 'sel' : ''} ${d === today ? 'is-today' : ''}`}
+                    className={`${st} ${d === date ? 'sel' : ''} ${d === today ? 'is-today' : ''} ${d === justLoggedDate ? 'is-just-logged' : ''}`}
                     onClick={() => {
                       setDate(d)
                       setSheetOpen(true)

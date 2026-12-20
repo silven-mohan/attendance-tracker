@@ -12,6 +12,79 @@ export function StatusBadge({ tone = 'neutral', icon = null, children, className
   )
 }
 
+function SeasonEmptyEmblem({ season = 'winter' }) {
+  if (season === 'summer') {
+    return (
+      <svg className="empty-season-art fx-loop" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+        <circle cx="26" cy="26" r="10" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="2" />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+          <line
+            key={deg}
+            x1="26"
+            y1="6"
+            x2="26"
+            y2="12"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            transform={`rotate(${deg} 26 26)`}
+          />
+        ))}
+      </svg>
+    )
+  }
+  if (season === 'monsoon') {
+    return (
+      <svg className="empty-season-art fx-loop" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+        <path
+          d="M15 29h22a7 7 0 0 0 1-14 10 10 0 0 0-19-2 6.5 6.5 0 0 0-4 16z"
+          fill="currentColor"
+          fillOpacity="0.18"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <line x1="19" y1="35" x2="17" y2="42" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <line x1="27" y1="35" x2="25" y2="44" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <line x1="35" y1="35" x2="33" y2="41" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    )
+  }
+  if (season === 'autumn') {
+    return (
+      <svg className="empty-season-art fx-loop" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+        <path
+          d="M26 8C16 14 12 24 16 34c4 6 10 8 10 11 0-3 6-5 10-11 4-10 0-20-10-26z"
+          fill="currentColor"
+          fillOpacity="0.2"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path d="M26 15v26M26 26l-6-4M26 30l6-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    )
+  }
+  return (
+    <svg className="empty-season-art fx-loop" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+      {[0, 60, 120].map((deg) => (
+        <line
+          key={deg}
+          x1="26"
+          y1="10"
+          x2="26"
+          y2="42"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          transform={`rotate(${deg} 26 26)`}
+        />
+      ))}
+      <circle cx="26" cy="26" r="5" fill="currentColor" fillOpacity="0.28" />
+    </svg>
+  )
+}
+
 export function Dialog({ label, title, onClose, children, className = '' }) {
   const dialogRef = useRef(null)
   const titleId = useId()
@@ -57,9 +130,14 @@ export function Dialog({ label, title, onClose, children, className = '' }) {
   )
 }
 
-export function EmptyState({ title, description, actionLabel, onAction }) {
+export function EmptyState({ title, description, actionLabel, onAction, season = '' }) {
+  const resolvedSeason =
+    season ||
+    (typeof document !== 'undefined' ? document.querySelector('.app')?.getAttribute('data-season') : '') ||
+    'winter'
   return (
     <div className="rep-empty">
+      <SeasonEmptyEmblem season={resolvedSeason} />
       <strong>{title}</strong>
       {description && <p className="mut small-note">{description}</p>}
       {actionLabel && onAction && (

@@ -30,6 +30,7 @@ export default [
         IntersectionObserver: 'readonly',
         ResizeObserver: 'readonly',
         MutationObserver: 'readonly',
+        CustomEvent: 'readonly',
         Notification: 'readonly',
         Blob: 'readonly',
         URL: 'readonly',

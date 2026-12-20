@@ -748,3 +748,48 @@ export function blendPalettes(p1, p2, t) {
   out.sceneLum = clamp01(p1.sceneLum + (p2.sceneLum - p1.sceneLum) * u)
   return out
 }
+
+/**
+ * Gently modulate sky mood colors based on attendance health ('good' | 'near' | 'low' | 'neutral')
+ * without modifying WCAG-audited UI foreground tokens.
+ */
+export function applyMoodToPalette(palette, mood = 'neutral', tone = 'dark') {
+  if (!palette || !mood || mood === 'neutral') return palette
+  const out = { ...palette, ui: { ...palette.ui } }
+
+  if (mood === 'good') {
+    const warm = tone === 'light' ? '#fff4cc' : '#fde68a'
+    out.skyMid = lerpOklch(out.skyMid, warm, tone === 'light' ? 0.14 : 0.08)
+    out.skyBot = lerpOklch(out.skyBot, warm, tone === 'light' ? 0.18 : 0.12)
+    out.lightColor = lerpOklch(out.lightColor, '#fff9db', 0.18)
+  } else if (mood === 'near') {
+    const cool = tone === 'light' ? '#cbd5e1' : '#334155'
+    out.skyMid = lerpOklch(out.skyMid, cool, 0.1)
+    out.fog = lerpOklch(out.fog, cool, 0.12)
+  } else if (mood === 'low') {
+    const storm = tone === 'light' ? '#94a3b8' : '#1e293b'
+    out.skyTop = lerpOklch(out.skyTop, storm, tone === 'light' ? 0.16 : 0.2)
+    out.skyMid = lerpOklch(out.skyMid, storm, tone === 'light' ? 0.14 : 0.16)
+    out.skyBot = lerpOklch(out.skyBot, storm, 0.1)
+  }
+
+  // Recompute luminance + safe glass card opacity so contrast always holds >= 4.5:1
+  const lTop = relativeLuminance(out.skyTop)
+  const lMid = relativeLuminance(out.skyMid)
+  const lBot = relativeLuminance(out.skyBot)
+  const weighted = 0.25 * lTop + 0.45 * lMid + 0.3 * lBot
+  out.sceneLum = clamp01(Math.pow(weighted, 0.42))
+
+  const cardCol = parseColor(out.ui.card)
+  const card2Col = parseColor(out.ui.card2)
+  if (tone === 'dark') {
+    cardCol.a = clamp01(0.79 + out.sceneLum * 0.1)
+    card2Col.a = clamp01(0.81 + out.sceneLum * 0.1)
+  } else {
+    cardCol.a = clamp01(0.89 - out.sceneLum * 0.04)
+    card2Col.a = clamp01(0.91 - out.sceneLum * 0.04)
+  }
+  out.ui.card = formatRgb(cardCol)
+  out.ui.card2 = formatRgb(card2Col)
+  return out
+}

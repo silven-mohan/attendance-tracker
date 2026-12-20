@@ -1,5 +1,33 @@
 /* SPDX-License-Identifier: MIT */
 
+/* Metric-matched fallback font faces to keep font-swap CLS near 0 */
+@font-face {
+  font-family: 'Sora Fallback';
+  src: local('DejaVu Sans'), local('Arial'), local('Helvetica Neue');
+  size-adjust: 103%;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('DejaVu Sans'), local('Arial'), local('Helvetica Neue');
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Mono Fallback';
+  src: local('DejaVu Sans Mono'), local('Courier New'), local('Menlo');
+  size-adjust: 97%;
+  ascent-override: 96%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 *,
 *::before,
 *::after {

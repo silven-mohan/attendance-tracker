@@ -100,8 +100,36 @@
 }
 
 .cal button.done {
-  background: color-mix(in srgb, var(--acc) var(--heat, 26%), transparent);
-  border-color: color-mix(in srgb, var(--acc) 46%, transparent);
+  background: color-mix(in srgb, var(--heat-color, var(--acc)) var(--heat, 26%), transparent);
+  border-color: color-mix(in srgb, var(--heat-color, var(--acc)) 52%, transparent);
+}
+
+[data-season='summer'] .cal {
+  --heat-color: #f59e0b;
+}
+[data-season='monsoon'] .cal {
+  --heat-color: #06b6d4;
+}
+[data-season='autumn'] .cal {
+  --heat-color: #ea580c;
+}
+[data-season='winter'] .cal {
+  --heat-color: #38bdf8;
+}
+
+.cal button.is-just-logged {
+  position: relative;
+  animation: cellPop var(--dur-med) var(--ease-spring) both;
+}
+
+.cal button.is-just-logged::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--good);
+  pointer-events: none;
+  animation: cellRipple 520ms var(--ease-out) forwards;
 }
 
 .cal button.due {
@@ -145,10 +173,15 @@
 
 .cal-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-top: 14px;
+}
+
+.cal-foot-actions button {
+  white-space: nowrap;
 }
 
 .legend {

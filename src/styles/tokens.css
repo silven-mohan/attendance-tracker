@@ -9,9 +9,9 @@
 
 :root {
   /* Typography */
-  --font-display: 'Sora', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Sora', 'Sora Fallback', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Space Grotesk', 'Space Grotesk Fallback', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Space Mono', 'Space Mono Fallback', ui-monospace, SFMono-Regular, monospace;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -39,14 +39,17 @@
   --touch-wcag-min: 24px;
   --bottom-nav-clearance: calc(88px + env(safe-area-inset-bottom, 0px));
 
-  /* Motion */
+  /* Motion (unified 120 / 240 / 480ms token system) */
   --ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
-  --dur-feedback: 120ms;
-  --dur-menu: 180ms;
-  --dur-modal: 240ms;
-  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-med: 240ms;
+  --dur-slow: 480ms;
+  --dur-feedback: var(--dur-fast);
+  --dur-menu: var(--dur-med);
+  --dur-modal: var(--dur-med);
+  --transition-fast: var(--dur-fast) var(--ease-out);
 
   --radius-sm: 8px;
   --radius-md: 10px;

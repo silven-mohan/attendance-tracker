@@ -14,6 +14,7 @@ import {
 } from '../domain/calc'
 import { computeRecoveryPlan } from '../domain/events'
 import { pct } from '../constants'
+import { CountUp } from '../components/CountUp'
 import LightDial from '../components/LightDial'
 import SubjectCard from '../components/SubjectCard'
 import { Step } from '../components/Step'
@@ -129,7 +130,18 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
             <StatusBadge tone={statusTone} icon={statusIcon}>
               {statusText}
             </StatusBadge>
-            {streak > 0 && <StatusBadge tone="streak">🔥 {streak}-day streak</StatusBadge>}
+            {streak > 0 && (
+              <StatusBadge tone="streak">
+                <span
+                  className="streak-flame fx-loop"
+                  data-tier={streak >= 7 ? '3' : streak >= 3 ? '2' : '1'}
+                  aria-hidden="true"
+                >
+                  🔥
+                </span>{' '}
+                {streak}-day streak
+              </StatusBadge>
+            )}
             {y.archived && <StatusBadge tone="neutral">Archived</StatusBadge>}
             <span className="mut mono-tag">
               {greet} · {todayClasses > 0 ? `${todayClasses} classes today` : 'Off day today'}
@@ -142,19 +154,27 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
           <dl className="facts">
             <div>
               <dt>Attended</dt>
-              <dd className="mono">{all.att}</dd>
+              <dd className="mono">
+                <CountUp value={all.att + simAtt} />
+              </dd>
             </div>
             <div>
               <dt>Held so far</dt>
-              <dd className="mono">{all.cond}</dd>
+              <dd className="mono">
+                <CountUp value={all.cond + simAtt + simMiss} />
+              </dd>
             </div>
             <div>
               <dt>Left in term</dt>
-              <dd className="mono">{all.remaining}</dd>
+              <dd className="mono">
+                <CountUp value={Math.max(0, all.remaining - simAtt - simMiss)} />
+              </dd>
             </div>
             <div>
               <dt>Term total</dt>
-              <dd className="mono">{all.total}</dd>
+              <dd className="mono">
+                <CountUp value={all.total} />
+              </dd>
             </div>
           </dl>
 
@@ -383,6 +403,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
       <div className="grid">
         {filteredRows.length === 0 ? (
           <EmptyState
+            season={season}
             title={subFilter === 'low' ? 'All subjects are on target' : 'No matching subjects'}
             description={
               subFilter === 'low'

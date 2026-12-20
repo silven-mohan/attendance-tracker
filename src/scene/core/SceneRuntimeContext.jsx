@@ -36,13 +36,7 @@ const defaultEnv = {
 
 const SceneRuntimeContext = createContext(defaultEnv)
 
-export function SceneRuntimeProvider({
-  appEl,
-  prefEffects = 'auto',
-  mood = 'neutral',
-  moodEnabled = true,
-  children,
-}) {
+export function SceneRuntimeProvider({ appEl, prefEffects = 'auto', mood = 'neutral', moodEnabled = true, children }) {
   const [fxOverride] = useState(() => parseFxOverride())
   const [reducedMotion, setReducedMotion] = useState(() => detectReducedMotion())
   const [reducedData, setReducedData] = useState(() => detectReducedData())
@@ -78,16 +72,16 @@ export function SceneRuntimeProvider({
   )
 
   const tierRef = useRef(effective.tier)
-  tierRef.current = effective.tier
   const lockedRef = useRef(effective.locked)
-  lockedRef.current = effective.locked
   const maxTierRef = useRef(initialTier)
-  maxTierRef.current = initialTier
 
-  const monitorRef = useRef(null)
-  if (!monitorRef.current) {
-    monitorRef.current = createFrameTimeMonitor()
-  }
+  useEffect(() => {
+    tierRef.current = effective.tier
+    lockedRef.current = effective.locked
+    maxTierRef.current = initialTier
+  }, [effective.tier, effective.locked, initialTier])
+
+  const [monitor] = useState(() => createFrameTimeMonitor())
 
   const resumeListenersRef = useRef(new Set())
   const stableHeightRef = useRef({ width: 0, maxHeight: 0 })
@@ -109,13 +103,13 @@ export function SceneRuntimeProvider({
   }, [isTouch])
 
   const notifyResume = useCallback(() => {
-    monitorRef.current?.markResumed()
+    monitor.markResumed()
     for (const cb of resumeListenersRef.current) {
       try {
         cb()
       } catch {}
     }
-  }, [])
+  }, [monitor])
 
   const subscribeResume = useCallback((cb) => {
     if (typeof cb !== 'function') return () => {}
@@ -125,17 +119,23 @@ export function SceneRuntimeProvider({
     }
   }, [])
 
-  const markBuffersReady = useCallback((nowMs = null) => {
-    monitorRef.current?.markBuffersReady(nowMs ?? (typeof performance !== 'undefined' ? performance.now() : 0))
-  }, [])
+  const markBuffersReady = useCallback(
+    (nowMs = null) => {
+      monitor.markBuffersReady(nowMs ?? (typeof performance !== 'undefined' ? performance.now() : 0))
+    },
+    [monitor]
+  )
 
-  const reportFrameSample = useCallback((deltaMs, nowMs) => {
-    if (lockedRef.current) return
-    const next = monitorRef.current?.recordFrame(deltaMs, nowMs, tierRef.current, maxTierRef.current)
-    if (next && next !== tierRef.current) {
-      setMeasuredTier(next)
-    }
-  }, [])
+  const reportFrameSample = useCallback(
+    (deltaMs, nowMs) => {
+      if (lockedRef.current) return
+      const next = monitor.recordFrame(deltaMs, nowMs, tierRef.current, maxTierRef.current)
+      if (next && next !== tierRef.current) {
+        setMeasuredTier(next)
+      }
+    },
+    [monitor]
+  )
 
   // Single lifecycle controller: visibilitychange, pageshow (bfcache), pagehide, orientationchange, media queries
   useEffect(() => {
@@ -197,7 +197,10 @@ export function SceneRuntimeProvider({
     })
   }, [appEl, effective.tier, paused])
 
-  const tierConfig = useMemo(() => getTierEffectsConfig(effective.tier, { mobile: isMobile }), [effective.tier, isMobile])
+  const tierConfig = useMemo(
+    () => getTierEffectsConfig(effective.tier, { mobile: isMobile }),
+    [effective.tier, isMobile]
+  )
 
   const value = useMemo(
     () => ({
