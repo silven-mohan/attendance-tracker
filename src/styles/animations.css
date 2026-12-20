@@ -232,33 +232,71 @@
   }
 }
 
-[data-paused='true'] *,
-[data-offscreen='true'],
-[data-offscreen='true'] * {
+/* Scoped pause rule: only infinite ambient loops pause when hidden/offscreen;
+   never freeze one-shot entrances, toasts, modals, ripples, or sparkles. */
+[data-paused='true'] .fx-loop,
+[data-offscreen='true'] .fx-loop {
   animation-play-state: paused !important;
 }
 
-[data-low-power='true'] .dial-shimmer,
-[data-low-power='true'] .att-shimmer {
+/* Tiered graceful degradation (high / medium / low) instead of all-or-nothing Lite */
+[data-fx-tier='low'] .dial-shimmer,
+[data-fx-tier='low'] .att-shimmer,
+[data-fx-tier='low'] .horizon-shimmer {
   display: none !important;
 }
 
-[data-low-power='true'] .dial-stage {
+[data-fx-tier='low'] .dial-stage {
   transform: none !important;
 }
 
-[data-low-power='true'] .card,
-[data-low-power='true'] .card-bar,
-[data-low-power='true'] .sticky,
-[data-low-power='true'] .toast,
-[data-low-power='true'] .tab-pills,
-[data-low-power='true'] .subjects-header {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  background: color-mix(in srgb, var(--card) 92%, var(--sky-mid, #0c1636));
+/* High tier: lush frosted glass */
+[data-fx-tier='high'] .card,
+[data-fx-tier='high'] .card-bar,
+[data-fx-tier='high'] .subjects-header,
+[data-fx-tier='high'] .tab-pills {
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
 }
 
-[data-low-power='true'] .sheet-backdrop {
+/* Medium tier (including capable phones): light 8px blur on key top-level surfaces only */
+[data-fx-tier='medium'] .card,
+[data-fx-tier='medium'] .card-bar,
+[data-fx-tier='medium'] .subjects-header,
+[data-fx-tier='medium'] .tab-pills {
+  backdrop-filter: blur(8px) saturate(1.15);
+  -webkit-backdrop-filter: blur(8px) saturate(1.15);
+}
+
+/* Avoid nested backdrop-filter stacks on medium/high tiers (major mobile GPU win & zero Safari flicker) */
+[data-fx-tier='medium'] .card .card,
+[data-fx-tier='high'] .card .card,
+.card .subjects-header,
+.card .tab-pills {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Low tier: crisp pre-tinted layered gradient glass (no blur, still dimensional) */
+[data-fx-tier='low'] .card,
+[data-fx-tier='low'] .card-bar,
+[data-fx-tier='low'] .sticky,
+[data-fx-tier='low'] .toast,
+[data-fx-tier='low'] .tab-pills,
+[data-fx-tier='low'] .subjects-header {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, calc(0.05 + var(--scene-lum, 0.2) * 0.08)) 0%,
+      transparent 48%,
+      rgba(0, 0, 0, 0.06) 100%
+    ),
+    color-mix(in srgb, var(--card) 93%, var(--sky-mid, #0c1636));
+}
+
+[data-fx-tier='low'] .sheet-backdrop {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background: rgba(2, 6, 18, 0.62);

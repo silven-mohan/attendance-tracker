@@ -6,14 +6,13 @@
     padding-bottom: var(--bottom-nav-clearance);
   }
 
+  /* Tiered glass handled by [data-fx-tier] in animations.css; keep light blur on capable phones,
+     and ensure low tier uses rich layered gradient glass instead of stripping blur unconditionally. */
   .card,
   .card-bar,
-  .sticky,
-  .toast,
-  .tab-pills {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: color-mix(in srgb, var(--card) 92%, var(--sky-mid, #0c1636));
+  .tab-pills,
+  .subjects-header {
+    transform: translateZ(0);
   }
 
   .sheet-backdrop {

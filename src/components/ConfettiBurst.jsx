@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from 'react'
 
-export default function ConfettiBurst({ burstKey, muted }) {
+export default function ConfettiBurst({ burstKey, triggerKey, muted }) {
+  const activeKey = triggerKey ?? burstKey
   const canvasRef = useRef(null)
   useEffect(() => {
-    if (!burstKey || muted) return undefined
+    if (!activeKey || muted) return undefined
     if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
       return undefined
     const canvas = canvasRef.current
@@ -67,8 +68,8 @@ export default function ConfettiBurst({ burstKey, muted }) {
       cancelAnimationFrame(raf)
       ctx.clearRect(0, 0, w, h)
     }
-  }, [burstKey, muted])
+  }, [activeKey, muted])
 
-  if (!burstKey || muted) return null
+  if (!activeKey || muted) return null
   return <canvas ref={canvasRef} className="confetti-canvas" aria-hidden="true" />
 }

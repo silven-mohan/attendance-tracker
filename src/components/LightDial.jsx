@@ -70,7 +70,7 @@ export default function LightDial({ p, t, R, C, isSim, realP, displayPct, status
       <div className="dial-stage">
         <div className="dial-bezel-ring" aria-hidden="true" />
         <div className="dial-conic-arc" aria-hidden="true">
-          <div className="dial-shimmer" />
+          <div className="dial-shimmer fx-loop" />
         </div>
         <div className="dial-comet-arm" aria-hidden="true">
           <span className="dial-comet" />

@@ -37,7 +37,7 @@ export function AttBar({ pct = 0, target = 75, color = 'var(--acc)', size = 'md'
       <div className="att-vial">
         <div className="att-ticks" aria-hidden="true" />
         <div className="att-fill" style={{ transform: `scaleX(${scaleBase})` }}>
-          <span className="att-shimmer" aria-hidden="true" />
+          <span className="att-shimmer fx-loop" aria-hidden="true" />
         </div>
         {surplusPct > 0.2 && (
           <div

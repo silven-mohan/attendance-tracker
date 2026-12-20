@@ -1,49 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 
-/* ---------- Scene Engine Custom Properties (900ms crossfade interpolation) ---------- */
-@property --sky-top {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #061121;
-}
-@property --sky-mid {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #102642;
-}
-@property --sky-bot {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #23486e;
-}
-@property --glow {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: rgba(165, 224, 255, 0.24);
-}
-@property --ridge-1 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #38628a;
-}
-@property --ridge-2 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #1f3e5e;
-}
-@property --ridge-3 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #0e2238;
-}
-@property --ground {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #061322;
-}
+/* ---------- Scene Engine Registered Angle (scoped to dial sweep only; sky uses opacity crossfade) ---------- */
 @property --p {
   syntax: '<angle>';
-  inherits: true;
+  inherits: false;
   initial-value: 0deg;
 }
 

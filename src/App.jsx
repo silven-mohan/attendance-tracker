@@ -5,12 +5,13 @@ import { createPortal } from 'react-dom'
 import { signOut } from 'firebase/auth'
 import { auth } from './services/firebase'
 import { requiresEmailVerification } from './services/authHelpers'
-import { iso, migrateRecordsBeforeScheduleEdit, snapshotRecord } from './domain/calc'
+import { iso, migrateRecordsBeforeScheduleEdit, snapshotRecord, stats } from './domain/calc'
 import { buildSampleWorkspace } from './domain/sampleData'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useUserSync } from './hooks/useUserSync'
 import { usePreferences } from './hooks/usePreferences'
 import { useNotifications } from './hooks/useNotifications'
+import { SceneRuntimeProvider, useSceneRuntime } from './scene/core/SceneRuntimeContext'
 import { spawnSparkles } from './components/sparkles'
 import ErrorBoundary from './components/ErrorBoundary'
 import { SkeletonLoader } from './components/SkeletonLoader'
@@ -69,6 +70,13 @@ function AppInner() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [appEl, setAppEl] = useState(null)
   const [sceneReady, setSceneReady] = useState(false)
+  const [localEffects, setLocalEffects] = useState(() => {
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage.getItem('att-effects') || 'auto' : 'auto'
+    } catch {
+      return 'auto'
+    }
+  })
   const isMobileNav = useMediaQuery('(max-width: 767px)')
 
   useEffect(() => {
@@ -177,6 +185,137 @@ function AppInner() {
     activeData?.years.find((y) => !y.archived) ||
     activeData?.years[0]
   const showSetup = Boolean((user || demoMode) && activeData && (setup || !year))
+  const prefEffects = activeData?.prefs?.effects || localEffects || 'auto'
+  const moodWeatherEnabled = activeData?.prefs?.moodWeather !== false
+
+  const sceneMood = (() => {
+    if (!year || (!user && !demoMode)) return 'neutral'
+    try {
+      const todayStr = iso(new Date())
+      const st = stats(year, todayStr)
+      if (!st?.all || st.all.cond === 0) return 'neutral'
+      const pct = st.all.pct ?? 0
+      const target = st.all.target ?? 75
+      if (pct >= target + 3) return 'good'
+      if (pct >= target) return 'near'
+      return 'low'
+    } catch {
+      return 'neutral'
+    }
+  })()
+
+  const setEffects = useCallback(
+    (mode) => {
+      setLocalEffects(mode)
+      try {
+        localStorage.setItem('att-effects', mode)
+      } catch {}
+      activePatch((d) => {
+        ;(d.prefs ||= {}).effects = mode
+        return d
+      })
+    },
+    [activePatch]
+  )
+
+  return (
+    <SceneRuntimeProvider
+      appEl={appEl}
+      prefEffects={prefEffects}
+      mood={sceneMood}
+      moodEnabled={moodWeatherEnabled}
+    >
+      <AppShell
+        user={user}
+        emailVerified={emailVerified}
+        activeData={activeData}
+        activeDataRef={activeDataRef}
+        activePatch={activePatch}
+        userPatch={userPatch}
+        loadState={loadState}
+        loadError={loadError}
+        syncState={syncState}
+        syncError={syncError}
+        loadUserDoc={loadUserDoc}
+        refreshAuthUser={refreshAuthUser}
+        commitSave={commitSave}
+        handleSignOut={handleSignOut}
+        prepareDeleteAccount={prepareDeleteAccount}
+        tab={tab}
+        setTab={setTab}
+        date={date}
+        setDate={setDate}
+        setup={setup}
+        setSetup={setSetup}
+        importDraft={importDraft}
+        setImportDraft={setImportDraft}
+        shareModalOpen={shareModalOpen}
+        setShareModalOpen={setShareModalOpen}
+        notifOpen={notifOpen}
+        setNotifOpen={setNotifOpen}
+        settingsOpen={settingsOpen}
+        setSettingsOpen={setSettingsOpen}
+        appEl={appEl}
+        setAppEl={setAppEl}
+        sceneReady={sceneReady}
+        isMobileNav={isMobileNav}
+        demoMode={demoMode}
+        toggleDemoMode={toggleDemoMode}
+        resetDemoData={resetDemoData}
+        shareRoute={shareRoute}
+        dismissShareRoute={dismissShareRoute}
+        year={year}
+        showSetup={showSetup}
+        setEffects={setEffects}
+      />
+    </SceneRuntimeProvider>
+  )
+}
+
+function AppShell({
+  user,
+  emailVerified,
+  activeData,
+  activeDataRef,
+  activePatch,
+  userPatch,
+  loadState,
+  loadError,
+  syncState,
+  syncError,
+  loadUserDoc,
+  refreshAuthUser,
+  commitSave,
+  handleSignOut,
+  prepareDeleteAccount,
+  tab,
+  setTab,
+  date,
+  setDate,
+  setup,
+  setSetup,
+  importDraft,
+  setImportDraft,
+  shareModalOpen,
+  setShareModalOpen,
+  notifOpen,
+  setNotifOpen,
+  settingsOpen,
+  setSettingsOpen,
+  appEl,
+  setAppEl,
+  sceneReady,
+  isMobileNav,
+  demoMode,
+  toggleDemoMode,
+  resetDemoData,
+  shareRoute,
+  dismissShareRoute,
+  year,
+  showSetup,
+  setEffects,
+}) {
+  const runtime = useSceneRuntime()
 
   const {
     prefSeason,
@@ -186,10 +325,11 @@ function AppInner() {
     effectsMode,
     tod,
     todayMd,
-    onMeasuredLowPower,
+    moodWeatherEnabled,
     setSeason,
     cycleTone,
-    setEffects,
+    setMoodWeather,
+    runTransition,
   } = usePreferences({ data: activeData, patch: activePatch, appEl, user: user || demoMode, showSetup, tab, year })
 
   const {
@@ -236,12 +376,17 @@ function AppInner() {
     }
     navigator.serviceWorker?.addEventListener?.('message', onSwMessage)
     return () => navigator.serviceWorker?.removeEventListener?.('message', onSwMessage)
-  }, [])
+  }, [setDate, setTab])
 
-  const goLog = useCallback((targetDate) => {
-    if (targetDate) setDate(targetDate)
-    setTab('log')
-  }, [])
+  const switchTab = useCallback((next) => runTransition(() => setTab(next)), [runTransition, setTab])
+
+  const goLog = useCallback(
+    (targetDate) => {
+      if (targetDate) setDate(targetDate)
+      switchTab('log')
+    },
+    [setDate, switchTab]
+  )
 
   const renderScene = (sceneProps) =>
     sceneReady &&
@@ -251,11 +396,20 @@ function AppInner() {
       </Suspense>
     )
 
+  const moodAttr = moodWeatherEnabled ? runtime.mood : 'neutral'
+
   const unverifiedEmailUser = Boolean(!demoMode && user && !emailVerified && requiresEmailVerification(user))
   if (unverifiedEmailUser) {
     return (
-      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
-        {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
+      <div
+        className="app"
+        ref={setAppEl}
+        data-season={season}
+        data-tone={effectiveTone}
+        data-tod={tod}
+        data-mood={moodAttr}
+      >
+        {renderScene({ name: season, tod, todayMd, effectsMode })}
         <Suspense fallback={<SkeletonLoader />}>
           <VerifyEmail user={user} onRefresh={refreshAuthUser} onSignOut={handleSignOut} onStartDemo={toggleDemoMode} />
         </Suspense>
@@ -270,8 +424,15 @@ function AppInner() {
 
   if (shareRoute && user !== undefined && !demoMode) {
     return (
-      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
-        {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
+      <div
+        className="app"
+        ref={setAppEl}
+        data-season={season}
+        data-tone={effectiveTone}
+        data-tod={tod}
+        data-mood={moodAttr}
+      >
+        {renderScene({ name: season, tod, todayMd, effectsMode })}
         <SharePreview
           shareId={shareRoute.id}
           valid={shareRoute.valid}
@@ -298,8 +459,8 @@ function AppInner() {
 
   if (user === undefined && !demoMode) {
     return (
-      <div className="app" ref={setAppEl} data-season="winter" data-tone="dark" data-tod="night">
-        {renderScene({ name: 'winter', tod: 'night', todayMd, fixedMinutes: 0, effectsMode, onMeasuredLowPower })}
+      <div className="app" ref={setAppEl} data-season="winter" data-tone="dark" data-tod="night" data-mood="neutral">
+        {renderScene({ name: 'winter', tod: 'night', todayMd, fixedMinutes: 0, effectsMode })}
         <SkeletonLoader />
       </div>
     )
@@ -307,9 +468,16 @@ function AppInner() {
 
   if (!user && !demoMode) {
     return (
-      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
-        {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
-        <Login season={season} tone={effectiveTone} onStartDemo={toggleDemoMode} />
+      <div
+        className="app"
+        ref={setAppEl}
+        data-season={season}
+        data-tone={effectiveTone}
+        data-tod={tod}
+        data-mood="neutral"
+      >
+        {renderScene({ name: season, tod, todayMd, effectsMode })}
+        <Login season={season} tone={effectiveTone} onStartDemo={() => runTransition(toggleDemoMode)} />
         {sceneReady && effectsMode !== 'off' && (
           <Suspense fallback={null}>
             <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
@@ -321,8 +489,15 @@ function AppInner() {
 
   if (!demoMode && user && loadState === 'error') {
     return (
-      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
-        {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
+      <div
+        className="app"
+        ref={setAppEl}
+        data-season={season}
+        data-tone={effectiveTone}
+        data-tod={tod}
+        data-mood="neutral"
+      >
+        {renderScene({ name: season, tod, todayMd, effectsMode })}
         <div className="shell">
           <div className="card load-error" role="alert">
             <h2>Couldn’t load your workspace</h2>
@@ -343,8 +518,15 @@ function AppInner() {
 
   if (!activeData) {
     return (
-      <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
-        {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
+      <div
+        className="app"
+        ref={setAppEl}
+        data-season={season}
+        data-tone={effectiveTone}
+        data-tod={tod}
+        data-mood="neutral"
+      >
+        {renderScene({ name: season, tod, todayMd, effectsMode })}
         <SkeletonLoader />
       </div>
     )
@@ -479,7 +661,7 @@ function AppInner() {
     ['log', 'Log', '◫'],
     ['reports', 'Reports', '▤'],
   ].map(([k, l, ico]) => (
-    <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+    <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => switchTab(k)}>
       <span className="tab-ico" aria-hidden="true">
         {ico}
       </span>
@@ -488,8 +670,15 @@ function AppInner() {
   ))
 
   return (
-    <div className="app" ref={setAppEl} data-season={season} data-tone={effectiveTone} data-tod={tod}>
-      {renderScene({ name: season, tod, todayMd, effectsMode, onMeasuredLowPower })}
+    <div
+      className="app"
+      ref={setAppEl}
+      data-season={season}
+      data-tone={effectiveTone}
+      data-tod={tod}
+      data-mood={moodAttr}
+    >
+      {renderScene({ name: season, tod, todayMd, effectsMode })}
       <div className="shell">
         <TopHeader
           season={season}
@@ -637,11 +826,13 @@ function AppInner() {
               demoMode={demoMode}
               onToggleDemo={toggleDemoMode}
               isMobileNav={isMobileNav}
-              seasonControls={<SeasonControls prefSeason={prefSeason} setSeason={setSeason} />}
-              effectsControls={<EffectsControls effectsMode={effectsMode} setEffects={setEffects} />}
+              seasonControls={<SeasonControls prefSeason={prefSeason} setSeason={setSeason} season={season} />}
+              effectsControls={<EffectsControls effectsMode={runtime.prefEffects} setEffects={setEffects} />}
               effectiveTone={effectiveTone}
               prefTone={prefTone}
               cycleTone={cycleTone}
+              moodWeatherEnabled={moodWeatherEnabled}
+              onToggleMoodWeather={() => setMoodWeather(!moodWeatherEnabled)}
               muteCelebrations={muteCelebrations}
               onToggleMute={toggleMuteCelebrations}
               askPerm={askPerm}

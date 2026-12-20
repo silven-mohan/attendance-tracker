@@ -24,16 +24,7 @@
   background: var(--ground, #061322);
   color: var(--ink);
   overflow-x: clip;
-  transition:
-    --sky-top 0.9s ease,
-    --sky-mid 0.9s ease,
-    --sky-bot 0.9s ease,
-    --glow 0.9s ease,
-    --ridge-1 0.9s ease,
-    --ridge-2 0.9s ease,
-    --ridge-3 0.9s ease,
-    --ground 0.9s ease,
-    color 0.35s ease;
+  transition: color 0.35s ease;
 }
 
 .app::before {
@@ -68,15 +59,6 @@
       var(--sky-bot, #23486e) 82%,
       var(--ground, #061322) 100%
     );
-  transition:
-    --sky-top 0.9s ease,
-    --sky-mid 0.9s ease,
-    --sky-bot 0.9s ease,
-    --glow 0.9s ease,
-    --ridge-1 0.9s ease,
-    --ridge-2 0.9s ease,
-    --ridge-3 0.9s ease,
-    --ground 0.9s ease;
 }
 
 .sky-gradient-layer,
@@ -98,6 +80,8 @@
   position: absolute;
   inset: 0;
   background: var(--bg);
+  transition: opacity 900ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
 }
 
 .sky-scatter {

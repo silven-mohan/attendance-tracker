@@ -1,40 +1,139 @@
 // SPDX-License-Identifier: MIT
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import { flushSync } from 'react-dom'
 import { iso, SEASONS, seasonFor, timeOfDay } from '../domain/calc'
 import { TONE_CYCLE } from '../constants'
-import { applySceneVars, isTouchDevice, resolveEffectsMode } from '../scene/core/effects'
+import { applySceneVars } from '../scene/core/effects'
 import { computePalette } from '../scene/core/palettes'
+import { useSceneRuntime } from '../scene/core/SceneRuntimeContext'
+
+/**
+ * rAF-batched spotlight + normalized card tilt tracking with WeakMap rect caching
+ * (invalidated on resize/scroll), smooth lerp, and touch-safe guarding.
+ */
+export function useCardSpotlight(enabled) {
+  useEffect(() => {
+    if (!enabled || typeof window === 'undefined') return undefined
+
+    const rectCache = new WeakMap()
+    let activeCard = null
+    let targetX = 0
+    let targetY = 0
+    let targetNx = 0
+    let targetNy = 0
+    let curX = 0
+    let curY = 0
+    let curNx = 0
+    let curNy = 0
+    let rafId = 0
+
+    const invalidateAll = () => {
+      // WeakMap cannot be cleared explicitly; drop active cache ref via generation stamp
+      cacheGen++
+    }
+    let cacheGen = 0
+
+    const getCardRect = (card) => {
+      const cached = rectCache.get(card)
+      if (cached && cached.gen === cacheGen) return cached.rect
+      const rect = card.getBoundingClientRect()
+      rectCache.set(card, { rect, gen: cacheGen })
+      return rect
+    }
+
+    const step = () => {
+      rafId = 0
+      if (!activeCard || !activeCard.isConnected) {
+        activeCard = null
+        return
+      }
+      const ease = 0.24
+      curX += (targetX - curX) * ease
+      curY += (targetY - curY) * ease
+      curNx += (targetNx - curNx) * ease
+      curNy += (targetNy - curNy) * ease
+
+      activeCard.style.setProperty('--mx', `${curX.toFixed(1)}px`)
+      activeCard.style.setProperty('--my', `${curY.toFixed(1)}px`)
+      activeCard.style.setProperty('--mx-n', curNx.toFixed(3))
+      activeCard.style.setProperty('--my-n', curNy.toFixed(3))
+
+      const remaining =
+        Math.abs(targetX - curX) +
+        Math.abs(targetY - curY) +
+        Math.abs(targetNx - curNx) * 40 +
+        Math.abs(targetNy - curNy) * 40
+      if (remaining > 0.35) {
+        rafId = window.requestAnimationFrame(step)
+      }
+    }
+
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(step)
+    }
+
+    const resetCard = (card) => {
+      if (!card) return
+      card.style.setProperty('--mx-n', '0')
+      card.style.setProperty('--my-n', '0')
+    }
+
+    const onMove = (e) => {
+      if (e.pointerType === 'touch') return
+      const card = e.target?.closest?.('.card')
+      if (!card) {
+        if (activeCard) {
+          resetCard(activeCard)
+          activeCard = null
+        }
+        return
+      }
+      const rect = getCardRect(card)
+      const lx = e.clientX - rect.left
+      const ly = e.clientY - rect.top
+      targetX = lx
+      targetY = ly
+      targetNx = Math.max(-1, Math.min(1, (lx / Math.max(1, rect.width)) * 2 - 1))
+      targetNy = Math.max(-1, Math.min(1, (ly / Math.max(1, rect.height)) * 2 - 1))
+
+      if (card !== activeCard) {
+        if (activeCard) resetCard(activeCard)
+        activeCard = card
+        curX = targetX
+        curY = targetY
+        curNx = targetNx
+        curNy = targetNy
+      }
+      schedule()
+    }
+
+    const onLeave = () => {
+      if (activeCard) {
+        resetCard(activeCard)
+        activeCard = null
+      }
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('resize', invalidateAll, { passive: true })
+    window.addEventListener('scroll', invalidateAll, { passive: true })
+    document.addEventListener('pointerleave', onLeave, { passive: true })
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('resize', invalidateAll)
+      window.removeEventListener('scroll', invalidateAll)
+      document.removeEventListener('pointerleave', onLeave)
+    }
+  }, [enabled])
+}
 
 export function usePreferences({ data, patch, appEl, user, showSetup, tab, year }) {
-  const [localEffects, setLocalEffects] = useState(() => {
-    try {
-      return typeof localStorage !== 'undefined' ? localStorage.getItem('att-effects') || 'auto' : 'auto'
-    } catch {
-      return 'auto'
-    }
-  })
-  const [measuredLowPower, setMeasuredLowPower] = useState(false)
+  const runtime = useSceneRuntime()
 
-  // Cursor spotlight + normalized card tilt tracking across desktop pointer devices only
-  useEffect(() => {
-    if (isTouchDevice()) return undefined
-    const move = (e) => {
-      if (e.pointerType === 'touch') return
-      const c = e.target?.closest?.('.card')
-      if (!c) return
-      const r = c.getBoundingClientRect()
-      const lx = e.clientX - r.left
-      const ly = e.clientY - r.top
-      c.style.setProperty('--mx', `${lx}px`)
-      c.style.setProperty('--my', `${ly}px`)
-      c.style.setProperty('--mx-n', ((lx / Math.max(1, r.width)) * 2 - 1).toFixed(3))
-      c.style.setProperty('--my-n', ((ly / Math.max(1, r.height)) * 2 - 1).toFixed(3))
-    }
-    window.addEventListener('pointermove', move, { passive: true })
-    return () => window.removeEventListener('pointermove', move)
-  }, [])
+  useCardSpotlight(!runtime.isTouch && !runtime.reducedMotion && runtime.tierConfig.dialTilt)
 
   const runTransition = useCallback((fn) => {
     if (document.startViewTransition && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
@@ -54,26 +153,23 @@ export function usePreferences({ data, patch, appEl, user, showSetup, tab, year 
   const season = prefSeason === 'auto' ? validQuerySeason || seasonFor(new Date()) : prefSeason
   const prefTone = data?.prefs?.tone || 'auto'
   const effectiveTone = prefTone === 'auto' ? validQueryTone || (season === 'summer' ? 'light' : 'dark') : prefTone
-  const prefEffects = data?.prefs?.effects || localEffects || 'auto'
-  const effectsMode = resolveEffectsMode(prefEffects, measuredLowPower)
   const tod = timeOfDay(new Date())
   const todayMd = iso(new Date()).slice(5)
+  const moodWeatherEnabled = data?.prefs?.moodWeather !== false
 
+  // Only write off-mode static palette vars here; runtime data-* attrs are owned exclusively by SceneRuntimeProvider.
   useEffect(() => {
-    if (!appEl) return
-    appEl.setAttribute('data-low-power', effectsMode !== 'full' ? 'true' : 'false')
-    if (effectsMode === 'off') {
-      const now = new Date()
-      const mins = now.getHours() * 60 + now.getMinutes()
-      const pal = computePalette(season, mins, effectiveTone)
-      applySceneVars(appEl, pal, { lightPos: { x: 0.52, y: 0.22 } })
-      if (pal?.ground) {
-        document.documentElement.style.setProperty('--ground', pal.ground)
-        document.documentElement.style.backgroundColor = pal.ground
-        document.body.style.backgroundColor = pal.ground
-      }
+    if (!appEl || runtime.effectsMode !== 'off') return
+    const now = new Date()
+    const mins = now.getHours() * 60 + now.getMinutes()
+    const pal = computePalette(season, mins, effectiveTone)
+    applySceneVars(appEl, pal, { lightPos: { x: 0.52, y: 0.22 } })
+    if (pal?.ground) {
+      document.documentElement.style.setProperty('--ground', pal.ground)
+      document.documentElement.style.backgroundColor = pal.ground
+      document.body.style.backgroundColor = pal.ground
     }
-  }, [appEl, effectsMode, season, effectiveTone])
+  }, [appEl, runtime.effectsMode, season, effectiveTone])
 
   useEffect(() => {
     const base = 'Attendance Tracker'
@@ -83,8 +179,6 @@ export function usePreferences({ data, patch, appEl, user, showSetup, tab, year 
     else if (tab === 'reports') document.title = `Monthly Reports · ${base}`
     else document.title = `${year?.name ? `${year.name} · ` : ''}${base}`
   }, [user, showSetup, tab, year?.name])
-
-  const onMeasuredLowPower = useCallback(() => setMeasuredLowPower(true), [])
 
   const setSeason = useCallback(
     (s) =>
@@ -112,17 +206,12 @@ export function usePreferences({ data, patch, appEl, user, showSetup, tab, year 
     )
   }, [effectiveTone, patch, prefTone, runTransition, season])
 
-  const setEffects = useCallback(
-    (mode) => {
-      setLocalEffects(mode)
-      try {
-        localStorage.setItem('att-effects', mode)
-      } catch {}
+  const setMoodWeather = useCallback(
+    (enabled) =>
       patch((d) => {
-        ;(d.prefs ||= {}).effects = mode
+        ;(d.prefs ||= {}).moodWeather = Boolean(enabled)
         return d
-      })
-    },
+      }),
     [patch]
   )
 
@@ -131,12 +220,13 @@ export function usePreferences({ data, patch, appEl, user, showSetup, tab, year 
     season,
     prefTone,
     effectiveTone,
-    effectsMode,
+    effectsMode: runtime.effectsMode,
     tod,
     todayMd,
-    onMeasuredLowPower,
+    moodWeatherEnabled,
     setSeason,
     cycleTone,
-    setEffects,
+    setMoodWeather,
+    runTransition,
   }
 }
