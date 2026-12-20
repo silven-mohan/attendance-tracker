@@ -415,6 +415,36 @@ function AppInner() {
     }
   }
 
+  const applyPeriodRecords = (nextRecords, daysUpdated, applied) => {
+    if (!year) return
+    navigator.vibrate?.(12)
+    const prevRecords = structuredClone(year.records || {})
+    activePatch((n) => {
+      const yObj = n.years.find((q) => q.id === year.id)
+      if (!yObj) return n
+      yObj.records = nextRecords
+      return n
+    })
+    const preview = applied
+      .map((a) => `${a.name}: ${a.att}/${a.held}`)
+      .slice(0, 3)
+      .join(', ')
+    const extra = applied.length > 3 ? ` (+${applied.length - 3} more)` : ''
+    notify(`Updated ${daysUpdated} ${daysUpdated === 1 ? 'day' : 'days'}`, `${preview}${extra}`, undefined, {
+      severity: 'good',
+      icon: '✓',
+      skipSystem: true,
+      actionLabel: 'Undo',
+      actionFn: () =>
+        activePatch((n) => {
+          const yObj = n.years.find((q) => q.id === year.id)
+          if (!yObj) return n
+          yObj.records = prevRecords
+          return n
+        }),
+    })
+  }
+
   const tabButtons = [
     ['overview', 'Overview', '◎'],
     ['log', 'Log', '◫'],
@@ -541,6 +571,7 @@ function AppInner() {
                   setDate={setDate}
                   appEl={appEl}
                   onSave={saveDateAttendance}
+                  onApplyPeriod={applyPeriodRecords}
                 />
               )}
               {tab === 'reports' && (

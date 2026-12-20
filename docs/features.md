@@ -89,8 +89,9 @@ The **Overview** tab is your daily command center:
 - **Recent Activity List**: Shows the last 14 past/today scheduled or holiday dates in the selected month with quick status chips (`3/4 attended`, `3 unmarked`, `Marked holiday`). Click any item to load it in the editor.
 - **Day Editor** _(side panel on desktop, slide-up bottom sheet on mobile)_:
   - **Day Type Toggle**: Switch between **Regular day**, **Holiday** (counts `0` classes for that date), and **Working day** (lets you log makeup classes on a weekend or holiday).
-  - **Per-Subject Steppers & Quick Buttons**: Adjust **Held** and **Attended** hours using `−` / `+`, or tap **✓ Full** (all attended) / **✕ 0** (absent).
+  - **Per-Subject Steppers, Quick Buttons & Class Removal**: Adjust **Held** and **Attended** hours using `−` / `+`, tap **✓ Full** (all attended) or **✕ 0** (absent), or click **Remove** on any scheduled class if the teacher was absent or a lecture was cancelled (`0` classes held). Removed classes appear as quick **↺** restore chips below the rows in case you change your mind.
   - **Add Extra Class / Hour**: Use **+ Add extra class / hour…** to log extra lectures, labs, or makeup sessions on any day.
+  - **Enter % for a Period (`% Period`)**: Expand **Enter % for a period** inside Log to choose a **From** / **To** date range (with quick **Term to date**, **This month**, **Last month** presets and a **Skip days already logged** toggle), type target percentages per subject (or use **Fill all**), optionally adjust total **Classes held**, preview the exact attended/held breakdown, and click **Apply to period** (complete with 1-click **Undo**).
   - **Save Day, All Attended & Clear**: Click **All attended** to mark every subject present with sparkle feedback, **Save day** to save (with a 1-click **Undo** toast), or **Clear** to reset the date back to unmarked.
 - **Schedule Edit Snapshot Protection**: Whenever you save a day, the app snapshots that day's held class counts (`condSnapshot`). If you later change your weekly timetable in Setup, past logged days keep their real historical counts.
 

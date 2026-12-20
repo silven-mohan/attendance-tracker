@@ -34,10 +34,12 @@ Zero React or Firebase dependencies—100% unit-tested with Vitest:
 - `merge.js`: `mergeUserData` (3-way merge across concurrent devices, including per-endpoint `pushSubscriptions` merging), `validateBackupPayload`, and `csvCell` (CSV formula-injection neutralization).
 - `theme.js`: `seasonFor`, `timeOfDay`, `SEASONS`, `COLORS`, `SEASON_COLORS`, and `subjectColor`.
 - `sampleData.js`: Deterministic B.Tech CSE Semester 4 workspace (`buildSampleWorkspace`) used for Demo Mode.
-- `calc.js`: Barrel module re-exporting `dates`, `stats`, `simulate`, `merge`, and `theme`.
+- `periodLog.js`: `baseScheduledHoursForSubject`, `summarizePeriodSubjects`, and `applyPeriodPercentages` (distributes entered subject percentages across active days in a date range).
+- `calc.js`: Barrel module re-exporting `dates`, `stats`, `simulate`, `merge`, `theme`, and `periodLog`.
 
 ### 2. Services (`src/services/`)
 
+- `authHelpers.js`: Email verification detection (`requiresEmailVerification`), redirect-aware Firebase Auth email helper (`sendWithOptionalRedirect`), and user-friendly auth error mapping (`formatAuthError`).
 - `firebase.js`: Initializes the Firebase App (guarding HMR/SSR duplicates), optional App Check (`ReCaptchaEnterpriseProvider`), Auth (`auth`, `google`), and Firestore with multi-tab `persistentLocalCache`.
 - `persistence.js`: User document CRUD (`load`, `subscribeUser`, `save` with transactional 3-way merge and offline queue fallback), share CRUD (`createShare`, `getShare`, `listMyShares`, `deleteShare`, `deleteUserShares`), and `deleteAccountCompletely` (reauthenticates first, stops pending saves, deletes owned shares and `users/{uid}`, then deletes the Auth account).
 - `push.js`: Browser Web Push subscription lifecycle (`ensurePushSubscription`, `unsubscribeCurrentPush`, `getActivePushEndpoint`, `getBrowserTimezone`) using `VITE_VAPID_PUBLIC_KEY`.

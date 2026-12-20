@@ -14,6 +14,8 @@ import {
   mergeUserData,
   simulateLeavePlan,
   validateBackupPayload,
+  summarizePeriodSubjects,
+  applyPeriodPercentages,
 } from './calc'
 
 function makeYear(overrides = {}) {
@@ -377,5 +379,66 @@ describe('Phase 1 calculation and data invariants', () => {
     expect(endpoints).toContain('https://push/dev1')
     expect(endpoints).toContain('https://push/dev2')
     expect(endpoints).toContain('https://push/dev3')
+  })
+
+  it('removes a single class via cond[sid]=0 without affecting other classes on that day', () => {
+    const y = makeYear({
+      start: '2026-07-06',
+      end: '2026-07-10',
+      subjects: [
+        { id: 's1', name: 'Math', color: '#ff6b6b' },
+        { id: 's2', name: 'Physics', color: '#4dabf7' },
+      ],
+      schedule: {
+        1: [
+          { id: 's1', hours: 1 },
+          { id: 's2', hours: 2 },
+        ],
+      },
+      records: {
+        '2026-07-06': { status: 'normal', cond: { s1: 0, s2: 2 }, att: { s2: 2 }, condSnapshot: true },
+      },
+    })
+    const res = stats(y, '2026-07-06')
+    expect(res.rows.find((r) => r.id === 's1').cond).toBe(0)
+    expect(res.rows.find((r) => r.id === 's2').cond).toBe(2)
+    expect(res.rows.find((r) => r.id === 's2').att).toBe(2)
+    expect(res.all.pct).toBeCloseTo(100)
+  })
+
+  it('summarizes and applies attendance percentages over a period while respecting holidays and skipLogged', () => {
+    // 2026-07-06 (Mon) .. 2026-07-17 (Fri): 10 weekdays; 2026-07-08 is a holiday -> 9 active days.
+    const y = makeYear({
+      start: '2026-07-06',
+      end: '2026-07-31',
+      holidays: [{ date: '2026-07-08', name: 'Midterm Break' }],
+      records: {
+        '2026-07-06': { status: 'normal', cond: { s1: 1 }, att: { s1: 1 }, condSnapshot: true },
+      },
+    })
+    const summaryAll = summarizePeriodSubjects(y, '2026-07-06', '2026-07-17', '2026-07-20', false)
+    expect(summaryAll.activeDays).toBe(9)
+    expect(summaryAll.subjects[0].scheduledHeld).toBe(9)
+    expect(summaryAll.subjects[0].currentHeld).toBe(1)
+
+    const summarySkip = summarizePeriodSubjects(y, '2026-07-06', '2026-07-17', '2026-07-20', true)
+    expect(summarySkip.activeDays).toBe(8)
+    expect(summarySkip.subjects[0].scheduledHeld).toBe(8)
+
+    // Apply 75% over all 9 active days (round(0.75 * 9) = 7 attended of 9)
+    const applied = applyPeriodPercentages(y, {
+      fromDate: '2026-07-06',
+      toDate: '2026-07-17',
+      entries: { s1: { pct: 75 } },
+      today: '2026-07-20',
+    })
+    expect(applied.daysUpdated).toBe(9)
+    expect(applied.applied[0].held).toBe(9)
+    expect(applied.applied[0].att).toBe(7)
+    expect(applied.records['2026-07-08']).toBeUndefined()
+
+    const updatedStats = stats({ ...y, records: applied.records }, '2026-07-17')
+    expect(updatedStats.all.cond).toBe(9)
+    expect(updatedStats.all.att).toBe(7)
   })
 })

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
+  applyPeriodPercentages,
+  baseScheduledHoursForSubject,
   conducted,
   daySummary,
   holidayOn,
@@ -11,6 +13,7 @@ import {
   logged,
   parse,
   subjectColor,
+  summarizePeriodSubjects,
 } from '../domain/calc'
 import { monthName } from '../constants'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -30,13 +33,49 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
     ...y,
     records: { ...y.records, [date]: { status, cond, ...(hasSnapshot ? { condSnapshot: true } : {}) } },
   }
-  const rows = y.subjects
-    .map((s, idx) => ({ s, idx, c: conducted(eff, date, s.id) }))
-    .filter((x) => x.c > 0 || cond[x.s.id] != null)
+  const allDayRows = y.subjects.map((s, idx) => ({
+    s,
+    idx,
+    c: conducted(eff, date, s.id),
+    sched: baseScheduledHoursForSubject(y, date, s.id),
+  }))
+  const rows = allDayRows.filter((x) => x.c > 0)
+  const removedRows =
+    status === 'holiday'
+      ? []
+      : allDayRows.filter((x) => x.c === 0 && cond[x.s.id] === 0 && (x.sched > 0 || r0.cond?.[x.s.id] === 0))
   const hol = holidayOn(y, date)
   const noScheduledSubjects = isUnscheduledHoliday(y, date)
   const weekdayLong = parse(date).toLocaleDateString('en', { weekday: 'long' })
   const a = (s, c) => Math.min(att[s.id] ?? c, c)
+
+  const removeSubject = (sid) => {
+    const sched = baseScheduledHoursForSubject(y, date, sid)
+    if (sched > 0 || hasSnapshot) {
+      setCond({ ...cond, [sid]: 0 })
+    } else {
+      const nextCond = { ...cond }
+      delete nextCond[sid]
+      setCond(nextCond)
+    }
+    const nextAtt = { ...att }
+    delete nextAtt[sid]
+    setAtt(nextAtt)
+  }
+
+  const restoreSubject = (sid) => {
+    const sched = baseScheduledHoursForSubject(y, date, sid)
+    if (sched > 0 && !hasSnapshot) {
+      const nextCond = { ...cond }
+      delete nextCond[sid]
+      setCond(nextCond)
+      setAtt({ ...att, [sid]: sched })
+    } else {
+      const targetH = Math.max(1, sched || 1)
+      setCond({ ...cond, [sid]: targetH })
+      setAtt({ ...att, [sid]: targetH })
+    }
+  }
 
   const commit = (e) => {
     if (isFuture) {
@@ -98,19 +137,25 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
 
       {isFuture && (
         <p className="mut small-note">
-          Future date — you can mark it as a holiday or working day, and log attendance once the day arrives.
+          Future date — you can mark it as a holiday or working day, adjust classes, and log attendance once the day
+          arrives.
         </p>
       )}
       {status === 'holiday' && <p className="mut small-note">Marked as a holiday — 0 classes counted for this date.</p>}
-      {status !== 'holiday' && rows.length === 0 && noScheduledSubjects && (
+      {status !== 'holiday' && rows.length === 0 && noScheduledSubjects && removedRows.length === 0 && (
         <p className="mut small-note">
           No subjects are scheduled on {weekdayLong}s, so this day is treated as a holiday. Add an extra session below
           if a makeup class took place.
         </p>
       )}
-      {status !== 'holiday' && rows.length === 0 && !noScheduledSubjects && hol && (
+      {status !== 'holiday' && rows.length === 0 && !noScheduledSubjects && hol && removedRows.length === 0 && (
         <p className="mut small-note">
           Public holiday ({hol.name}). Switch to “Working day” above if classes were held.
+        </p>
+      )}
+      {status !== 'holiday' && rows.length === 0 && removedRows.length > 0 && (
+        <p className="mut small-note">
+          All classes were removed for this day. Restore any class below or save to count 0 classes.
         </p>
       )}
 
@@ -136,8 +181,12 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
                   max={12}
                   label="held"
                   set={(v) => {
-                    setCond({ ...cond, [s.id]: v })
-                    setAtt({ ...att, [s.id]: Math.min(curAtt, v) })
+                    if (v === 0) {
+                      removeSubject(s.id)
+                    } else {
+                      setCond({ ...cond, [s.id]: v })
+                      setAtt({ ...att, [s.id]: Math.min(curAtt, v) })
+                    }
                   }}
                 />
               </label>
@@ -169,10 +218,40 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
                   )}
                 </>
               )}
+              <button
+                type="button"
+                className="ghost rm-class-btn"
+                onClick={() => removeSubject(s.id)}
+                title={`Remove ${s.name} for this day (e.g. teacher absent)`}
+                aria-label={`Remove ${s.name} for this day`}
+              >
+                Remove
+              </button>
             </div>
           </div>
         )
       })}
+
+      {removedRows.length > 0 && (
+        <div className="removed-classes-bar" role="region" aria-label="Removed classes">
+          <span className="mut small-note">Removed for this day (0h):</span>
+          <div className="removed-chips">
+            {removedRows.map(({ s, idx }) => (
+              <button
+                key={s.id}
+                type="button"
+                className="ghost removed-chip"
+                onClick={() => restoreSubject(s.id)}
+                title={`Restore ${s.name} for this day`}
+              >
+                <i style={{ background: subjectColor(s, idx, season, tone) }} />
+                <span>{s.code || s.name}</span>
+                <span aria-hidden="true">↺</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {status !== 'holiday' && (
         <div className="extra-row">
@@ -180,9 +259,13 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
             id="log-extra-session"
             name="extraSession"
             value=""
-            onChange={(e) =>
-              e.target.value && setCond({ ...cond, [e.target.value]: (conducted(eff, date, e.target.value) || 0) + 1 })
-            }
+            onChange={(e) => {
+              const sid = e.target.value
+              if (!sid) return
+              const nextHeld = (conducted(eff, date, sid) || 0) + 1
+              setCond({ ...cond, [sid]: nextHeld })
+              setAtt({ ...att, [sid]: (att[sid] ?? 0) + 1 })
+            }}
             aria-label="Add extra session"
           >
             <option value="">+ Add extra class / hour…</option>
@@ -221,10 +304,298 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
   )
 }
 
-export default function Log({ y, season, tone, date, setDate, appEl, onSave }) {
+function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeriod }) {
+  const today = iso(new Date())
+  const maxEnd = today < y.end ? (today >= y.start ? today : y.end) : y.end
+  const [fromDate, setFromDate] = useState(y.start)
+  const [toDate, setToDate] = useState(maxEnd)
+  const [skipLogged, setSkipLogged] = useState(false)
+  const [bulkPct, setBulkPct] = useState('')
+  const [entries, setEntries] = useState({})
+  const [err, setErr] = useState('')
+
+  useEffect(() => {
+    setFromDate(y.start)
+    setToDate(today < y.end ? (today >= y.start ? today : y.end) : y.end)
+    setEntries({})
+    setBulkPct('')
+    setErr('')
+  }, [y.id, y.start, y.end, today])
+
+  const summary = useMemo(
+    () => summarizePeriodSubjects(y, fromDate, toDate, today, skipLogged),
+    [y, fromDate, toDate, today, skipLogged]
+  )
+
+  const setPreset = (kind) => {
+    setErr('')
+    if (kind === 'term') {
+      setFromDate(y.start)
+      setToDate(maxEnd)
+      return
+    }
+    const base = parse(maxEnd)
+    if (kind === 'thisMonth') {
+      const mStart = iso(new Date(base.getFullYear(), base.getMonth(), 1))
+      setFromDate(mStart < y.start ? y.start : mStart)
+      setToDate(maxEnd)
+    } else if (kind === 'lastMonth') {
+      const prevStart = iso(new Date(base.getFullYear(), base.getMonth() - 1, 1))
+      const prevEnd = iso(new Date(base.getFullYear(), base.getMonth(), 0))
+      const clampedStart = prevStart < y.start ? y.start : prevStart
+      const clampedEnd = prevEnd > maxEnd ? maxEnd : prevEnd
+      if (clampedStart <= clampedEnd) {
+        setFromDate(clampedStart)
+        setToDate(clampedEnd)
+      }
+    }
+  }
+
+  const updateEntry = (sid, field, val) => {
+    setErr('')
+    setEntries((prev) => ({
+      ...prev,
+      [sid]: { ...(prev[sid] || {}), [field]: val },
+    }))
+  }
+
+  const applyAllPct = () => {
+    setErr('')
+    const num = Number(bulkPct)
+    if (bulkPct.trim() === '' || !Number.isFinite(num) || num < 0 || num > 100) {
+      setErr('Enter a percentage between 0 and 100 to fill all subjects.')
+      return
+    }
+    const next = { ...entries }
+    const hasScheduled = summary.subjects.some((s) => s.scheduledHeld > 0)
+    summary.subjects.forEach((s) => {
+      if (!hasScheduled || s.scheduledHeld > 0) {
+        next[s.id] = { ...(next[s.id] || {}), pct: String(num) }
+      }
+    })
+    setEntries(next)
+  }
+
+  const handleApply = () => {
+    setErr('')
+    try {
+      const res = applyPeriodPercentages(y, {
+        fromDate,
+        toDate,
+        entries,
+        skipLogged,
+        today,
+      })
+      onApplyPeriod?.(res.records, res.daysUpdated, res.applied)
+    } catch (e) {
+      setErr(e?.message || 'Could not apply period attendance.')
+    }
+  }
+
+  return (
+    <div id="log-period-panel" className="card period-card">
+      <div className="period-head">
+        <div>
+          <h2>Enter % for a period</h2>
+          <p className="mut small-note">
+            Fill in subject percentages across a date range instead of logging one day at a time.
+          </p>
+        </div>
+        <button type="button" className="ghost" aria-expanded={expanded} onClick={() => onToggle(!expanded)}>
+          {expanded ? 'Hide period entry ▲' : 'Enter % by period ▼'}
+        </button>
+      </div>
+
+      {expanded && (
+        <div className="period-body">
+          <div className="period-range-row">
+            <label htmlFor="log-period-from">
+              From
+              <input
+                id="log-period-from"
+                name="periodFrom"
+                type="date"
+                min={y.start}
+                max={maxEnd}
+                value={fromDate}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setFromDate(v)
+                  if (v && toDate && v > toDate) setToDate(v)
+                  setErr('')
+                }}
+              />
+            </label>
+            <label htmlFor="log-period-to">
+              To
+              <input
+                id="log-period-to"
+                name="periodTo"
+                type="date"
+                min={fromDate || y.start}
+                max={maxEnd}
+                value={toDate}
+                onChange={(e) => {
+                  setToDate(e.target.value)
+                  setErr('')
+                }}
+              />
+            </label>
+            <div className="period-presets" role="group" aria-label="Quick period presets">
+              <button type="button" className="ghost" onClick={() => setPreset('term')}>
+                Term to date
+              </button>
+              <button type="button" className="ghost" onClick={() => setPreset('thisMonth')}>
+                This month
+              </button>
+              <button type="button" className="ghost" onClick={() => setPreset('lastMonth')}>
+                Last month
+              </button>
+            </div>
+          </div>
+
+          <div className="period-meta-bar">
+            <label className="inline-check" htmlFor="log-period-skip-logged">
+              <input
+                id="log-period-skip-logged"
+                name="skipLogged"
+                type="checkbox"
+                checked={skipLogged}
+                onChange={(e) => setSkipLogged(e.target.checked)}
+              />
+              <span>Skip days already logged</span>
+            </label>
+            <span className="status-pill neutral">
+              {summary.activeDays} active {summary.activeDays === 1 ? 'day' : 'days'} in range
+            </span>
+          </div>
+
+          <div className="period-fill-row">
+            <label htmlFor="log-period-fill-all">
+              <span>Fill all subjects (%)</span>
+              <input
+                id="log-period-fill-all"
+                name="bulkPct"
+                type="number"
+                min="0"
+                max="100"
+                step="0.1"
+                placeholder="e.g. 80"
+                value={bulkPct}
+                onChange={(e) => setBulkPct(e.target.value)}
+              />
+            </label>
+            <button type="button" className="ghost" onClick={applyAllPct}>
+              Fill all
+            </button>
+          </div>
+
+          <div className="period-rows">
+            {summary.subjects.map((item, idx) => {
+              const s = y.subjects[idx]
+              const cfg = entries[s.id] || {}
+              const pctRaw = cfg.pct ?? ''
+              const heldOverride = cfg.held ?? ''
+              const effectiveHeld =
+                heldOverride !== '' && Number.isFinite(Number(heldOverride))
+                  ? Math.max(0, Math.round(Number(heldOverride)))
+                  : item.scheduledHeld
+              const parsedPct = pctRaw !== '' ? Number(pctRaw) : null
+              const validPct = parsedPct != null && Number.isFinite(parsedPct) && parsedPct >= 0 && parsedPct <= 100
+              const estAtt =
+                validPct && effectiveHeld > 0
+                  ? Math.min(effectiveHeld, Math.max(0, Math.round((parsedPct / 100) * effectiveHeld)))
+                  : 0
+              const actualPct = validPct && effectiveHeld > 0 ? (estAtt / effectiveHeld) * 100 : null
+
+              return (
+                <div key={s.id} className="period-row">
+                  <span className="sub-label">
+                    <i style={{ background: subjectColor(s, idx, season, tone) }} />
+                    <span className="sub-label-meta">
+                      <span>{s.name}</span>
+                      {(s.code || s.type) && (
+                        <span className="sub-label-code mono">{[s.code, s.type].filter(Boolean).join(' · ')}</span>
+                      )}
+                    </span>
+                  </span>
+
+                  <div className="period-inputs">
+                    <label className="period-num-field" htmlFor={`period-pct-${s.id}`}>
+                      <span>%</span>
+                      <input
+                        id={`period-pct-${s.id}`}
+                        name={`periodPct_${s.id}`}
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        placeholder={item.currentPct != null ? item.currentPct.toFixed(1) : '—'}
+                        value={pctRaw}
+                        onChange={(e) => updateEntry(s.id, 'pct', e.target.value)}
+                      />
+                    </label>
+                    <label className="period-num-field" htmlFor={`period-held-${s.id}`}>
+                      <span>Held</span>
+                      <input
+                        id={`period-held-${s.id}`}
+                        name={`periodHeld_${s.id}`}
+                        type="number"
+                        min="0"
+                        max="999"
+                        placeholder={String(item.scheduledHeld)}
+                        value={heldOverride}
+                        onChange={(e) => updateEntry(s.id, 'held', e.target.value)}
+                      />
+                    </label>
+                    <span className="period-preview mut mono">
+                      {validPct
+                        ? effectiveHeld > 0
+                          ? `≈ ${estAtt}/${effectiveHeld} (${actualPct.toFixed(1)}%)`
+                          : '0 held'
+                        : item.currentHeld > 0
+                          ? `Now ${item.currentAtt}/${item.currentHeld} (${item.currentPct.toFixed(0)}%)`
+                          : 'Unchanged'}
+                    </span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {err && (
+            <p className="err" role="alert">
+              {err}
+            </p>
+          )}
+
+          <div className="acts">
+            <button type="button" className="big" onClick={handleApply}>
+              Apply to period
+            </button>
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                setEntries({})
+                setBulkPct('')
+                setErr('')
+              }}
+            >
+              Reset inputs
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function Log({ y, season, tone, date, setDate, appEl, onSave, onApplyPeriod }) {
   const [ym, setYm] = useState(date.slice(0, 7))
   const [calDir, setCalDir] = useState(1)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [periodExpanded, setPeriodExpanded] = useState(false)
   const isSheetMode = useMediaQuery('(max-width: 820px)')
 
   useEffect(() => {
@@ -296,12 +667,21 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave }) {
         items.push({ d, type: 'holiday', label: 'Marked holiday' })
       } else if (logged(r) && info.held > 0) {
         items.push({ d, type: 'logged', label: `${info.att}/${info.held} attended` })
+      } else if (logged(r) && info.held === 0) {
+        items.push({ d, type: 'holiday', label: 'Cancelled (0 held)' })
       } else if (info.held > 0 && d < today) {
         items.push({ d, type: 'unmarked', label: `${info.held} unmarked` })
       }
     }
     return items.slice(0, 14)
   }, [ym, today, y])
+
+  const openPeriodPanel = () => {
+    setPeriodExpanded(true)
+    setTimeout(() => {
+      document.getElementById('log-period-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }, 30)
+  }
 
   const sheetNodes = (
     <>
@@ -320,120 +700,138 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave }) {
   )
 
   return (
-    <section className="log">
-      <div className="log-left">
-        <div className="card cal-card">
-          <div className="mhead">
-            <button type="button" className="ghost icon-btn" onClick={() => shift(-1)} aria-label="Previous month">
-              ‹
-            </button>
-            <div className="mhead-mid">
-              <b>{monthName(ym)}</b>
-              {ym !== today.slice(0, 7) && today >= y.start && today <= y.end && (
-                <button type="button" className="today-btn" onClick={jumpToday}>
-                  Today
-                </button>
-              )}
+    <div className="log-screen">
+      <section className="log">
+        <div className="log-left">
+          <div className="card cal-card">
+            <div className="mhead">
+              <button type="button" className="ghost icon-btn" onClick={() => shift(-1)} aria-label="Previous month">
+                ‹
+              </button>
+              <div className="mhead-mid">
+                <b>{monthName(ym)}</b>
+                {ym !== today.slice(0, 7) && today >= y.start && today <= y.end && (
+                  <button type="button" className="today-btn" onClick={jumpToday}>
+                    Today
+                  </button>
+                )}
+              </div>
+              <button type="button" className="ghost icon-btn" onClick={() => shift(1)} aria-label="Next month">
+                ›
+              </button>
             </div>
-            <button type="button" className="ghost icon-btn" onClick={() => shift(1)} aria-label="Next month">
-              ›
-            </button>
-          </div>
-          <div className={`cal ${calDir > 0 ? 'cal-next' : 'cal-prev'}`} key={ym}>
-            {'SMTWTFS'.split('').map((c, i) => (
-              <span key={i} className="dh">
-                {c}
-              </span>
-            ))}
-            {cells.map((d, i) => {
-              if (!d) return <span key={'e' + i} />
-              const st = cls(d)
-              const info = st === 'out' ? { held: 0, ratio: null, dots: [] } : daySummary(y, d)
-              const style = info.ratio != null ? { '--heat': `${Math.round(14 + info.ratio * 34)}%` } : undefined
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  disabled={st === 'out'}
-                  style={style}
-                  className={`${st} ${d === date ? 'sel' : ''} ${d === today ? 'is-today' : ''}`}
-                  onClick={() => {
-                    setDate(d)
-                    setSheetOpen(true)
-                  }}
-                  title={info.held > 0 ? `${info.held} classes` : 'Holiday / Off'}
-                >
-                  <span>{+d.slice(8)}</span>
-                  {info.dots.length > 0 && st !== 'hol' && (
-                    <span className="cal-dots" aria-hidden="true">
-                      {info.dots.map((s) => (
-                        <em key={s.id} style={{ background: subjectColor(s, y.subjects.indexOf(s), season, tone) }} />
-                      ))}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-          <div className="cal-foot">
-            <p className="legend mut">
-              <span className="legend-item">
-                <i className="done" /> Logged
-              </span>
-              <span className="legend-item">
-                <i className="due" /> Needs log
-              </span>
-              <span className="legend-item">
-                <i className="hol" /> Holiday / Off
-              </span>
-            </p>
-            <button type="button" className="ghost sheet-fab" onClick={() => setSheetOpen(true)}>
-              Edit {parse(date).toLocaleDateString('en', { day: 'numeric', month: 'short' })}
-            </button>
-          </div>
-        </div>
-
-        <div className="card history-card">
-          <h2>Recent activity · {monthName(ym)}</h2>
-          {monthHistory.length === 0 ? (
-            <p className="mut small-note">No logged or scheduled past days in this month yet.</p>
-          ) : (
-            <div className="history-list">
-              {monthHistory.map((item) => (
-                <button
-                  key={item.d}
-                  type="button"
-                  className={`history-item ${item.d === date ? 'is-selected' : ''}`}
-                  onClick={() => {
-                    setDate(item.d)
-                    setSheetOpen(true)
-                  }}
-                >
-                  <span className="history-date mono">{item.d}</span>
-                  <StatusBadge tone={item.type === 'unmarked' ? 'warn' : item.type === 'holiday' ? 'neutral' : 'good'}>
-                    {item.label}
-                  </StatusBadge>
-                </button>
+            <div className={`cal ${calDir > 0 ? 'cal-next' : 'cal-prev'}`} key={ym}>
+              {'SMTWTFS'.split('').map((c, i) => (
+                <span key={i} className="dh">
+                  {c}
+                </span>
               ))}
+              {cells.map((d, i) => {
+                if (!d) return <span key={'e' + i} />
+                const st = cls(d)
+                const info = st === 'out' ? { held: 0, ratio: null, dots: [] } : daySummary(y, d)
+                const style = info.ratio != null ? { '--heat': `${Math.round(14 + info.ratio * 34)}%` } : undefined
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    disabled={st === 'out'}
+                    style={style}
+                    className={`${st} ${d === date ? 'sel' : ''} ${d === today ? 'is-today' : ''}`}
+                    onClick={() => {
+                      setDate(d)
+                      setSheetOpen(true)
+                    }}
+                    title={info.held > 0 ? `${info.held} classes` : 'Holiday / Off'}
+                  >
+                    <span>{+d.slice(8)}</span>
+                    {info.dots.length > 0 && st !== 'hol' && (
+                      <span className="cal-dots" aria-hidden="true">
+                        {info.dots.map((s) => (
+                          <em key={s.id} style={{ background: subjectColor(s, y.subjects.indexOf(s), season, tone) }} />
+                        ))}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
             </div>
-          )}
-        </div>
-      </div>
+            <div className="cal-foot">
+              <p className="legend mut">
+                <span className="legend-item">
+                  <i className="done" /> Logged
+                </span>
+                <span className="legend-item">
+                  <i className="due" /> Needs log
+                </span>
+                <span className="legend-item">
+                  <i className="hol" /> Holiday / Off
+                </span>
+              </p>
+              <div className="cal-foot-actions">
+                <button type="button" className="ghost" onClick={openPeriodPanel}>
+                  % Period
+                </button>
+                <button type="button" className="ghost sheet-fab" onClick={() => setSheetOpen(true)}>
+                  Edit {parse(date).toLocaleDateString('en', { day: 'numeric', month: 'short' })}
+                </button>
+              </div>
+            </div>
+          </div>
 
-      {isSheetMode && sheetOpen && appEl ? (
-        createPortal(sheetNodes, appEl)
-      ) : (
-        <DayEditor
-          key={date + JSON.stringify(y.records[date] || 0)}
-          y={y}
-          season={season}
-          tone={tone}
-          date={date}
-          onSave={onSave}
-          sheetOpen={false}
-          onCloseSheet={() => setSheetOpen(false)}
-        />
-      )}
-    </section>
+          <div className="card history-card">
+            <h2>Recent activity · {monthName(ym)}</h2>
+            {monthHistory.length === 0 ? (
+              <p className="mut small-note">No logged or scheduled past days in this month yet.</p>
+            ) : (
+              <div className="history-list">
+                {monthHistory.map((item) => (
+                  <button
+                    key={item.d}
+                    type="button"
+                    className={`history-item ${item.d === date ? 'is-selected' : ''}`}
+                    onClick={() => {
+                      setDate(item.d)
+                      setSheetOpen(true)
+                    }}
+                  >
+                    <span className="history-date mono">{item.d}</span>
+                    <StatusBadge
+                      tone={item.type === 'unmarked' ? 'warn' : item.type === 'holiday' ? 'neutral' : 'good'}
+                    >
+                      {item.label}
+                    </StatusBadge>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {isSheetMode && sheetOpen && appEl ? (
+          createPortal(sheetNodes, appEl)
+        ) : (
+          <DayEditor
+            key={date + JSON.stringify(y.records[date] || 0)}
+            y={y}
+            season={season}
+            tone={tone}
+            date={date}
+            onSave={onSave}
+            sheetOpen={false}
+            onCloseSheet={() => setSheetOpen(false)}
+          />
+        )}
+      </section>
+
+      <PeriodPercentageCard
+        y={y}
+        season={season}
+        tone={tone}
+        expanded={periodExpanded}
+        onToggle={setPeriodExpanded}
+        onApplyPeriod={onApplyPeriod}
+      />
+    </div>
   )
 }

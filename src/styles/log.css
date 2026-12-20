@@ -364,3 +364,177 @@
   max-width: 100%;
   flex: 1 1 180px;
 }
+
+.log-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cal-foot-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.rm-class-btn {
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  font-size: 12.5px;
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 36%, var(--line));
+}
+
+.removed-classes-bar {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.removed-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.removed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+}
+
+.removed-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ---------- Period Percentage Entry ---------- */
+.period-card {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.period-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.period-head h2 {
+  font-size: clamp(18px, 2.2vw, 22px);
+  margin: 0 0 2px;
+}
+
+.period-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.period-range-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.period-range-row label {
+  min-width: 150px;
+  flex: 0 1 180px;
+}
+
+.period-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.period-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.period-fill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.period-fill-row label {
+  flex: 0 1 200px;
+}
+
+.period-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.period-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.period-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.period-num-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.period-num-field input {
+  width: 82px;
+  min-width: 72px;
+}
+
+.period-preview {
+  min-width: 132px;
+  font-size: 12px;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .period-inputs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .period-preview {
+    width: 100%;
+    text-align: left;
+    min-width: 0;
+  }
+}
