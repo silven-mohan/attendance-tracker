@@ -284,12 +284,30 @@ export function drawSunbreakAndRainbow(ctx, width, height, lightX, sunbreak, isN
   ctx.restore()
 }
 
-export function drawLightningBolt(ctx, bolt, width, height) {
+/** Pre-render a single reusable vertical rain streak sprite to avoid per-particle createLinearGradient. */
+export function createRainStreakSprite() {
+  if (typeof document === 'undefined') return null
+  const c = document.createElement('canvas')
+  c.width = 6
+  c.height = 64
+  const ctx = c.getContext('2d')
+  if (!ctx) return null
+  const grad = ctx.createLinearGradient(0, 0, 0, 64)
+  grad.addColorStop(0, 'rgba(224, 244, 255, 0)')
+  grad.addColorStop(0.65, 'rgba(224, 244, 255, 0.78)')
+  grad.addColorStop(1, 'rgba(255, 255, 255, 1)')
+  ctx.fillStyle = grad
+  ctx.fillRect(2, 0, 2, 64)
+  return c
+}
+
+export function drawLightningBolt(ctx, bolt, width, height, isNight = false) {
   if (bolt.alpha <= 0.01 || bolt.count === 0) return
   ctx.save()
 
-  // Faint page-wide atmospheric flash
-  ctx.fillStyle = `rgba(214, 236, 255, ${(bolt.alpha * 0.14).toFixed(3)})`
+  // Softened page-wide atmospheric flash (capped below WCAG flash discomfort, softer at night)
+  const flashPeak = isNight ? 0.055 : 0.095
+  ctx.fillStyle = `rgba(214, 236, 255, ${(bolt.alpha * flashPeak).toFixed(3)})`
   ctx.fillRect(0, 0, width, height)
 
   ctx.lineCap = 'round'

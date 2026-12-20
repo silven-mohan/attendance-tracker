@@ -76,7 +76,7 @@ export function computeSkyState(minutes) {
   return { t, minutes: m, sunPos, moonPos, lightPos, isNight, starAlpha }
 }
 
-export default function useSkyClock(fixedMinutes = null) {
+export default function useSkyClock(fixedMinutes = null, subscribeResume = null) {
   const [state, setState] = useState(() => {
     if (fixedMinutes !== null && fixedMinutes !== undefined) {
       return computeSkyState(fixedMinutes)
@@ -100,6 +100,13 @@ export default function useSkyClock(fixedMinutes = null) {
     if (isOverride) return undefined
 
     const id = window.setInterval(sync, 20000)
+    if (typeof subscribeResume === 'function') {
+      const unsub = subscribeResume(sync)
+      return () => {
+        window.clearInterval(id)
+        unsub?.()
+      }
+    }
     const onVis = () => {
       if (!document.hidden) sync()
     }
@@ -108,7 +115,7 @@ export default function useSkyClock(fixedMinutes = null) {
       window.clearInterval(id)
       document.removeEventListener('visibilitychange', onVis)
     }
-  }, [fixedMinutes])
+  }, [fixedMinutes, subscribeResume])
 
   return state
 }

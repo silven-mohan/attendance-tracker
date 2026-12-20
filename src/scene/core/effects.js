@@ -21,6 +21,34 @@ export function resolveEffectsMode(pref, measuredLowPower = false) {
   return resolveEffectiveEffects(pref, runtimeTier).mode
 }
 
+const INTERACTIVE_UI_SELECTOR =
+  'button, a, input, select, textarea, label, [role="button"], .card, .modal-dialog, .sheet, nav, header, .toasts, .tab-pills'
+
+/**
+ * Return true if a pointer event should trigger ambient scene effects (gust/lightning/petal burst).
+ * Allows empty background and the interactive weather footer, ignores interactive UI surfaces.
+ */
+export function shouldTriggerScenePointer(target) {
+  if (!target || typeof target.closest !== 'function') return true
+  if (target.closest('[data-weather-surface]')) return true
+  if (target.closest(INTERACTIVE_UI_SELECTOR)) return false
+  return true
+}
+
+/** Rescale glass droplet positions proportionally on viewport resize instead of reseeding. */
+export function rescaleDroplets(drops, count, oldW, oldH, newW, newH) {
+  if (!drops || oldW <= 0 || oldH <= 0 || newW <= 0 || newH <= 0) return
+  const sx = newW / oldW
+  const sy = newH / oldH
+  for (let i = 0; i < count; i++) {
+    const d = drops[i]
+    if (!d) continue
+    d.x = Math.max(12, Math.min(newW - 12, d.x * sx))
+    d.y = Math.max(-20, Math.min(newH + 10, d.y * sy))
+    d.trailY = Math.max(-20, Math.min(d.y, d.trailY * sy))
+  }
+}
+
 /** Write scene and UI palette CSS custom properties onto a DOM element. */
 export function applySceneVars(el, palette, skyClock) {
   if (!el || !palette) return
