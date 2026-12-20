@@ -101,6 +101,10 @@ export function HolidaysStep({ f, set }) {
           />
         </label>
       </div>
+      <p className="mut small-note" style={{ marginTop: 8 }}>
+        National holidays adds 26 Jan (Republic Day), 15 Aug (Independence Day), 2 Oct (Gandhi Jayanti), and 25 Dec
+        (Christmas) inside your term dates.
+      </p>
       {icsMsg && (
         <p className="ok-note" role="status">
           {icsMsg}

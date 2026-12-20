@@ -94,6 +94,19 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
+@media (min-width: 768px) {
+  .rep th:nth-child(2),
+  .rep th:nth-child(3),
+  .rep th:nth-child(4),
+  .rep th:nth-child(6),
+  .rep td:nth-child(2),
+  .rep td:nth-child(3),
+  .rep td:nth-child(4),
+  .rep td:nth-child(6) {
+    text-align: right;
+  }
+}
+
 .rep td:first-child {
   font-weight: 600;
 }

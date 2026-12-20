@@ -179,6 +179,18 @@
   filter: drop-shadow(0 0 var(--glow-strength) color-mix(in srgb, var(--bad) 52%, transparent));
 }
 
+[data-state='caution'] .dial-conic-arc {
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 25%), rgba(255, 255, 255, 0.2), transparent 55%),
+    conic-gradient(
+      from 0deg,
+      color-mix(in srgb, var(--warn) 58%, #000) 0deg,
+      var(--warn) var(--p),
+      transparent var(--p) 360deg
+    );
+  filter: drop-shadow(0 0 var(--glow-strength) color-mix(in srgb, var(--warn) 48%, transparent));
+}
+
 [data-state='unreachable'] .dial-conic-arc {
   filter: saturate(0.45);
   -webkit-mask:
@@ -224,6 +236,10 @@
 [data-state='low'] .dial-comet {
   box-shadow: 0 0 14px 4px var(--bad);
   animation: headPulse 2.1s ease-in-out infinite;
+}
+
+[data-state='caution'] .dial-comet {
+  box-shadow: 0 0 12px 3px var(--warn);
 }
 
 [data-state='unreachable'] .dial-comet {

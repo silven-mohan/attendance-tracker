@@ -15,6 +15,7 @@ import { InAppBrowserWarning } from './InAppBrowserWarning'
 export function AuthForm({ mode, setMode, pendingShareId }) {
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
+  const [showPw, setShowPw] = useState(false)
   const [err, setErr] = useState('')
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
@@ -48,6 +49,10 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
     const cleanEmail = email.trim()
     if (!cleanEmail) {
       setErr('Please enter your email address.')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErr('Please enter a valid email address.')
       return
     }
     if (!pw) {
@@ -113,7 +118,7 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
         <span>or with email</span>
       </div>
 
-      <form className="auth-email-form" onSubmit={handleSubmit}>
+      <form className="auth-email-form" noValidate onSubmit={handleSubmit}>
         <label htmlFor="auth-email">
           Email
           <input
@@ -128,15 +133,26 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
         </label>
         <label htmlFor="auth-password">
           Password
-          <input
-            id="auth-password"
-            name="password"
-            type="password"
-            value={pw}
-            onChange={(e) => setPw(e.target.value)}
-            autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-            placeholder="••••••••"
-          />
+          <div className="pw-field">
+            <input
+              id="auth-password"
+              name="password"
+              type={showPw ? 'text' : 'password'}
+              value={pw}
+              onChange={(e) => setPw(e.target.value)}
+              autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+              placeholder={showPw ? 'Enter password' : '••••••••'}
+            />
+            <button
+              type="button"
+              className="ghost pw-toggle"
+              aria-pressed={showPw}
+              aria-label={showPw ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPw((v) => !v)}
+            >
+              {showPw ? 'Hide' : 'Show'}
+            </button>
+          </div>
         </label>
         {err && (
           <p className="err" role="alert">

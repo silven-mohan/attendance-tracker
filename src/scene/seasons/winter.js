@@ -460,7 +460,7 @@ export function syncCardRects(frostState, nowSec) {
   frostState.dirty = false
   if (needRescan) {
     frostState.lastScan = nowSec
-    const els = document.querySelectorAll('.card:not(.login-preview)')
+    const els = document.querySelectorAll('.card:not(.login-preview):not(.public-landing)')
     const seen = new Set(els)
     for (const el of frostState.cards.keys()) {
       if (!seen.has(el)) frostState.cards.delete(el)

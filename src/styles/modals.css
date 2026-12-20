@@ -63,6 +63,7 @@
 }
 
 .modal-backdrop {
+  display: block;
   position: fixed;
   inset: 0;
   z-index: var(--z-backdrop);
@@ -161,6 +162,12 @@
   width: 100%;
 }
 
+@media (min-width: 560px) {
+  .settings-menu .season-seg {
+    grid-template-columns: minmax(126px, 1.45fr) repeat(4, minmax(0, 1fr));
+  }
+}
+
 .settings-menu .season-seg button {
   justify-content: center;
   min-height: 38px;
@@ -226,9 +233,32 @@
     align-items: center;
   }
 
+  .share-active-grid.is-qr-expanded {
+    grid-template-columns: 1fr;
+  }
+
   .share-active-grid .qr-box {
     padding: 0;
   }
+}
+
+.qr-toggle-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  cursor: zoom-in;
+  display: flex;
+  justify-content: center;
+}
+
+.is-qr-expanded .qr-toggle-btn {
+  cursor: zoom-out;
+}
+
+.qr-toggle-btn:hover:not(:disabled) {
+  transform: none;
+  background: transparent;
 }
 
 .qr-box {
@@ -289,7 +319,7 @@
 
 .share-preview-shell {
   width: min(640px, 100%);
-  margin: 0 auto;
+  margin: auto;
 }
 
 .share-preview-card {

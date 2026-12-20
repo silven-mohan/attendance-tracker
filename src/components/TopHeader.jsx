@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 
+import { useEffect, useState } from 'react'
 import { SEASONS } from '../domain/calc'
 import { SEASON_META, TONE_LABEL } from '../constants'
 import { BrandMark } from './BrandMark'
+import { BellIcon, GearIcon, MoonIcon, SeasonIcon, SunIcon } from './ui/Icons'
 
 export function SeasonControls({ prefSeason, setSeason, season = '' }) {
   const autoLabel = season && SEASON_META[season] ? `Auto · ${SEASON_META[season].label}` : SEASON_META.auto.label
@@ -18,7 +20,7 @@ export function SeasonControls({ prefSeason, setSeason, season = '' }) {
           title={s === 'auto' ? autoLabel : SEASON_META[s].label}
         >
           <span className="s-ico season-ico-morph" key={`${s}-${prefSeason === s}`} aria-hidden="true">
-            {SEASON_META[s].icon}
+            <SeasonIcon season={s} size={14} />
           </span>
           <span className="s-lbl">{s === 'auto' && prefSeason === 'auto' ? autoLabel : SEASON_META[s].label}</span>
         </button>
@@ -74,6 +76,19 @@ export function TopHeader({
   settingsOpen,
   onOpenSettings,
 }) {
+  const [online, setOnline] = useState(true)
+  useEffect(() => {
+    if (typeof navigator === 'undefined') return undefined
+    const sync = () => setOnline(navigator.onLine !== false)
+    sync()
+    window.addEventListener('online', sync)
+    window.addEventListener('offline', sync)
+    return () => {
+      window.removeEventListener('online', sync)
+      window.removeEventListener('offline', sync)
+    }
+  }, [])
+
   const notifButton = (
     <button
       type="button"
@@ -83,7 +98,7 @@ export function TopHeader({
       aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
       onClick={onOpenNotif}
     >
-      <span aria-hidden="true">🔔</span>
+      <BellIcon size={18} />
       {unreadCount > 0 && (
         <span className="notif-badge mono" aria-hidden="true">
           {unreadCount > 9 ? '9+' : unreadCount}
@@ -94,11 +109,15 @@ export function TopHeader({
 
   const syncPill = demoMode ? (
     <span
-      className="sync-pill sync-demo"
+      className={`sync-pill sync-demo ${online ? '' : 'sync-offline'}`}
       role="status"
-      title="Local sample data — changes are not saved to your account"
+      title={
+        online
+          ? 'Local sample data — changes are not saved to your account'
+          : 'You are offline — sample data remains local'
+      }
     >
-      Demo · Local
+      {online ? 'Demo · Local' : 'Demo · Offline'}
     </span>
   ) : (
     <span
@@ -156,7 +175,7 @@ export function TopHeader({
             aria-label="Settings menu"
             onClick={onOpenSettings}
           >
-            <span aria-hidden="true">⚙</span>
+            <GearIcon size={18} />
           </button>
         </div>
       ) : (
@@ -170,7 +189,7 @@ export function TopHeader({
               aria-label={`Season theme: ${headerSeasonText}. Click to switch.`}
             >
               <span className="season-ico-morph" key={`${prefSeason}-${season}`} aria-hidden="true">
-                {SEASON_META[season]?.icon || '✦'}
+                <SeasonIcon season={season} size={15} />
               </span>
               {prefSeason === 'auto' ? (
                 <span className="auto-season-badge">{headerSeasonText}</span>
@@ -188,7 +207,7 @@ export function TopHeader({
               aria-label={`Switch surface theme (currently ${effectiveTone})`}
             >
               <span className="season-ico-morph" key={effectiveTone} aria-hidden="true">
-                {effectiveTone === 'light' ? '☀' : '☾'}
+                {effectiveTone === 'light' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
               </span>
             </button>
           )}
@@ -218,7 +237,7 @@ export function TopHeader({
             aria-label="Settings and account"
             onClick={onOpenSettings}
           >
-            <span aria-hidden="true">⚙</span>
+            <GearIcon size={17} />
             <span className="settings-lbl">Settings</span>
           </button>
         </div>

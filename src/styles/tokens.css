@@ -89,6 +89,7 @@
 
 /* ---------- Unified Day / Night Surface Families (interpolated live by Season.jsx) ---------- */
 [data-tone='light'] {
+  color-scheme: light;
   --ink: #131d30;
   --mut: #334155;
   --card: rgba(255, 253, 246, 0.9);
@@ -128,6 +129,7 @@
 }
 
 [data-tone='dark'] {
+  color-scheme: dark;
   --ink: #f1f8ff;
   --mut: #bfd8ef;
   --card: rgba(10, 24, 44, 0.86);

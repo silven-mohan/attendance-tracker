@@ -9,22 +9,39 @@
   html,
   body,
   .app {
+    color-scheme: light !important;
     background: #ffffff !important;
     color: #111827 !important;
     min-height: auto !important;
-    --ink: #111827;
-    --mut: #4b5563;
-    --card: #ffffff;
-    --card-2: #f9fafb;
-    --line: #d1d5db;
-    --line-strong: #9ca3af;
-    --input-bg: #f3f4f6;
-    --acc: #111827;
-    --on: #ffffff;
-    --good: #166534;
-    --bad: #9f1239;
-    --warn: #92400e;
-    --shadow: none;
+    --ink: #111827 !important;
+    --mut: #4b5563 !important;
+    --card: #ffffff !important;
+    --card-2: #f9fafb !important;
+    --surface-modal: #ffffff !important;
+    --surface-sticky: #ffffff !important;
+    --line: #d1d5db !important;
+    --line-strong: #9ca3af !important;
+    --input-bg: #f3f4f6 !important;
+    --acc: #111827 !important;
+    --acc-soft: #f3f4f6 !important;
+    --acc-border: #9ca3af !important;
+    --on: #ffffff !important;
+    --good: #166534 !important;
+    --good-soft: #ecfdf5 !important;
+    --good-border: #86efac !important;
+    --bad: #9f1239 !important;
+    --bad-soft: #fff1f2 !important;
+    --bad-border: #fda4af !important;
+    --warn: #92400e !important;
+    --warn-soft: #fffbeb !important;
+    --warn-border: #fcd34d !important;
+    --badge-danger-bg: #9f1239 !important;
+    --badge-danger-ink: #ffffff !important;
+    --badge-warn-bg: #fffbeb !important;
+    --badge-warn-ink: #92400e !important;
+    --badge-good-bg: #ecfdf5 !important;
+    --badge-good-ink: #166534 !important;
+    --shadow: none !important;
   }
 
   .sky,

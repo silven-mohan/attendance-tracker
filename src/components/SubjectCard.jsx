@@ -27,12 +27,14 @@ const SubjectCard = memo(function SubjectCard({
   const sNeed = simStats.need
   const sSpare = simStats.spare
   const activePct = simStats.pct
-  const isLow = activePct != null && activePct < s.target
+  const hasLogs = activePct != null
+  const isLow = hasLogs && activePct < s.target
 
   const isUnreachable = sNeed > sRemaining
-  const isBelowTarget = sNeed > 0
-  const adviceIcon = isUnreachable ? '✕' : isBelowTarget ? '!' : sSpare > 0 ? '✓' : '!'
-  const adviceTone = isUnreachable ? 'bad' : isBelowTarget ? 'warn' : sSpare > 0 ? 'good' : ''
+  const isBelowTarget = isLow && sNeed > 0
+  const isTermNeedOnly = hasLogs && !isLow && sSpare === 0 && sNeed > 0
+  const adviceIcon = isUnreachable ? '✕' : isBelowTarget ? '!' : sSpare > 0 || isTermNeedOnly ? '✓' : '•'
+  const adviceTone = isUnreachable ? 'bad' : isBelowTarget ? 'warn' : sSpare > 0 || isTermNeedOnly ? 'good' : ''
 
   const advice = isUnreachable
     ? `Can't reach ${s.target}% anymore`
@@ -41,8 +43,10 @@ const SubjectCard = memo(function SubjectCard({
       : sSpare > 0
         ? `Can miss ${sSpare} more`
         : sRemaining === 0 && sNeed === 0
-          ? `Finished at ${activePct != null ? activePct.toFixed(1) : s.target}%`
-          : `Right on ${s.target}% target`
+          ? `Finished at ${hasLogs ? activePct.toFixed(1) : s.target}%`
+          : isTermNeedOnly || (!hasLogs && sNeed > 0)
+            ? `Need ${sNeed} of ${sRemaining} left`
+            : `Right on ${s.target}% target`
 
   return (
     <article

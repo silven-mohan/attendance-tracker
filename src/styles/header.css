@@ -165,6 +165,10 @@
   flex-wrap: wrap;
 }
 
+.demo-banner-actions button {
+  min-height: 44px;
+}
+
 /* ---------- Tabs ---------- */
 .tabs {
   display: flex;
@@ -255,7 +259,9 @@
 }
 
 .season-ico-morph {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   animation: iconMorphPop var(--dur-med) var(--ease-spring) both;
 }
 

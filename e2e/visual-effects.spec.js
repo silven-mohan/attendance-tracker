@@ -166,4 +166,112 @@ test.describe('Scene effects, capability tiers, accessibility & motion', () => {
       }
     }
   })
+
+  test('desktop modal backdrop is visible and clicking outside dismisses modal', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/?season=autumn&tone=dark&t=18:30&fx=med')
+    await page.getByRole('button', { name: /Explore B\.Tech CSE Sample Workspace/i }).click()
+    await page.getByRole('button', { name: /Settings and account/i }).click()
+
+    const backdrop = page.locator('.modal-backdrop')
+    await expect(backdrop).toBeVisible()
+    await expect(backdrop).toHaveCSS('display', 'block')
+    await page.mouse.click(16, 16)
+    await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('Log calendar browses previous month without snapping back and supports arrow keys', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/?season=autumn&t=13:00&fx=med')
+    await page.getByRole('button', { name: /Explore B\.Tech CSE Sample Workspace/i }).click()
+    await page.getByRole('button', { name: 'Log', exact: true }).click()
+
+    const heading = page.locator('.mhead-mid b')
+    const initialMonth = (await heading.textContent())?.trim()
+    await page.getByRole('button', { name: 'Previous month' }).click()
+    await page.waitForTimeout(120)
+    const prevMonth = (await heading.textContent())?.trim()
+    expect(prevMonth).not.toBe(initialMonth)
+
+    await page.getByRole('button', { name: 'Next month' }).click()
+    await page.waitForTimeout(80)
+    const dayBtn = page.locator('.cal button:not([disabled])').nth(10)
+    await dayBtn.focus()
+    const beforeDate = await dayBtn.getAttribute('data-date')
+    await page.keyboard.press('ArrowRight')
+    const focusedDate = await page.evaluate(() => document.activeElement?.getAttribute('data-date'))
+    expect(focusedDate).not.toBe(beforeDate)
+  })
+
+  test('dark-mode print emulation overrides inline CSS variables for readable contrast', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/?season=autumn&tone=dark&t=18:30&fx=med')
+    await page.getByRole('button', { name: /Explore B\.Tech CSE Sample Workspace/i }).click()
+    await page.getByRole('button', { name: 'Reports', exact: true }).click()
+    await page.emulateMedia({ media: 'print' })
+
+    const colors = await page.evaluate(() => {
+      const app = document.querySelector('.app')
+      const cs = app ? getComputedStyle(app) : null
+      return {
+        ink: cs?.getPropertyValue('--ink').trim(),
+        mut: cs?.getPropertyValue('--mut').trim(),
+        colorScheme: cs?.colorScheme,
+      }
+    })
+    expect(colors.ink).toBe('#111827')
+    expect(colors.mut).toBe('#4b5563')
+    expect(colors.colorScheme).toBe('light')
+  })
+
+  test('QA fixes: password toggle, inline email check, 404 route, greeting clock, 100% card copy, dial caution', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/?season=summer&tone=dark&t=06:00&fx=med')
+
+    // Password show/hide toggle & inline email validation (BUG-012)
+    const pwInput = page.locator('#auth-password')
+    await expect(pwInput).toHaveAttribute('type', 'password')
+    await page.getByRole('button', { name: 'Show password' }).click()
+    await expect(pwInput).toHaveAttribute('type', 'text')
+    await page.locator('#auth-email').fill('not-an-email')
+    await page.locator('#auth-password').fill('secret123')
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+    await expect(page.getByRole('alert')).toContainText('valid email')
+
+    // Greeting honors ?t=06:00 (BUG-016) + color-scheme: dark (BUG-005)
+    await page.getByRole('button', { name: /Explore B\.Tech CSE Sample Workspace/i }).click()
+    await expect(page.locator('.hero-top .mono-tag')).toContainText('Good morning')
+    const scheme = await page.evaluate(() => getComputedStyle(document.querySelector('.app')).colorScheme)
+    expect(scheme).toBe('dark')
+
+    // 100% lab card avoids warning "! Attend next" (BUG-010) & dial uses caution state when overall >= target (BUG-018)
+    await expect(page.locator('.ring-wrap')).toHaveAttribute('data-state', 'caution')
+    const labCard = page.locator('article.sub', { hasText: 'DBMS Laboratory' })
+    await expect(labCard.locator('.advice')).not.toHaveClass(/warn/)
+    await expect(labCard.locator('.advice')).not.toContainText('Attend next')
+
+    // Settings has no duplicate bottom "Sign in / Create account" in demo mode + Notification center spelling (BUG-019)
+    await page.getByRole('button', { name: /Settings and account/i }).click()
+    await expect(page.getByRole('button', { name: 'Sign in / Create account' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.getByRole('button', { name: /Notifications/i }).click()
+    await expect(page.getByRole('heading', { name: 'Notification center' })).toBeVisible()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+
+    // Share modal enlarges QR (BUG-015)
+    await page.getByRole('button', { name: 'Share structure' }).click()
+    await page.getByRole('button', { name: /Create link for/i }).click()
+    const qrSvg = page.locator('.qr-box svg')
+    await expect(qrSvg).toHaveAttribute('width', '132')
+    await page.getByRole('button', { name: 'Enlarge QR', exact: true }).click()
+    await expect(qrSvg).toHaveAttribute('width', '248')
+
+    // Unknown route shows friendly 404 card (BUG-013)
+    await page.goto('/nonexistent-qa-route-12345')
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+    await page.getByRole('button', { name: 'Go to Attendance Tracker' }).click()
+    await expect(page.locator('.login.card')).toBeVisible()
+  })
 })

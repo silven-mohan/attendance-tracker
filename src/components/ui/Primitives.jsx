@@ -105,7 +105,7 @@ export function Dialog({ label, title, onClose, children, className = '' }) {
 
   return (
     <>
-      <div className="sheet-backdrop modal-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="modal-backdrop" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
         tabIndex={-1}

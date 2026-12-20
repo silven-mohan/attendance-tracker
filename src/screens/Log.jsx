@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   applyClassPercentages,
@@ -598,6 +598,9 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
   const [classBulkExpanded, setClassBulkExpanded] = useState(false)
   const [justLoggedDate, setJustLoggedDate] = useState(null)
   const isSheetMode = useMediaQuery('(max-width: 820px)')
+  const prevDateRef = useRef(date)
+  const calGridRef = useRef(null)
+  const pendingFocusDateRef = useRef(null)
 
   const handleDaySave = (d, rec, btnEl) => {
     onSave(d, rec, btnEl)
@@ -608,12 +611,39 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
   }
 
   useEffect(() => {
+    if (prevDateRef.current === date) return
+    prevDateRef.current = date
     const nextYm = date.slice(0, 7)
-    if (nextYm !== ym) {
-      setCalDir(nextYm >= ym ? 1 : -1)
-      setYm(nextYm)
-    }
+    setYm((curYm) => {
+      if (nextYm === curYm) return curYm
+      setCalDir(nextYm >= curYm ? 1 : -1)
+      return nextYm
+    })
+  }, [date])
+
+  useEffect(() => {
+    const target = pendingFocusDateRef.current
+    if (!target || target.slice(0, 7) !== ym) return
+    pendingFocusDateRef.current = null
+    const btn = calGridRef.current?.querySelector(`button[data-date="${target}"]`)
+    btn?.focus()
   }, [date, ym])
+
+  const handleCalKeyDown = (e, curDate) => {
+    let delta = 0
+    if (e.key === 'ArrowLeft') delta = -1
+    else if (e.key === 'ArrowRight') delta = 1
+    else if (e.key === 'ArrowUp') delta = -7
+    else if (e.key === 'ArrowDown') delta = 7
+    if (!delta) return
+    e.preventDefault()
+    const base = parse(curDate)
+    base.setDate(base.getDate() + delta)
+    const next = iso(base)
+    if (next < y.start || next > y.end) return
+    pendingFocusDateRef.current = next
+    setDate(next)
+  }
 
   useEffect(() => {
     if (!sheetOpen || !isSheetMode) return undefined
@@ -729,7 +759,7 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
                 ›
               </button>
             </div>
-            <div className={`cal ${calDir > 0 ? 'cal-next' : 'cal-prev'}`} key={ym}>
+            <div ref={calGridRef} className={`cal ${calDir > 0 ? 'cal-next' : 'cal-prev'}`} key={ym}>
               {'SMTWTFS'.split('').map((c, i) => (
                 <span key={i} className="dh">
                   {c}
@@ -744,9 +774,11 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
                   <button
                     key={d}
                     type="button"
+                    data-date={d}
                     disabled={st === 'out'}
                     style={style}
                     className={`${st} ${d === date ? 'sel' : ''} ${d === today ? 'is-today' : ''} ${d === justLoggedDate ? 'is-just-logged' : ''}`}
+                    onKeyDown={(e) => handleCalKeyDown(e, d)}
                     onClick={() => {
                       setDate(d)
                       setSheetOpen(true)
@@ -804,7 +836,9 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
                       setSheetOpen(true)
                     }}
                   >
-                    <span className="history-date mono">{item.d}</span>
+                    <span className="history-date">
+                      {parse(item.d).toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' })}
+                    </span>
                     <StatusBadge
                       tone={item.type === 'unmarked' ? 'warn' : item.type === 'holiday' ? 'neutral' : 'good'}
                     >

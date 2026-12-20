@@ -37,7 +37,8 @@ export default function LightDial({ p, t, R, C, isSim, realP, displayPct, status
   const clampedT = Math.max(1, Math.min(100, t))
   const angleDeg = phase === 'init' ? 0 : clampedP * 3.6
   const targetDeg = clampedT * 3.6
-  const dialState = statusTone === 'bad' ? 'unreachable' : statusTone === 'warn' || clampedP < clampedT ? 'low' : 'safe'
+  const dialState =
+    statusTone === 'bad' ? 'unreachable' : clampedP < clampedT ? 'low' : statusTone === 'warn' ? 'caution' : 'safe'
   const dialVars = { '--p': `${angleDeg.toFixed(2)}deg`, '--t-deg': `${targetDeg.toFixed(2)}deg` }
 
   const safeStartLen = (C * (100 - clampedT)) / 100
@@ -154,7 +155,12 @@ export default function LightDial({ p, t, R, C, isSim, realP, displayPct, status
             className="arc dial-svg-fallback"
             style={{
               strokeDasharray: `${(C * (phase === 'init' ? 0 : clampedP)) / 100} ${C}`,
-              stroke: dialState === 'low' ? 'var(--bad)' : 'var(--light-color, var(--acc))',
+              stroke:
+                dialState === 'low'
+                  ? 'var(--bad)'
+                  : dialState === 'caution'
+                    ? 'var(--warn)'
+                    : 'var(--light-color, var(--acc))',
             }}
             transform="rotate(-90 100 100)"
           />

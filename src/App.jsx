@@ -140,6 +140,13 @@ function AppInner() {
     setDate(iso(new Date()))
   }, [])
 
+  const [notFoundPath, setNotFoundPath] = useState(() => {
+    if (typeof window === 'undefined') return null
+    const p = window.location.pathname || '/'
+    if (p === '/' || p === '/index.html') return null
+    if (extractShareRoute(p, window.location.hash)) return null
+    return p
+  })
   const [shareRoute, setShareRoute] = useState(() => {
     if (typeof window === 'undefined') return null
     return extractShareRoute(window.location.pathname, window.location.hash)
@@ -259,6 +266,11 @@ function AppInner() {
         resetDemoData={resetDemoData}
         shareRoute={shareRoute}
         dismissShareRoute={dismissShareRoute}
+        notFoundPath={notFoundPath}
+        dismissNotFound={() => {
+          setNotFoundPath(null)
+          if (typeof window !== 'undefined') window.history.replaceState(null, '', '/')
+        }}
         year={year}
         showSetup={showSetup}
         setEffects={setEffects}
@@ -306,6 +318,8 @@ function AppShell({
   resetDemoData,
   shareRoute,
   dismissShareRoute,
+  notFoundPath,
+  dismissNotFound,
   year,
   showSetup,
   setEffects,
@@ -408,6 +422,39 @@ function AppShell({
         <Suspense fallback={<SkeletonLoader />}>
           <VerifyEmail user={user} onRefresh={refreshAuthUser} onSignOut={handleSignOut} onStartDemo={toggleDemoMode} />
         </Suspense>
+        {sceneReady && effectsMode !== 'off' && (
+          <Suspense fallback={null}>
+            <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
+          </Suspense>
+        )}
+      </div>
+    )
+  }
+
+  if (notFoundPath && !shareRoute) {
+    return (
+      <div
+        className="app"
+        ref={setAppEl}
+        data-season={season}
+        data-tone={effectiveTone}
+        data-tod={tod}
+        data-mood="neutral"
+      >
+        {renderScene({ name: season, tod, todayMd, effectsMode })}
+        <div className="shell" style={{ marginBlock: 'auto' }}>
+          <div className="card load-error" role="alert">
+            <h1>Page not found</h1>
+            <p className="mut">
+              We couldn’t find <code>{notFoundPath}</code>. Check the address or head back to Attendance Tracker.
+            </p>
+            <div className="acts">
+              <button type="button" className="big" onClick={dismissNotFound}>
+                Go to Attendance Tracker
+              </button>
+            </div>
+          </div>
+        </div>
         {sceneReady && effectsMode !== 'off' && (
           <Suspense fallback={null}>
             <WeatherFooter season={season} todayMd={todayMd} effectsMode={effectsMode} />
@@ -906,8 +953,6 @@ function AppShell({
             <NotificationCenter
               year={year}
               notifications={notifications}
-              muteCelebrations={muteCelebrations}
-              onToggleMute={toggleMuteCelebrations}
               onMarkAllRead={() =>
                 activePatch((d) => {
                   const p = (d.prefs ||= {})

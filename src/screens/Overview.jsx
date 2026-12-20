@@ -14,11 +14,13 @@ import {
 } from '../domain/calc'
 import { computeRecoveryPlan } from '../domain/events'
 import { pct } from '../constants'
+import { getMinutesNow } from '../scene/core/useSkyClock'
 import { CountUp } from '../components/CountUp'
 import LightDial from '../components/LightDial'
 import SubjectCard from '../components/SubjectCard'
 import { Step } from '../components/Step'
 import { EmptyState, StatusBadge } from '../components/ui/Primitives'
+import { FlameIcon } from '../components/ui/Icons'
 
 export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
   const today = iso(new Date())
@@ -47,7 +49,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
 
   const todayClasses = useMemo(() => todayRows.reduce((sum, x) => sum + x.c, 0), [todayRows])
   const todayRec = (y.records || {})[today]
-  const hr = new Date().getHours()
+  const hr = Math.floor(getMinutesNow().minutes / 60)
   const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'
 
   const summary = useMemo(() => overallSummary(st, { a: simAtt, m: simMiss }), [st, simAtt, simMiss])
@@ -137,7 +139,7 @@ export default function Overview({ y, season, tone, goLog, onQuickSaveToday }) {
                   data-tier={streak >= 7 ? '3' : streak >= 3 ? '2' : '1'}
                   aria-hidden="true"
                 >
-                  🔥
+                  <FlameIcon size={13} />
                 </span>{' '}
                 {streak}-day streak
               </StatusBadge>

@@ -332,6 +332,15 @@
   .steppers {
     width: 100%;
     justify-content: space-between;
+    gap: 10px;
+  }
+
+  .steppers .quick-mark-btns {
+    flex: 1 1 auto;
+  }
+
+  .steppers .rm-class-btn {
+    margin-left: auto;
   }
 
   .min-pct-input {

@@ -5,16 +5,7 @@ import { iso, stats, unmarkedDays } from '../domain/calc'
 import { computeRecoveryPlan } from '../domain/events'
 import { Dialog } from './ui/Primitives'
 
-export default function NotificationCenter({
-  year,
-  notifications,
-  muteCelebrations,
-  onToggleMute,
-  onMarkAllRead,
-  onClear,
-  onOpenDate,
-  onClose,
-}) {
+export default function NotificationCenter({ year, notifications, onMarkAllRead, onClear, onOpenDate, onClose }) {
   const today = iso(new Date())
   const st = useMemo(() => (year ? stats(year, today) : null), [year, today])
   const recoveryPlans = useMemo(() => {
@@ -26,17 +17,10 @@ export default function NotificationCenter({
   const unmarked = useMemo(() => (year ? unmarkedDays(year, today) : []), [year, today])
 
   return (
-    <Dialog label="Notification centre" title="Notification centre" onClose={onClose} className="notif-modal">
-      <label className="settings-check" htmlFor="notif-mute-celebrations">
-        <input
-          id="notif-mute-celebrations"
-          name="muteCelebrations"
-          type="checkbox"
-          checked={muteCelebrations}
-          onChange={onToggleMute}
-        />
-        <span>Mute celebrations &amp; confetti</span>
-      </label>
+    <Dialog label="Notification center" title="Notification center" onClose={onClose} className="notif-modal">
+      <p className="mut small-note" style={{ margin: 0 }}>
+        Celebrations &amp; reminder preferences live in Settings.
+      </p>
 
       {(unmarked.length > 0 || recoveryPlans.length > 0) && (
         <div className="notif-insights">

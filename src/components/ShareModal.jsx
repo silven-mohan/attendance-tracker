@@ -42,6 +42,7 @@ export default function ShareModal({ user, year, demoMode = false, onExitDemo, o
   const [info, setInfo] = useState('')
   const [err, setErr] = useState('')
   const [copiedKey, setCopiedKey] = useState(null)
+  const [qrExpanded, setQrExpanded] = useState(false)
 
   const uid = user?.uid
 
@@ -181,7 +182,7 @@ export default function ShareModal({ user, year, demoMode = false, onExitDemo, o
       )}
 
       {activeUrl && (
-        <div className="share-active-box share-active-grid">
+        <div className={`share-active-box share-active-grid ${qrExpanded ? 'is-qr-expanded' : ''}`}>
           <div className="share-active-controls">
             <label htmlFor="share-active-url">
               Share link
@@ -197,6 +198,14 @@ export default function ShareModal({ user, year, demoMode = false, onExitDemo, o
               <button type="button" onClick={() => copyUrl(activeUrl, activeKey)}>
                 {copiedKey === activeKey ? '✓ Copied link' : 'Copy link'}
               </button>
+              <button
+                type="button"
+                className="ghost"
+                aria-pressed={qrExpanded}
+                onClick={() => setQrExpanded((v) => !v)}
+              >
+                {qrExpanded ? 'Shrink QR' : 'Enlarge QR'}
+              </button>
               {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
                 <button type="button" className="ghost" onClick={nativeShare}>
                   Share…
@@ -204,7 +213,14 @@ export default function ShareModal({ user, year, demoMode = false, onExitDemo, o
               )}
             </div>
           </div>
-          <QrCode value={activeUrl} size={132} />
+          <button
+            type="button"
+            className="qr-toggle-btn"
+            aria-label={qrExpanded ? 'Shrink QR code' : 'Enlarge QR code for easier scanning'}
+            onClick={() => setQrExpanded((v) => !v)}
+          >
+            <QrCode value={activeUrl} size={qrExpanded ? 248 : 132} />
+          </button>
         </div>
       )}
 

@@ -8,6 +8,7 @@ import { deleteAccountCompletely } from '../services/persistence'
 import { iso, validateBackupPayload } from '../domain/calc'
 import { TONE_LABEL } from '../constants'
 import { Dialog } from './ui/Primitives'
+import { MoonIcon, SunIcon } from './ui/Icons'
 
 export default function SettingsModal({
   user,
@@ -190,7 +191,7 @@ export default function SettingsModal({
         <div className="settings-inline-row">
           <span>Surface theme</span>
           <button type="button" className="ghost tone-btn" onClick={cycleTone}>
-            {effectiveTone === 'light' ? '☀' : '☾'} {TONE_LABEL[prefTone]}
+            {effectiveTone === 'light' ? <SunIcon size={15} /> : <MoonIcon size={15} />} {TONE_LABEL[prefTone]}
           </button>
         </div>
         <div className="settings-row">
@@ -383,7 +384,7 @@ export default function SettingsModal({
           >
             Sign out
           </button>
-        ) : (
+        ) : !demoMode ? (
           <button
             type="button"
             className="big"
@@ -394,6 +395,8 @@ export default function SettingsModal({
           >
             Sign in / Create account
           </button>
+        ) : (
+          <span className="mut small-note">Local demo — changes are not synced to an account.</span>
         )}
         {!demoMode &&
           (confirmDeleteAcct ? (
