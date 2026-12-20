@@ -62,7 +62,7 @@ export default function Celestials({ season, skyClock }) {
               r={s.r * 0.135}
               fill={s.warm ? '#fde68a' : '#e0f2fe'}
               opacity={s.o}
-              className={s.twinkle ? 'star-twinkle' : undefined}
+              className={s.twinkle ? 'star-twinkle fx-loop' : undefined}
               style={s.twinkle ? { animationDelay: `${(idx % 9) * 0.55}s` } : undefined}
             />
           ))}

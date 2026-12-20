@@ -69,7 +69,7 @@ export default function CloudLayer({ season, skyClock, palette, opacity = 1, lay
           }}
         >
           <svg
-            className="cloud-svg"
+            className="cloud-svg fx-loop"
             viewBox="0 0 112 58"
             style={{
               animationDuration: `${c.dur}s`,
@@ -83,7 +83,7 @@ export default function CloudLayer({ season, skyClock, palette, opacity = 1, lay
 
       {/* Far horizon atmospheric mist band */}
       <div
-        className="horizon-mist"
+        className="horizon-mist fx-loop"
         style={{
           background: `radial-gradient(ellipse 95% 100% at 50% 65%, ${palette.fog}, transparent 74%)`,
         }}

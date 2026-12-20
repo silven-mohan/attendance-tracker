@@ -1,41 +1,47 @@
 // SPDX-License-Identifier: MIT
 
-import { useEffect, useState } from 'react'
+import { useSceneRuntime } from '../core/SceneRuntimeContext'
 
-// Multi-stop atmospheric sky gradient, single-source directional glow,
-// gentle summer daytime horizon heat-shimmer (disabled on low-power / reduced-motion),
+// Multi-stop atmospheric sky gradient with stacked opacity crossfade
+// (replaces expensive inheriting @property color transitions),
+// single-source directional glow, tier-gated summer horizon heat shimmer,
 // and subtle film grain.
 
-const isLowCore = () => typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4
+function gradientStyleFor(p) {
+  if (!p) return undefined
+  return {
+    background: `radial-gradient(860px 520px at var(--light-x, 52%) var(--light-y, 18%), ${p.glow}, transparent 64%), linear-gradient(180deg, ${p.skyTop} 0%, ${p.skyMid} 48%, ${p.skyBot} 82%, ${p.ground} 100%)`,
+  }
+}
 
-export default function SkyGradient({ season, skyClock, palette }) {
+export default function SkyGradient({ season, skyClock, palette, prevPalette = null, incomingOpacity = 1 }) {
+  const { tierConfig, reducedMotion } = useSceneRuntime()
   const { sunPos } = skyClock
-  const [reducedMotion, setReducedMotion] = useState(
-    () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-  )
 
-  useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-    if (!mq) return undefined
-    const onChange = (e) => setReducedMotion(e.matches)
-    mq.addEventListener?.('change', onChange)
-    return () => mq.removeEventListener?.('change', onChange)
-  }, [])
-
-  const lowPower = isLowCore()
   const sunGlowOpacity = sunPos.visible ? Math.max(0.16, Math.min(0.88, (sunPos.altitude + 0.15) * 0.9)) : 0.16
-
-  // Tiny-amplitude heat-shimmer on the summer horizon band during hot daytime; disabled on low-power
-  const showHeatShimmer = season === 'summer' && !lowPower && !reducedMotion && sunPos.visible && sunPos.altitude > 0.18
+  const showHeatShimmer =
+    season === 'summer' && tierConfig.heatShimmer && !reducedMotion && sunPos.visible && sunPos.altitude > 0.18
 
   return (
     <div className="sky-gradient-layer">
-      <div className="sky-base" />
+      {prevPalette && (
+        <div
+          className="sky-base sky-base-prev"
+          style={{ ...gradientStyleFor(prevPalette), opacity: +(1 - incomingOpacity).toFixed(3) }}
+        />
+      )}
+      <div
+        className="sky-base sky-base-curr"
+        style={{
+          ...gradientStyleFor(palette),
+          opacity: prevPalette ? +incomingOpacity.toFixed(3) : 1,
+        }}
+      />
       <div
         className="sky-scatter"
         style={{
           opacity: sunGlowOpacity,
-          background: `radial-gradient(62vw 58vh at var(--light-x, 50%) var(--light-y, 20%), ${palette.lightColor}33 0%, var(--glow) 34%, transparent 72%)`,
+          background: `radial-gradient(62vw 58vh at var(--light-x, 50%) var(--light-y, 20%), ${palette.lightColor}33 0%, ${palette.glow} 34%, transparent 72%)`,
         }}
       />
       <div
@@ -59,7 +65,14 @@ export default function SkyGradient({ season, skyClock, palette }) {
             </linearGradient>
           </defs>
           <g filter="url(#summer-heat-shimmer)">
-            <rect className="shimmer-strip" x="-60" y="24" width="1320" height="92" fill="url(#heat-band-grad)" />
+            <rect
+              className="shimmer-strip fx-loop"
+              x="-60"
+              y="24"
+              width="1320"
+              height="92"
+              fill="url(#heat-band-grad)"
+            />
           </g>
         </svg>
       )}

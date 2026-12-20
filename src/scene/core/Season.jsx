@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: MIT
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { computePalette } from './palettes'
-import { applySceneVars, detectDeviceLowPower } from './effects'
+import { blendPalettes, computePalette } from './palettes'
+import { applySceneVars } from './effects'
+import { useSceneRuntime } from './SceneRuntimeContext'
 import useSkyClock from './useSkyClock'
 import SkyGradient from '../components/SkyGradient'
 import Celestials from '../components/Celestials'
 import CloudLayer from '../components/CloudLayer'
 import Ridges from '../components/Ridges'
 import Particles from './SceneCanvas'
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 function FestivalOverlay({ md }) {
   if (md === '01-26' || md === '08-15') {
@@ -18,7 +21,7 @@ function FestivalOverlay({ md }) {
     return (
       <div className="festival-lights">
         {Array.from({ length: 14 }, (_, i) => (
-          <span key={i} style={{ '--i': i }} />
+          <span key={i} className="fx-loop" style={{ '--i': i }} />
         ))}
       </div>
     )
@@ -26,23 +29,16 @@ function FestivalOverlay({ md }) {
   return null
 }
 
-export default function Season({
-  name,
-  tod = 'day',
-  todayMd = '',
-  fixedMinutes = null,
-  frost = true,
-  effectsMode = 'auto',
-  onMeasuredLowPower,
-}) {
+export default function Season({ name, tod = 'day', todayMd = '', fixedMinutes = null, frost = true, effectsMode = 'auto' }) {
   const skyRef = useRef(null)
-  const skyClock = useSkyClock(fixedMinutes)
+  const runtime = useSceneRuntime()
+  const skyClock = useSkyClock(fixedMinutes, runtime.subscribeResume)
 
   // Read active UI tone ('light' | 'dark') & optional data-frost override from parent .app
   const [tone, setTone] = useState(() => (name === 'summer' ? 'light' : 'dark'))
   const [appFrost, setAppFrost] = useState(null)
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const appEl = skyRef.current?.closest('.app')
     if (!appEl) return undefined
     const syncAttrs = () => {
@@ -60,87 +56,109 @@ export default function Season({
   const frostParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('frost') : null
   const effectiveFrost = frostParam === '0' ? false : appFrost !== null ? appFrost : Boolean(frost)
 
-  const palette = useMemo(() => computePalette(name, skyClock.minutes, tone), [name, skyClock.minutes, tone])
+  const targetPalette = useMemo(() => computePalette(name, skyClock.minutes, tone), [name, skyClock.minutes, tone])
 
-  // 900ms crossfade state when season prop changes
-  const prevSeasonRef = useRef(name)
-  const prevPaletteRef = useRef(palette)
-  const [crossfade, setCrossfade] = useState(null)
+  // Low-frequency JS palette interpolation between 20s clock ticks so card tint & --scene-lum never visibly step
+  const [displayPalette, setDisplayPalette] = useState(targetPalette)
+  const lastPaletteRef = useRef(targetPalette)
+  const lastSeasonForPalRef = useRef(name)
+  const lastToneForPalRef = useRef(tone)
 
   useEffect(() => {
-    if (prevSeasonRef.current === name) {
+    // Season/tone switches snap displayPalette immediately and let the stacked layer crossfade handle the transition
+    if (lastSeasonForPalRef.current !== name || lastToneForPalRef.current !== tone || runtime.reducedMotion) {
+      lastSeasonForPalRef.current = name
+      lastToneForPalRef.current = tone
+      lastPaletteRef.current = targetPalette
+      setDisplayPalette(targetPalette)
       return undefined
     }
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    const outgoingSeason = prevSeasonRef.current
-    const outgoingPalette = prevPaletteRef.current
-    prevSeasonRef.current = name
+    const startPal = lastPaletteRef.current
+    if (startPal.skyMid === targetPalette.skyMid && startPal.ui.card === targetPalette.ui.card && startPal.sceneLum === targetPalette.sceneLum) {
+      setDisplayPalette(targetPalette)
+      return undefined
+    }
+    const STEPS = 10
+    const INTERVAL_MS = 120
+    let step = 0
+    const timer = window.setInterval(() => {
+      step++
+      const t = step / STEPS
+      const blended = t >= 1 ? targetPalette : blendPalettes(startPal, targetPalette, t)
+      lastPaletteRef.current = blended
+      setDisplayPalette(blended)
+      if (t >= 1) window.clearInterval(timer)
+    }, INTERVAL_MS)
+    return () => window.clearInterval(timer)
+  }, [name, tone, targetPalette, runtime.reducedMotion])
 
-    if (reduced) {
+  // Synchronous crossfade via React's derived state pattern so the incoming season layer
+  // paints at opacity 0 on its VERY FIRST paint (zero flash, zero ref reads during render).
+  const [prevSnapshot, setPrevSnapshot] = useState({ season: name, palette: targetPalette })
+  const [crossfade, setCrossfade] = useState(null)
+
+  if (prevSnapshot.season !== name) {
+    const outgoingSeason = prevSnapshot.season
+    const outgoingPalette = prevSnapshot.palette
+    setPrevSnapshot({ season: name, palette: displayPalette })
+    if (runtime.reducedMotion) {
       setCrossfade(null)
-      return undefined
+    } else {
+      setCrossfade({
+        prevSeason: outgoingSeason,
+        prevPalette: outgoingPalette,
+        entering: false,
+      })
     }
+  } else if (prevSnapshot.palette !== displayPalette) {
+    setPrevSnapshot({ season: name, palette: displayPalette })
+  }
 
-    setCrossfade({
-      prevSeason: outgoingSeason,
-      prevPalette: outgoingPalette,
-      entering: false,
-    })
+  const isFading = Boolean(crossfade)
+  const isEntering = Boolean(crossfade?.entering)
 
+  useIsomorphicLayoutEffect(() => {
+    if (!isFading || isEntering) return undefined
     const rafId = window.requestAnimationFrame(() => {
       setCrossfade((cur) => (cur ? { ...cur, entering: true } : null))
     })
     const timer = window.setTimeout(() => {
       setCrossfade(null)
     }, 920)
-
     return () => {
       window.cancelAnimationFrame(rafId)
       window.clearTimeout(timer)
     }
-  }, [name])
+  }, [isFading, isEntering])
 
-  // Keep prevPaletteRef synced to current tod/tone so outgoing crossfade never flashes stale colours
-  useEffect(() => {
-    prevPaletteRef.current = palette
-  }, [palette])
-
-  // Sync tab-hidden pause & low-power attributes onto .app for CSS animations (shimmer, tilt, pulses)
-  useEffect(() => {
-    const appEl = skyRef.current?.closest('.app')
-    if (!appEl) return undefined
-    const lowPower = effectsMode === 'lite' || (effectsMode !== 'full' && detectDeviceLowPower())
-    appEl.setAttribute('data-low-power', lowPower ? 'true' : 'false')
-    const syncHidden = () => {
-      appEl.setAttribute('data-paused', document.hidden ? 'true' : 'false')
-    }
-    syncHidden()
-    document.addEventListener('visibilitychange', syncHidden)
-    return () => document.removeEventListener('visibilitychange', syncHidden)
-  }, [effectsMode])
-
-  // Write scene & UI variables on .sky (and mirror onto .app + document ground so --bg and UI tokens adapt seamlessly)
-  useLayoutEffect(() => {
+  // Write scene & UI variables on .sky + .app + document ground (single place for palette tokens; no runtime attrs)
+  useIsomorphicLayoutEffect(() => {
     const skyEl = skyRef.current
     if (!skyEl) return
-    applySceneVars(skyEl, palette, skyClock)
+    applySceneVars(skyEl, displayPalette, skyClock)
     const appEl = skyEl.closest('.app')
-    if (appEl) applySceneVars(appEl, palette, skyClock)
-    if (palette?.ground) {
-      document.documentElement.style.setProperty('--ground', palette.ground)
-      document.documentElement.style.backgroundColor = palette.ground
-      document.body.style.backgroundColor = palette.ground
+    if (appEl) applySceneVars(appEl, displayPalette, skyClock)
+    if (displayPalette?.ground) {
+      document.documentElement.style.setProperty('--ground', displayPalette.ground)
+      document.documentElement.style.backgroundColor = displayPalette.ground
+      document.body.style.backgroundColor = displayPalette.ground
     }
-  }, [palette, skyClock])
+  }, [displayPalette, skyClock])
 
   const incomingOpacity = crossfade ? (crossfade.entering ? 1 : 0) : 1
   const outgoingOpacity = crossfade ? (crossfade.entering ? 0 : 1) : 0
 
   return (
     <div ref={skyRef} className="sky" data-season-scene={name} data-tod-scene={tod} aria-hidden="true">
-      <SkyGradient season={name} skyClock={skyClock} palette={palette} />
+      <SkyGradient
+        season={name}
+        skyClock={skyClock}
+        palette={displayPalette}
+        prevPalette={crossfade ? crossfade.prevPalette : null}
+        incomingOpacity={incomingOpacity}
+      />
 
-      <Celestials season={name} skyClock={skyClock} palette={palette} />
+      <Celestials season={name} skyClock={skyClock} palette={displayPalette} />
 
       {crossfade && (
         <div className="season-crossfade" style={{ opacity: outgoingOpacity }}>
@@ -155,18 +173,17 @@ export default function Season({
       )}
 
       <div className="season-crossfade" style={{ opacity: incomingOpacity }}>
-        <CloudLayer season={name} skyClock={skyClock} palette={palette} layerId="curr" />
-        <Ridges season={name} skyClock={skyClock} palette={palette} layerId="curr" />
+        <CloudLayer season={name} skyClock={skyClock} palette={displayPalette} layerId="curr" />
+        <Ridges season={name} skyClock={skyClock} palette={displayPalette} layerId="curr" />
       </div>
 
       <Particles
         skyRef={skyRef}
         season={name}
         skyClock={skyClock}
-        palette={palette}
+        palette={displayPalette}
         frost={effectiveFrost}
         effectsMode={effectsMode}
-        onMeasuredLowPower={onMeasuredLowPower}
       />
 
       <FestivalOverlay md={todayMd} />

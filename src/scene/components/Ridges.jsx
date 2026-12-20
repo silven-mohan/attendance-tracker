@@ -129,7 +129,7 @@ export default function Ridges({ season, skyClock, palette, opacity = 1, layerId
 
           {geo.pines && <path d={geo.pines} fill={palette.ground} fillOpacity="0.92" />}
           {geo.canopies.length > 0 && (
-            <g fill={palette.ground} fillOpacity="0.88" className="sway-canopy">
+            <g fill={palette.ground} fillOpacity="0.88" className="sway-canopy fx-loop">
               {geo.canopies.map((c, idx) => (
                 <circle key={idx} cx={c.cx} cy={c.cy} r={c.r} />
               ))}
@@ -145,7 +145,7 @@ export default function Ridges({ season, skyClock, palette, opacity = 1, layerId
                 height="5"
                 rx="1"
                 fill={cabinLit ? '#fde047' : palette.ridge2}
-                className={cabinLit ? 'cabin-win' : undefined}
+                className={cabinLit ? 'cabin-win fx-loop' : undefined}
                 style={cabinLit ? { animationDelay: `${c.delay || 0}s` } : undefined}
               />
               <rect
@@ -155,7 +155,7 @@ export default function Ridges({ season, skyClock, palette, opacity = 1, layerId
                 height="5"
                 rx="1"
                 fill={cabinLit ? '#fbbf24' : palette.ridge2}
-                className={cabinLit ? 'cabin-win' : undefined}
+                className={cabinLit ? 'cabin-win fx-loop' : undefined}
                 style={cabinLit ? { animationDelay: `${Number(c.delay || 0) + 0.6}s` } : undefined}
               />
             </g>
