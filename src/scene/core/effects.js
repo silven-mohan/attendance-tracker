@@ -1,28 +1,24 @@
 // SPDX-License-Identifier: MIT
 
-/** Detect constrained or touch-first devices for automatic Lite visual effects. */
+import { detectInitialCapabilityTier, detectTouchPrimary, resolveEffectiveEffects } from './runtime.js'
+
+/**
+ * Legacy helper routed through the 3-tier capability detector.
+ * Returns true only for genuinely constrained 'low' tier devices (touch is NOT low power).
+ */
 export function detectDeviceLowPower() {
-  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return true
-  if ((navigator.hardwareConcurrency || 8) <= 4) return true
-  if (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4) return true
-  if (window.matchMedia?.('(pointer: coarse)').matches) return true
-  return false
+  return detectInitialCapabilityTier() === 'low'
 }
 
 /** True on touch-primary devices where hover spotlight, tilt and gyroscope parallax should stay off. */
 export function isTouchDevice() {
-  if (typeof window === 'undefined') return false
-  if (window.matchMedia?.('(pointer: coarse)').matches) return true
-  if (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia?.('(hover: none)').matches)
-    return true
-  return false
+  return detectTouchPrimary()
 }
 
 /** Resolve user Effects preference ('auto' | 'full' | 'lite' | 'off') to active mode ('full' | 'lite' | 'off'). */
 export function resolveEffectsMode(pref, measuredLowPower = false) {
-  if (pref === 'off' || pref === 'lite' || pref === 'full') return pref
-  return measuredLowPower || detectDeviceLowPower() ? 'lite' : 'full'
+  const runtimeTier = typeof measuredLowPower === 'string' ? measuredLowPower : measuredLowPower ? 'low' : null
+  return resolveEffectiveEffects(pref, runtimeTier).mode
 }
 
 /** Write scene and UI palette CSS custom properties onto a DOM element. */
