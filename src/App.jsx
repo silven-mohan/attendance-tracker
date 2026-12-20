@@ -134,13 +134,40 @@ function AppInner() {
 
   const [shareRoute, setShareRoute] = useState(() => {
     if (typeof window === 'undefined') return null
-    const id = extractShareRoute(window.location.pathname)
-    return id ? { id, valid: isValidShareId(id) } : null
+    return extractShareRoute(window.location.pathname, window.location.hash)
   })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const onHash = () => {
+      const next = extractShareRoute(window.location.pathname, window.location.hash)
+      if (next) setShareRoute(next)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    if (!user || shareRoute || typeof sessionStorage === 'undefined') return
+    try {
+      const pending = sessionStorage.getItem('att-pending-share')
+      if (!pending) return
+      sessionStorage.removeItem('att-pending-share')
+      const restored = pending.startsWith('#share=')
+        ? extractShareRoute('/', pending)
+        : isValidShareId(pending)
+          ? { id: pending, valid: true }
+          : null
+      if (restored?.valid) setShareRoute(restored)
+    } catch {}
+  }, [user, shareRoute])
 
   const dismissShareRoute = useCallback(() => {
     setShareRoute(null)
-    if (typeof window !== 'undefined' && extractShareRoute(window.location.pathname)) {
+    try {
+      sessionStorage.removeItem('att-pending-share')
+    } catch {}
+    if (typeof window !== 'undefined' && extractShareRoute(window.location.pathname, window.location.hash)) {
       window.history.replaceState(null, '', '/')
     }
   }, [])
@@ -248,6 +275,8 @@ function AppInner() {
         <SharePreview
           shareId={shareRoute.id}
           valid={shareRoute.valid}
+          inlineYear={shareRoute.inlineYear || null}
+          pendingToken={shareRoute.rawHash || shareRoute.id}
           user={user}
           season={season}
           tone={effectiveTone}
@@ -415,7 +444,7 @@ function AppInner() {
     }
   }
 
-  const applyPeriodRecords = (nextRecords, daysUpdated, applied) => {
+  const applyClassRecords = (nextRecords, daysUpdated, applied) => {
     if (!year) return
     navigator.vibrate?.(12)
     const prevRecords = structuredClone(year.records || {})
@@ -571,7 +600,7 @@ function AppInner() {
                   setDate={setDate}
                   appEl={appEl}
                   onSave={saveDateAttendance}
-                  onApplyPeriod={applyPeriodRecords}
+                  onApplyClasses={applyClassRecords}
                 />
               )}
               {tab === 'reports' && (

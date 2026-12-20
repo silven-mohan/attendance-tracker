@@ -30,12 +30,12 @@ Zero React or Firebase dependencies—100% unit-tested with Vitest:
 - `simulate.js`: `overallSummary`, `simulateSubject`, and `simulateLeavePlan`.
 - `events.js` & `recovery.js`: `evaluateSaveEvents`, `evaluateDailyChecks`, `computeRecoveryPlan`, `isPerfectWeek`, and `STREAK_MILESTONES`. See [Events & Notifications Guide](events.md).
 - `ics.js`: `parseIcsEvents` (line unfolding, all-day `DTEND` handling, 60-day span cap).
-- `share.js`: `SHARE_SCHEMA_VERSION` (`1`), `generateShareId`, `isValidShareId`, `extractShareRoute`, `buildShareSnapshot`, `buildImportedYear`, `isInAppBrowser`, and `shareUrlFor`.
+- `share.js`: `SHARE_SCHEMA_VERSION` (`1`), `generateShareId`, `isValidShareId`, `extractShareRoute`, `buildShareSnapshot`, `buildImportedYear`, `encodeInlineShare`, `decodeInlineShare`, `inlineShareUrlFor`, `isInAppBrowser`, and `shareUrlFor`.
 - `merge.js`: `mergeUserData` (3-way merge across concurrent devices, including per-endpoint `pushSubscriptions` merging), `validateBackupPayload`, and `csvCell` (CSV formula-injection neutralization).
 - `theme.js`: `seasonFor`, `timeOfDay`, `SEASONS`, `COLORS`, `SEASON_COLORS`, and `subjectColor`.
 - `sampleData.js`: Deterministic B.Tech CSE Semester 4 workspace (`buildSampleWorkspace`) used for Demo Mode.
-- `periodLog.js`: `baseScheduledHoursForSubject`, `summarizePeriodSubjects`, and `applyPeriodPercentages` (distributes entered subject percentages across active days in a date range).
-- `calc.js`: Barrel module re-exporting `dates`, `stats`, `simulate`, `merge`, `theme`, and `periodLog`.
+- `classLog.js`: `baseScheduledHoursForSubject`, `summarizeClassSubjects`, and `applyClassPercentages` (distributes entered class percentages across active days in a date range).
+- `calc.js`: Barrel module re-exporting `dates`, `stats`, `simulate`, `merge`, `theme`, and `classLog`.
 
 ### 2. Services (`src/services/`)
 

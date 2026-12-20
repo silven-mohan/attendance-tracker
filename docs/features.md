@@ -91,7 +91,7 @@ The **Overview** tab is your daily command center:
   - **Day Type Toggle**: Switch between **Regular day**, **Holiday** (counts `0` classes for that date), and **Working day** (lets you log makeup classes on a weekend or holiday).
   - **Per-Subject Steppers, Quick Buttons & Class Removal**: Adjust **Held** and **Attended** hours using `−` / `+`, tap **✓ Full** (all attended) or **✕ 0** (absent), or click **Remove** on any scheduled class if the teacher was absent or a lecture was cancelled (`0` classes held). Removed classes appear as quick **↺** restore chips below the rows in case you change your mind.
   - **Add Extra Class / Hour**: Use **+ Add extra class / hour…** to log extra lectures, labs, or makeup sessions on any day.
-  - **Enter % for a Period (`% Period`)**: Expand **Enter % for a period** inside Log to choose a **From** / **To** date range (with quick **Term to date**, **This month**, **Last month** presets and a **Skip days already logged** toggle), type target percentages per subject (or use **Fill all**), optionally adjust total **Classes held**, preview the exact attended/held breakdown, and click **Apply to period** (complete with 1-click **Undo**).
+  - **Enter % for classes (`% Classes`)**: Expand **Enter % for classes** inside Log to choose a **From** / **To** date range (with quick **Term to date**, **This month**, **Last month** presets and a **Skip days already logged** toggle), type target percentages per subject (or use **Fill all**), optionally adjust total **Classes held**, preview the exact attended/held breakdown, and click **Apply to classes** (complete with 1-click **Undo**).
   - **Save Day, All Attended & Clear**: Click **All attended** to mark every subject present with sparkle feedback, **Save day** to save (with a 1-click **Undo** toast), or **Clear** to reset the date back to unmarked.
 - **Schedule Edit Snapshot Protection**: Whenever you save a day, the app snapshots that day's held class counts (`condSnapshot`). If you later change your weekly timetable in Setup, past logged days keep their real historical counts.
 
@@ -101,7 +101,7 @@ The **Overview** tab is your daily command center:
 
 ![Reports and recovery planner](screenshots/reports-desktop.png)
 
-- **Period Selector**: View **All Term** or switch to any individual month in your academic calendar.
+- **Class Range Selector**: View **All Term** or switch to any individual month in your academic calendar.
 - **KPI Summary Chips**: Displays **Held**, **Attended**, **Rate %**, and **On target** (`compliant / active` subjects).
 - **Subject Breakdown Table**:
   - Lists every subject's **Min %**, **Held**, **Attended**, **Progress** bar, **Percent**, and **Status** (`On track`, `Below X%`, `Unreachable`, or `No logs`).
@@ -110,7 +110,7 @@ The **Overview** tab is your daily command center:
 - **Exports & Printing**:
   - **Download CSV**: Downloads a spreadsheet-safe `.csv` report (automatically neutralizes formula-injection characters like `=`, `+`, `-`, `@`).
   - **Print / PDF**: Clean `@media print` layout hides navigation, backgrounds, and modals so you can print or save a crisp PDF report.
-  - **Preview summary alert**: Triggers a toast showing the selected period's attendance summary.
+  - **Preview summary alert**: Triggers a toast showing the selected class range's attendance summary.
 
 ---
 

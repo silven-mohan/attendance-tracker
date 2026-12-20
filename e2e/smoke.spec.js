@@ -43,10 +43,19 @@ test.describe('Attendance Tracker public & responsive smoke tests', () => {
     await expect(page.locator('h1')).toContainText(/Know exactly how many classes you can miss/i)
   })
 
-  test('supports removing a class from a day and applying period percentages in Log (Demo Mode)', async ({ page }) => {
+  test('supports removing a class, applying class percentages in Log, and generating a share link (Demo Mode)', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     await page.getByRole('button', { name: /Explore B\.Tech CSE Sample Workspace/i }).click()
+
+    // Share structure modal generates a working portable link & QR code
+    await page.getByRole('button', { name: 'Share structure', exact: true }).click()
+    await page.getByRole('button', { name: /Create link for/i }).click()
+    await expect(page.locator('#share-active-url')).toHaveValue(/#share=/)
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+
     await page.getByRole('button', { name: 'Log', exact: true }).click()
 
     // Ensure there is an editable active day (Today or jump to first weekday if today is weekend)
@@ -66,14 +75,14 @@ test.describe('Attendance Tracker public & responsive smoke tests', () => {
     await removeButtons.first().click()
     await page.getByRole('button', { name: /Save day/i }).click()
 
-    // Period % feature
-    await page.getByRole('button', { name: /Enter % by period/i }).click()
-    await page.locator('#log-period-fill-all').fill('80')
+    // Class % feature (and verify multiple toasts don't fail)
+    await page.getByRole('button', { name: /Enter class %/i }).click()
+    await page.locator('#log-class-fill-all').fill('80')
     await page.getByRole('button', { name: 'Fill all', exact: true }).click()
-    await page.getByRole('button', { name: 'Apply to period', exact: true }).click()
+    await page.getByRole('button', { name: 'Apply to classes', exact: true }).click()
     await expect(page.locator('.toasts')).toContainText(/Updated \d+ day/i)
 
-    // Mobile 390x844 overflow check with period panel open
+    // Mobile 390x844 overflow check with class panel open
     await page.setViewportSize({ width: 390, height: 844 })
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(1)

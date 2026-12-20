@@ -6,14 +6,32 @@ import { scheduleHours, scheduleSid, subjectColor } from '../domain/calc'
 import { DOW } from '../constants'
 import { AuthForm } from '../components/AuthForm'
 
-export default function SharePreview({ shareId, valid, user, season, tone, onImport, onDismiss }) {
-  const [state, setState] = useState({ status: valid ? 'loading' : 'invalid', share: null, err: '' })
+export default function SharePreview({
+  shareId,
+  valid,
+  inlineYear = null,
+  pendingToken = '',
+  user,
+  season,
+  tone,
+  onImport,
+  onDismiss,
+}) {
+  const [state, setState] = useState(() =>
+    inlineYear
+      ? { status: 'ok', share: { year: inlineYear }, err: '' }
+      : { status: valid ? 'loading' : 'invalid', share: null, err: '' }
+  )
   const [mode, setMode] = useState('in')
 
   useEffect(() => {
+    if (inlineYear) {
+      setState({ status: 'ok', share: { year: inlineYear }, err: '' })
+      return undefined
+    }
     if (!valid) {
       setState({ status: 'invalid', share: null, err: '' })
-      return
+      return undefined
     }
     let cancelled = false
     setState({ status: 'loading', share: null, err: '' })
@@ -29,7 +47,7 @@ export default function SharePreview({ shareId, valid, user, season, tone, onImp
     return () => {
       cancelled = true
     }
-  }, [shareId, valid])
+  }, [shareId, valid, inlineYear])
 
   const y = state.share?.year
   const subjectById = new Map((y?.subjects || []).map((s, idx) => [s.id, { ...s, idx }]))
@@ -151,7 +169,7 @@ export default function SharePreview({ shareId, valid, user, season, tone, onImp
                   <p className="mut small-note">
                     You can edit subjects, electives, lab durations, and holidays before saving.
                   </p>
-                  <AuthForm mode={mode} setMode={setMode} pendingShareId={shareId} />
+                  <AuthForm mode={mode} setMode={setMode} pendingShareId={pendingToken || shareId} />
                   <button type="button" className="ghost full-btn" style={{ marginTop: 8 }} onClick={onDismiss}>
                     Back to main page
                   </button>

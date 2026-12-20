@@ -59,9 +59,9 @@ export default function Reports({ y, season, tone, notify, goLog }) {
         <div className="rep-head">
           <div className="rep-actions">
             <select
-              id="report-period-select"
-              name="reportPeriod"
-              aria-label="Report period"
+              id="report-class-range-select"
+              name="reportClassRange"
+              aria-label="Class attendance range"
               value={scope}
               onChange={(e) => setScope(e.target.value)}
             >

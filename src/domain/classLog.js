@@ -17,10 +17,10 @@ export function baseScheduledHoursForSubject(y, d, sid) {
 }
 
 /**
- * Summarize scheduled and currently-logged attendance per subject over [fromDate, toDate].
- * Used by the Log "Enter % for period" tool to preview held classes and current %.
+ * Summarize scheduled and currently-logged classes per subject over [fromDate, toDate].
+ * Used by the Log "Enter % for classes" tool to preview held classes and current %.
  */
-export function summarizePeriodSubjects(y, fromDate, toDate, today = iso(new Date()), skipLogged = false) {
+export function summarizeClassSubjects(y, fromDate, toDate, today = iso(new Date()), skipLogged = false) {
   if (!y || !fromDate || !toDate || fromDate > toDate) {
     return { activeDays: 0, subjects: [] }
   }
@@ -78,9 +78,9 @@ export function summarizePeriodSubjects(y, fromDate, toDate, today = iso(new Dat
 
 /**
  * Apply manual attendance percentages (and optional held counts) across [fromDate, toDate]
- * into day-level records so totals, sparklines, monthly reports, and calendar dots stay exact.
+ * into day-level class records so totals, sparklines, monthly reports, and calendar dots stay exact.
  */
-export function applyPeriodPercentages(
+export function applyClassPercentages(
   y,
   { fromDate, toDate, entries = {}, skipLogged = false, today = iso(new Date()) }
 ) {
@@ -111,7 +111,7 @@ export function applyPeriodPercentages(
     throw new Error('Enter at least one subject percentage between 0 and 100.')
   }
   if (eligibleDates.length === 0) {
-    throw new Error('No active (non-holiday) days in this range to update.')
+    throw new Error('No active (non-holiday) class days in this range to update.')
   }
 
   const nextRecords = { ...(y.records || {}) }

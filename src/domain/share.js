@@ -7,6 +7,28 @@ export const SHARE_SCHEMA_VERSION = 1
 const SHARE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-'
 const SHARE_ID_RE = /^[A-Za-z0-9_-]{16,64}$/
 
+function toBase64Url(str) {
+  const bytes = new globalThis.TextEncoder().encode(str)
+  let bin = ''
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i])
+  }
+  return globalThis.btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function fromBase64Url(token) {
+  const clean = String(token || '')
+    .replace(/-/g, '+')
+    .replace(/_/g, '/')
+  const pad = clean.length % 4 === 0 ? '' : '='.repeat(4 - (clean.length % 4))
+  const bin = globalThis.atob(clean + pad)
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i)
+  }
+  return new globalThis.TextDecoder().decode(bytes)
+}
+
 /** Generate a cryptographically random URL-safe share ID (>= 16 chars). */
 export function generateShareId(length = 22) {
   const len = Math.max(16, length)
@@ -27,25 +49,18 @@ export function isValidShareId(id) {
   return typeof id === 'string' && SHARE_ID_RE.test(id)
 }
 
-/** Extract share route info from a URL pathname like /s/{shareId}. */
-export function extractShareRoute(pathname = '') {
-  const match = String(pathname || '').match(/^\/s\/([^/?#]+)\/?$/)
-  if (!match) return null
-  const id = decodeURIComponent(match[1])
-  return { id, valid: isValidShareId(id) }
-}
-
 /** Build a sanitized structure-only snapshot; never includes records, email, displayName, or prefs. */
 export function buildShareSnapshot(year) {
   const rawTarget = Number(year?.target)
   const target = Number.isFinite(rawTarget) && rawTarget >= 1 && rawTarget <= 100 ? Math.round(rawTarget) : 75
 
-  const subjects = (year?.subjects || []).map((s) => {
+  const subjects = (year?.subjects || []).slice(0, 40).map((s) => {
     const out = {
       id: String(s.id),
-      name: String(s.name || '')
-        .trim()
-        .slice(0, 80),
+      name:
+        String(s.name || '')
+          .trim()
+          .slice(0, 80) || 'Subject',
       color: String(s.color || '#ff6b6b'),
     }
     if (s.code) out.code = String(s.code).trim().slice(0, 24)
@@ -66,17 +81,20 @@ export function buildShareSnapshot(year) {
 
   const holidays = (year?.holidays || [])
     .filter((h) => h?.date)
+    .slice(0, 150)
     .map((h) => ({
       date: String(h.date).slice(0, 10),
-      name: String(h.name || 'Holiday')
-        .trim()
-        .slice(0, 80),
+      name:
+        String(h.name || 'Holiday')
+          .trim()
+          .slice(0, 80) || 'Holiday',
     }))
 
   return {
-    name: String(year?.name || '')
-      .trim()
-      .slice(0, 120),
+    name:
+      String(year?.name || '')
+        .trim()
+        .slice(0, 120) || 'Academic Year',
     start: String(year?.start || '').slice(0, 10),
     end: String(year?.end || '').slice(0, 10),
     target,
@@ -84,6 +102,40 @@ export function buildShareSnapshot(year) {
     schedule,
     holidays,
   }
+}
+
+/** Encode a sanitized academic year snapshot into a stateless URL hash token. */
+export function encodeInlineShare(year) {
+  return toBase64Url(JSON.stringify({ v: SHARE_SCHEMA_VERSION, year: buildShareSnapshot(year) }))
+}
+
+/** Decode and validate an inline #share=... token, returning the sanitized year or null. */
+export function decodeInlineShare(token) {
+  try {
+    const parsed = JSON.parse(fromBase64Url(token))
+    if (!parsed || parsed.v !== SHARE_SCHEMA_VERSION || !parsed.year?.name || !Array.isArray(parsed.year?.subjects)) {
+      return null
+    }
+    return buildShareSnapshot(parsed.year)
+  } catch {
+    return null
+  }
+}
+
+/** Extract share route info from a URL pathname (/s/{shareId}) or hash (#share=...). */
+export function extractShareRoute(pathname = '', hash = '') {
+  const hashStr = String(hash || '')
+  if (hashStr.startsWith('#share=')) {
+    const token = hashStr.slice('#share='.length)
+    const inlineYear = decodeInlineShare(token)
+    return inlineYear
+      ? { id: 'inline', valid: true, inlineYear, rawHash: hashStr }
+      : { id: 'inline', valid: false, rawHash: hashStr }
+  }
+  const match = String(pathname || '').match(/^\/s\/([^/?#]+)\/?$/)
+  if (!match) return null
+  const id = decodeURIComponent(match[1])
+  return { id, valid: isValidShareId(id) }
 }
 
 /** Create a brand-new editable academic year with fresh subject IDs and empty records. */
@@ -131,8 +183,14 @@ export function isInAppBrowser(ua = typeof navigator !== 'undefined' ? navigator
   return /WhatsApp|Instagram/i.test(String(ua || ''))
 }
 
-/** Build the canonical share URL using VITE_SITE_URL when configured, else current origin. */
+/** Build the canonical share URL preferring the live browser origin when available. */
 export function shareUrlFor(shareId, originFallback = typeof window !== 'undefined' ? window.location.origin : '') {
-  const base = (import.meta.env?.VITE_SITE_URL || originFallback || '').replace(/\/$/, '')
+  const base = (originFallback || import.meta.env?.VITE_SITE_URL || '').replace(/\/$/, '')
   return `${base}/s/${encodeURIComponent(shareId)}`
+}
+
+/** Build a portable stateless share URL (#share=...) that works without backend permissions. */
+export function inlineShareUrlFor(year, originFallback = typeof window !== 'undefined' ? window.location.origin : '') {
+  const base = (originFallback || import.meta.env?.VITE_SITE_URL || '').replace(/\/$/, '')
+  return `${base}/#share=${encodeInlineShare(year)}`
 }

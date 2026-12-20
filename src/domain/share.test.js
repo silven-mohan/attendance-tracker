@@ -10,6 +10,9 @@ import {
   buildImportedYear,
   isInAppBrowser,
   shareUrlFor,
+  encodeInlineShare,
+  decodeInlineShare,
+  inlineShareUrlFor,
 } from './share'
 
 describe('Phase 5 structure sharing helpers', () => {
@@ -100,5 +103,24 @@ describe('Phase 5 structure sharing helpers', () => {
     expect(shareUrlFor('AbCdEfGh12345678', 'https://att.example.com')).toBe(
       'https://att.example.com/s/AbCdEfGh12345678'
     )
+
+    const url = inlineShareUrlFor(
+      {
+        name: 'Sem 4',
+        start: '2026-01-05',
+        end: '2026-05-15',
+        target: 75,
+        subjects: [{ id: 's1', name: 'DBMS', color: '#ff6b6b' }],
+        schedule: { 1: [{ id: 's1', hours: 1 }] },
+        holidays: [],
+      },
+      'https://att.example.com'
+    )
+    const hash = url.slice(url.indexOf('#'))
+    const parsed = extractShareRoute('/', hash)
+    expect(parsed.valid).toBe(true)
+    expect(parsed.inlineYear.name).toBe('Sem 4')
+    expect(decodeInlineShare('corrupt!!!')).toBeNull()
+    expect(encodeInlineShare({ name: 'X', subjects: [] })).toBeTruthy()
   })
 })

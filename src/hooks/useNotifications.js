@@ -35,6 +35,10 @@ async function showSystemNotification(title, body) {
   }
 }
 
+const BASE_TOAST_MS = 6200
+const STAGGER_TOAST_MS = 2200
+const EXIT_ANIM_MS = 200
+
 export function useNotifications({ user, loadState, dataRef, patch, setDate, setTab }) {
   const [toasts, setToasts] = useState([])
   const [srAlert, setSrAlert] = useState('')
@@ -42,34 +46,70 @@ export function useNotifications({ user, loadState, dataRef, patch, setDate, set
   const [pushSubscribed, setPushSubscribed] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
   const recentPastSavesRef = useRef([])
+  const toastTimersRef = useRef(new Map())
+  const lastExpiryRef = useRef(0)
+
+  useEffect(() => {
+    const timers = toastTimersRef.current
+    return () => {
+      for (const timer of timers.values()) clearTimeout(timer)
+      timers.clear()
+    }
+  }, [])
 
   const dismissToast = useCallback((id) => {
-    setToasts((t) => t.filter((q) => q.id !== id))
+    const existing = toastTimersRef.current.get(id)
+    if (existing) {
+      clearTimeout(existing)
+      toastTimersRef.current.delete(id)
+    }
+    if (toastTimersRef.current.has(`rm:${id}`)) return
+    setToasts((t) => t.map((q) => (q.id === id ? { ...q, leaving: true } : q)))
+    const rmTimer = setTimeout(() => {
+      toastTimersRef.current.delete(`rm:${id}`)
+      setToasts((t) => t.filter((q) => q.id !== id))
+    }, EXIT_ANIM_MS)
+    toastTimersRef.current.set(`rm:${id}`, rmTimer)
   }, [])
 
-  const notify = useCallback((title, body, go, opts = {}) => {
-    const id = uid()
-    const severity = opts.severity || 'info'
-    const icon = opts.icon || (severity === 'bad' ? '✕' : severity === 'warn' ? '!' : severity === 'good' ? '✓' : 'ℹ')
-    setToasts((t) => [
-      ...t,
-      {
-        id,
-        title,
-        body,
-        go,
-        severity,
-        icon,
-        actionLabel: opts.actionLabel || null,
-        actionFn: opts.actionFn || null,
-      },
-    ])
-    setTimeout(() => setToasts((t) => t.filter((q) => q.id !== id)), 6200)
-    if (severity === 'warn' || severity === 'bad') {
-      setSrAlert(`${title}. ${body}`)
-    }
-    if (!opts.skipSystem) void showSystemNotification(title, body)
-  }, [])
+  const notify = useCallback(
+    (title, body, go, opts = {}) => {
+      const id = uid()
+      const severity = opts.severity || 'info'
+      const icon = opts.icon || (severity === 'bad' ? '✕' : severity === 'warn' ? '!' : severity === 'good' ? '✓' : 'ℹ')
+      const nowMs = Date.now()
+      const minNextExpiry = nowMs + BASE_TOAST_MS
+      const targetExpiry =
+        lastExpiryRef.current >= minNextExpiry - STAGGER_TOAST_MS
+          ? lastExpiryRef.current + STAGGER_TOAST_MS
+          : minNextExpiry
+      lastExpiryRef.current = targetExpiry
+      const durationMs = Math.max(BASE_TOAST_MS, targetExpiry - nowMs)
+
+      setToasts((t) => [
+        ...t,
+        {
+          id,
+          title,
+          body,
+          go,
+          severity,
+          icon,
+          durationMs,
+          leaving: false,
+          actionLabel: opts.actionLabel || null,
+          actionFn: opts.actionFn || null,
+        },
+      ])
+      const timer = setTimeout(() => dismissToast(id), durationMs)
+      toastTimersRef.current.set(id, timer)
+      if (severity === 'warn' || severity === 'bad') {
+        setSrAlert(`${title}. ${body}`)
+      }
+      if (!opts.skipSystem) void showSystemNotification(title, body)
+    },
+    [dismissToast]
+  )
 
   const recordEvents = useCallback(
     (events, actionDateFallback = null) => {

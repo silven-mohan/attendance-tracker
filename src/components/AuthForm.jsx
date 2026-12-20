@@ -20,9 +20,12 @@ export function AuthForm({ mode, setMode, pendingShareId }) {
   const [busy, setBusy] = useState(false)
 
   const rememberShare = () => {
-    if (!pendingShareId) return
+    const token =
+      pendingShareId ||
+      (typeof window !== 'undefined' && window.location.hash?.startsWith('#share=') ? window.location.hash : '')
+    if (!token) return
     try {
-      sessionStorage.setItem('att-pending-share', pendingShareId)
+      sessionStorage.setItem('att-pending-share', token)
     } catch {}
   }
 

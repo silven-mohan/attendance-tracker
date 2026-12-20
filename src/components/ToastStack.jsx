@@ -4,7 +4,12 @@ export function ToastStack({ toasts, onDismiss }) {
   return (
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (
-        <div className={`toast toast-${t.severity || 'info'}`} key={t.id} role="status">
+        <div
+          className={`toast toast-${t.severity || 'info'} ${t.leaving ? 'is-leaving' : ''}`}
+          style={{ '--toast-dur': `${t.durationMs || 6200}ms` }}
+          key={t.id}
+          role="status"
+        >
           <b>
             <span className="toast-ico" aria-hidden="true">
               {t.icon || 'ℹ'}

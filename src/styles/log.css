@@ -419,8 +419,8 @@
   display: inline-block;
 }
 
-/* ---------- Period Percentage Entry ---------- */
-.period-card {
+/* ---------- Bulk Class Percentage Entry ---------- */
+.class-bulk-card {
   margin: 0;
   min-width: 0;
   max-width: 100%;
@@ -428,7 +428,7 @@
   box-sizing: border-box;
 }
 
-.period-head {
+.class-bulk-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -436,12 +436,12 @@
   gap: 12px;
 }
 
-.period-head h2 {
+.class-bulk-head h2 {
   font-size: clamp(18px, 2.2vw, 22px);
   margin: 0 0 2px;
 }
 
-.period-body {
+.class-bulk-body {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -450,25 +450,25 @@
   border-top: 1px solid var(--line);
 }
 
-.period-range-row {
+.class-bulk-range-row {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: flex-end;
 }
 
-.period-range-row label {
+.class-bulk-range-row label {
   min-width: 150px;
   flex: 0 1 180px;
 }
 
-.period-presets {
+.class-bulk-presets {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.period-meta-bar {
+.class-bulk-meta-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -476,23 +476,23 @@
   gap: 10px;
 }
 
-.period-fill-row {
+.class-bulk-fill-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: flex-end;
 }
 
-.period-fill-row label {
+.class-bulk-fill-row label {
   flex: 0 1 200px;
 }
 
-.period-rows {
+.class-bulk-rows {
   display: flex;
   flex-direction: column;
 }
 
-.period-row {
+.class-bulk-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -502,37 +502,37 @@
   border-top: 1px solid var(--line);
 }
 
-.period-inputs {
+.class-bulk-inputs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
-.period-num-field {
+.class-bulk-num-field {
   flex-direction: row;
   align-items: center;
   gap: 6px;
 }
 
-.period-num-field input {
+.class-bulk-num-field input {
   width: 82px;
   min-width: 72px;
 }
 
-.period-preview {
+.class-bulk-preview {
   min-width: 132px;
   font-size: 12px;
   text-align: right;
 }
 
 @media (max-width: 640px) {
-  .period-inputs {
+  .class-bulk-inputs {
     width: 100%;
     justify-content: space-between;
   }
 
-  .period-preview {
+  .class-bulk-preview {
     width: 100%;
     text-align: left;
     min-width: 0;

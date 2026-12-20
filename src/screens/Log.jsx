@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  applyPeriodPercentages,
+  applyClassPercentages,
   baseScheduledHoursForSubject,
   conducted,
   daySummary,
@@ -13,7 +13,7 @@ import {
   logged,
   parse,
   subjectColor,
-  summarizePeriodSubjects,
+  summarizeClassSubjects,
 } from '../domain/calc'
 import { monthName } from '../constants'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -304,7 +304,7 @@ function DayEditor({ y, season, tone, date, onSave, sheetOpen, onCloseSheet }) {
   )
 }
 
-function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeriod }) {
+function ClassPercentageCard({ y, season, tone, expanded, onToggle, onApplyClasses }) {
   const today = iso(new Date())
   const maxEnd = today < y.end ? (today >= y.start ? today : y.end) : y.end
   const [fromDate, setFromDate] = useState(y.start)
@@ -323,7 +323,7 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
   }, [y.id, y.start, y.end, today])
 
   const summary = useMemo(
-    () => summarizePeriodSubjects(y, fromDate, toDate, today, skipLogged),
+    () => summarizeClassSubjects(y, fromDate, toDate, today, skipLogged),
     [y, fromDate, toDate, today, skipLogged]
   )
 
@@ -379,41 +379,41 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
   const handleApply = () => {
     setErr('')
     try {
-      const res = applyPeriodPercentages(y, {
+      const res = applyClassPercentages(y, {
         fromDate,
         toDate,
         entries,
         skipLogged,
         today,
       })
-      onApplyPeriod?.(res.records, res.daysUpdated, res.applied)
+      onApplyClasses?.(res.records, res.daysUpdated, res.applied)
     } catch (e) {
-      setErr(e?.message || 'Could not apply period attendance.')
+      setErr(e?.message || 'Could not apply class attendance.')
     }
   }
 
   return (
-    <div id="log-period-panel" className="card period-card">
-      <div className="period-head">
+    <div id="log-class-panel" className="card class-bulk-card">
+      <div className="class-bulk-head">
         <div>
-          <h2>Enter % for a period</h2>
+          <h2>Enter % for classes</h2>
           <p className="mut small-note">
-            Fill in subject percentages across a date range instead of logging one day at a time.
+            Fill in class percentages across selected dates instead of logging one day at a time.
           </p>
         </div>
         <button type="button" className="ghost" aria-expanded={expanded} onClick={() => onToggle(!expanded)}>
-          {expanded ? 'Hide period entry ▲' : 'Enter % by period ▼'}
+          {expanded ? 'Hide class % ▲' : 'Enter class % ▼'}
         </button>
       </div>
 
       {expanded && (
-        <div className="period-body">
-          <div className="period-range-row">
-            <label htmlFor="log-period-from">
+        <div className="class-bulk-body">
+          <div className="class-bulk-range-row">
+            <label htmlFor="log-class-from">
               From
               <input
-                id="log-period-from"
-                name="periodFrom"
+                id="log-class-from"
+                name="classFrom"
                 type="date"
                 min={y.start}
                 max={maxEnd}
@@ -426,11 +426,11 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
                 }}
               />
             </label>
-            <label htmlFor="log-period-to">
+            <label htmlFor="log-class-to">
               To
               <input
-                id="log-period-to"
-                name="periodTo"
+                id="log-class-to"
+                name="classTo"
                 type="date"
                 min={fromDate || y.start}
                 max={maxEnd}
@@ -441,7 +441,7 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
                 }}
               />
             </label>
-            <div className="period-presets" role="group" aria-label="Quick period presets">
+            <div className="class-bulk-presets" role="group" aria-label="Quick class date presets">
               <button type="button" className="ghost" onClick={() => setPreset('term')}>
                 Term to date
               </button>
@@ -454,10 +454,10 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
             </div>
           </div>
 
-          <div className="period-meta-bar">
-            <label className="inline-check" htmlFor="log-period-skip-logged">
+          <div className="class-bulk-meta-bar">
+            <label className="inline-check" htmlFor="log-class-skip-logged">
               <input
-                id="log-period-skip-logged"
+                id="log-class-skip-logged"
                 name="skipLogged"
                 type="checkbox"
                 checked={skipLogged}
@@ -466,15 +466,15 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
               <span>Skip days already logged</span>
             </label>
             <span className="status-pill neutral">
-              {summary.activeDays} active {summary.activeDays === 1 ? 'day' : 'days'} in range
+              {summary.activeDays} active class {summary.activeDays === 1 ? 'day' : 'days'} in range
             </span>
           </div>
 
-          <div className="period-fill-row">
-            <label htmlFor="log-period-fill-all">
-              <span>Fill all subjects (%)</span>
+          <div className="class-bulk-fill-row">
+            <label htmlFor="log-class-fill-all">
+              <span>Fill all classes (%)</span>
               <input
-                id="log-period-fill-all"
+                id="log-class-fill-all"
                 name="bulkPct"
                 type="number"
                 min="0"
@@ -490,7 +490,7 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
             </button>
           </div>
 
-          <div className="period-rows">
+          <div className="class-bulk-rows">
             {summary.subjects.map((item, idx) => {
               const s = y.subjects[idx]
               const cfg = entries[s.id] || {}
@@ -509,7 +509,7 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
               const actualPct = validPct && effectiveHeld > 0 ? (estAtt / effectiveHeld) * 100 : null
 
               return (
-                <div key={s.id} className="period-row">
+                <div key={s.id} className="class-bulk-row">
                   <span className="sub-label">
                     <i style={{ background: subjectColor(s, idx, season, tone) }} />
                     <span className="sub-label-meta">
@@ -520,12 +520,12 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
                     </span>
                   </span>
 
-                  <div className="period-inputs">
-                    <label className="period-num-field" htmlFor={`period-pct-${s.id}`}>
+                  <div className="class-bulk-inputs">
+                    <label className="class-bulk-num-field" htmlFor={`class-pct-${s.id}`}>
                       <span>%</span>
                       <input
-                        id={`period-pct-${s.id}`}
-                        name={`periodPct_${s.id}`}
+                        id={`class-pct-${s.id}`}
+                        name={`classPct_${s.id}`}
                         type="number"
                         min="0"
                         max="100"
@@ -535,11 +535,11 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
                         onChange={(e) => updateEntry(s.id, 'pct', e.target.value)}
                       />
                     </label>
-                    <label className="period-num-field" htmlFor={`period-held-${s.id}`}>
+                    <label className="class-bulk-num-field" htmlFor={`class-held-${s.id}`}>
                       <span>Held</span>
                       <input
-                        id={`period-held-${s.id}`}
-                        name={`periodHeld_${s.id}`}
+                        id={`class-held-${s.id}`}
+                        name={`classHeld_${s.id}`}
                         type="number"
                         min="0"
                         max="999"
@@ -548,7 +548,7 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
                         onChange={(e) => updateEntry(s.id, 'held', e.target.value)}
                       />
                     </label>
-                    <span className="period-preview mut mono">
+                    <span className="class-bulk-preview mut mono">
                       {validPct
                         ? effectiveHeld > 0
                           ? `≈ ${estAtt}/${effectiveHeld} (${actualPct.toFixed(1)}%)`
@@ -571,7 +571,7 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
 
           <div className="acts">
             <button type="button" className="big" onClick={handleApply}>
-              Apply to period
+              Apply to classes
             </button>
             <button
               type="button"
@@ -591,11 +591,11 @@ function PeriodPercentageCard({ y, season, tone, expanded, onToggle, onApplyPeri
   )
 }
 
-export default function Log({ y, season, tone, date, setDate, appEl, onSave, onApplyPeriod }) {
+export default function Log({ y, season, tone, date, setDate, appEl, onSave, onApplyClasses }) {
   const [ym, setYm] = useState(date.slice(0, 7))
   const [calDir, setCalDir] = useState(1)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [periodExpanded, setPeriodExpanded] = useState(false)
+  const [classBulkExpanded, setClassBulkExpanded] = useState(false)
   const isSheetMode = useMediaQuery('(max-width: 820px)')
 
   useEffect(() => {
@@ -676,10 +676,10 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
     return items.slice(0, 14)
   }, [ym, today, y])
 
-  const openPeriodPanel = () => {
-    setPeriodExpanded(true)
+  const openClassPanel = () => {
+    setClassBulkExpanded(true)
     setTimeout(() => {
-      document.getElementById('log-period-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      document.getElementById('log-class-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     }, 30)
   }
 
@@ -769,8 +769,8 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
                 </span>
               </p>
               <div className="cal-foot-actions">
-                <button type="button" className="ghost" onClick={openPeriodPanel}>
-                  % Period
+                <button type="button" className="ghost" onClick={openClassPanel}>
+                  % Classes
                 </button>
                 <button type="button" className="ghost sheet-fab" onClick={() => setSheetOpen(true)}>
                   Edit {parse(date).toLocaleDateString('en', { day: 'numeric', month: 'short' })}
@@ -824,13 +824,13 @@ export default function Log({ y, season, tone, date, setDate, appEl, onSave, onA
         )}
       </section>
 
-      <PeriodPercentageCard
+      <ClassPercentageCard
         y={y}
         season={season}
         tone={tone}
-        expanded={periodExpanded}
-        onToggle={setPeriodExpanded}
-        onApplyPeriod={onApplyPeriod}
+        expanded={classBulkExpanded}
+        onToggle={setClassBulkExpanded}
+        onApplyClasses={onApplyClasses}
       />
     </div>
   )

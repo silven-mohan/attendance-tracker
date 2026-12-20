@@ -14,8 +14,8 @@ import {
   mergeUserData,
   simulateLeavePlan,
   validateBackupPayload,
-  summarizePeriodSubjects,
-  applyPeriodPercentages,
+  summarizeClassSubjects,
+  applyClassPercentages,
 } from './calc'
 
 function makeYear(overrides = {}) {
@@ -406,7 +406,7 @@ describe('Phase 1 calculation and data invariants', () => {
     expect(res.all.pct).toBeCloseTo(100)
   })
 
-  it('summarizes and applies attendance percentages over a period while respecting holidays and skipLogged', () => {
+  it('summarizes and applies attendance percentages for classes while respecting holidays and skipLogged', () => {
     // 2026-07-06 (Mon) .. 2026-07-17 (Fri): 10 weekdays; 2026-07-08 is a holiday -> 9 active days.
     const y = makeYear({
       start: '2026-07-06',
@@ -416,17 +416,17 @@ describe('Phase 1 calculation and data invariants', () => {
         '2026-07-06': { status: 'normal', cond: { s1: 1 }, att: { s1: 1 }, condSnapshot: true },
       },
     })
-    const summaryAll = summarizePeriodSubjects(y, '2026-07-06', '2026-07-17', '2026-07-20', false)
+    const summaryAll = summarizeClassSubjects(y, '2026-07-06', '2026-07-17', '2026-07-20', false)
     expect(summaryAll.activeDays).toBe(9)
     expect(summaryAll.subjects[0].scheduledHeld).toBe(9)
     expect(summaryAll.subjects[0].currentHeld).toBe(1)
 
-    const summarySkip = summarizePeriodSubjects(y, '2026-07-06', '2026-07-17', '2026-07-20', true)
+    const summarySkip = summarizeClassSubjects(y, '2026-07-06', '2026-07-17', '2026-07-20', true)
     expect(summarySkip.activeDays).toBe(8)
     expect(summarySkip.subjects[0].scheduledHeld).toBe(8)
 
     // Apply 75% over all 9 active days (round(0.75 * 9) = 7 attended of 9)
-    const applied = applyPeriodPercentages(y, {
+    const applied = applyClassPercentages(y, {
       fromDate: '2026-07-06',
       toDate: '2026-07-17',
       entries: { s1: { pct: 75 } },

@@ -75,7 +75,7 @@ Both the **scheduled GitHub Actions job** (`scripts/send-notifications.mjs`, run
 These short-lived toast notifications appear for immediate feedback and auto-dismiss after ~6.2 seconds:
 
 - **Day Saved / Cleared (`✓ Saved YYYY-MM-DD` / `↺ Cleared YYYY-MM-DD`)**: Shown every time you save or clear a day's attendance, complete with a 1-click **Undo** button that restores the previous state of that day.
-- **Preview summary alert**: Triggered manually from **Reports → Preview summary alert** to preview the selected period's attendance summary.
+- **Preview summary alert**: Triggered manually from **Reports → Preview summary alert** to preview the selected class range's attendance summary.
 - **Backup restored**: Shown in **Settings** after importing a valid `.json` backup, reporting how many academic years were loaded.
 
 ---

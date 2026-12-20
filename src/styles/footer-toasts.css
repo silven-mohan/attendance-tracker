@@ -50,6 +50,11 @@
   animation: uiFadeSlideUp var(--dur-menu) var(--ease-out) both;
 }
 
+.toast.is-leaving {
+  animation: toastExit 200ms var(--ease-exit) forwards;
+  pointer-events: none;
+}
+
 .toast div {
   display: flex;
   gap: 8px;
@@ -64,5 +69,16 @@
   height: 3px;
   background: var(--acc);
   transform-origin: left;
-  animation: toastBar 6.2s linear forwards;
+  animation: toastBar var(--toast-dur, 6200ms) linear forwards;
+}
+
+@keyframes toastExit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
 }
